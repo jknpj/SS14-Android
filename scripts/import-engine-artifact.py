@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import subprocess
 import tempfile
@@ -13,9 +14,33 @@ parser.add_argument('artifact', type=pathlib.Path)
 parser.add_argument('--artifact-sha256', required=True)
 parser.add_argument('--version', required=True)
 parser.add_argument('--upstream', required=True)
-parser.add_argument('--key', type=pathlib.Path, required=True)
+group = parser.add_mutually_exclusive_group(required=True)
+group.add_argument('--key', type=pathlib.Path, help='PEM private key file (openssl)')
+group.add_argument('--key-env', help='Name of an environment variable holding the PEM private key; '
+                   'nothing is written to disk (needs the python "cryptography" package)')
 parser.add_argument('--output', type=pathlib.Path, default=pathlib.Path('artifacts/engines'))
 args = parser.parse_args()
+
+
+def sign_file(target, signature):
+    if args.key_env:
+        from cryptography.hazmat.primitives import serialization
+        private = serialization.load_pem_private_key(os.environ[args.key_env].encode('ascii'), password=None)
+        signature.write_bytes(private.sign(target.read_bytes()))
+    else:
+        subprocess.run(['openssl', 'pkeyutl', '-sign', '-rawin', '-inkey', str(args.key),
+                        '-in', str(target), '-out', str(signature)], check=True)
+
+
+def public_pem(destination):
+    if args.key_env:
+        from cryptography.hazmat.primitives import serialization
+        private = serialization.load_pem_private_key(os.environ[args.key_env].encode('ascii'), password=None)
+        destination.write_bytes(private.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+    else:
+        subprocess.run(['openssl', 'pkey', '-in', str(args.key), '-pubout', '-out', str(destination)], check=True)
+
 if hashlib.sha256(args.artifact.read_bytes()).hexdigest() != args.artifact_sha256:
     raise SystemExit('Downloaded CI artifact does not match its GitHub digest.')
 with tempfile.TemporaryDirectory() as temporary:
@@ -41,10 +66,9 @@ with tempfile.TemporaryDirectory() as temporary:
     target = args.output / name
     target.write_bytes(payload)
     signature = target.with_suffix('.zip.sig')
-    subprocess.run(['openssl', 'pkeyutl', '-sign', '-rawin', '-inkey', str(args.key),
-        '-in', str(target), '-out', str(signature)], check=True)
+    sign_file(target, signature)
     public = temporary / 'channel.pub'
-    subprocess.run(['openssl', 'pkey', '-in', str(args.key), '-pubout', '-out', str(public)], check=True)
+    public_pem(public)
     pinned = args.output / 'android-engine-development.pub'
     if pinned.exists() and pinned.read_bytes() != public.read_bytes():
         raise SystemExit('Refusing to replace the existing channel public key.')
