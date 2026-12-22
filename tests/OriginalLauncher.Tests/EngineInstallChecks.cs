@@ -37,6 +37,8 @@ internal static class EngineInstallChecks
         });
         var downloads = 0;
         var manifestRequests = 0;
+        // No network: the official revocation manifest is empty unless a check sets it.
+        LauncherMobile.OpenOfficialEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream("{}"u8.ToArray()));
         LauncherMobile.OpenEngineManifest = _ => { manifestRequests++; return Task.FromResult<Stream>(new MemoryStream(manifest)); };
         LauncherMobile.OpenEnginePayload = (_, _) =>
         {
@@ -128,6 +130,28 @@ internal static class EngineInstallChecks
         var removedRejected = false;
         try { await manager.DownloadEngineIfNecessary("0.0.1001"); } catch (AndroidEngineUnavailableException) { removedRejected = true; }
         check(removedRejected, "removed catalog version cannot bypass the fresh check through installed cache");
+        // Official revocations: the Android catalog replaces the official manifest, so a version that
+        // Space Wizards mark insecure is refused even while the Android catalog still lists it.
+        LauncherMobile.OpenEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream(UpdatedManifest(updatedHash)));
+        LauncherMobile.OpenEnginePayload = (_, _) => Task.FromResult<Stream>(new MemoryStream(updatedPayload));
+        LauncherMobile.OpenOfficialEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream(
+            JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
+                { ["0.0.1001"] = new { insecure = true, platforms = new { } } })));
+        var officialRevoked = false;
+        try { await manager.DownloadEngineIfNecessary("0.0.1001"); }
+        catch (UpdateException e) when (e.Message.Contains("revoked")) { officialRevoked = true; }
+        check(officialRevoked && File.ReadAllBytes(enginePath).SequenceEqual(updatedPayload),
+            "engine revoked by the official manifest is refused although the Android catalog lists it");
+        LauncherMobile.OpenOfficialEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream(
+            JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
+                { ["0.0.1001"] = new { insecure = false, platforms = new { } } })));
+        var officialOk = await manager.DownloadEngineIfNecessary("0.0.1001");
+        check(officialOk.Version == "0.0.1001", "engine not revoked officially is accepted");
+        LauncherMobile.OpenOfficialEngineManifest = _ => throw new HttpRequestException("offline");
+        var officialOffline = await manager.DownloadEngineIfNecessary("0.0.1001");
+        check(officialOffline.Version == "0.0.1001",
+            "unreachable official manifest only warns; the signed catalog flags still apply");
+        LauncherMobile.OpenOfficialEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream("{}"u8.ToArray()));
         var cfg = Locator.Current.GetRequiredService<SS14.Launcher.Models.Data.DataManager>();
         cfg.SetCVar(SS14.Launcher.Models.Data.CVars.AndroidEnginePatching, true);
         var originalPayload = "authentic original desktop engine fixture"u8.ToArray();
@@ -183,5 +207,6 @@ internal static class EngineInstallChecks
             "failed experimental patches leave no temporary engine installation");
         LauncherMobile.OpenEngineManifest = null;
         LauncherMobile.OpenEnginePayload = null;
+        LauncherMobile.OpenOfficialEngineManifest = null;
     }
 }

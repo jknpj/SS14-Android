@@ -1,5 +1,5 @@
 diff --git a/Directory.Packages.props b/Directory.Packages.props
-index a788ade..c469bef 100644
+index a788ade..722805a 100644
 --- a/Directory.Packages.props
 +++ b/Directory.Packages.props
 @@ -6,7 +6,7 @@
@@ -26,6 +26,15 @@ index a788ade..c469bef 100644
      <PackageVersion Include="CodeHollow.FeedReader" Version="1.2.6"/>
      <PackageVersion Include="Dapper" Version="2.0.123"/>
      <PackageVersion Include="DynamicData" Version="8.4.1"/>
+@@ -28,7 +28,7 @@
+     <PackageVersion Include="Serilog" Version="2.12.0"/>
+     <PackageVersion Include="Serilog.Sinks.Console" Version="4.1.0"/>
+     <PackageVersion Include="Serilog.Sinks.File" Version="5.0.0"/>
+-    <PackageVersion Include="YamlDotNet" Version="13.0.2"/>
++    <PackageVersion Include="YamlDotNet" Version="18.1.2"/>
+     <PackageVersion Include="TerraFX.Interop.Windows" Version="10.0.26100.2"/>
+     <PackageVersion Include="Mono.Posix.NETStandard" Version="1.0.0"/>
+     <PackageVersion Include="SpaceWizards.Sodium" Version="0.2.1"/>
 diff --git a/SS14.Launcher/App.xaml.cs b/SS14.Launcher/App.xaml.cs
 index 214def3..fc89e60 100644
 --- a/SS14.Launcher/App.xaml.cs
@@ -258,10 +267,10 @@ index 0000000..7f5669b
 +}
 diff --git a/SS14.Launcher/LauncherMobile.cs b/SS14.Launcher/LauncherMobile.cs
 new file mode 100644
-index 0000000..c6b04b5
+index 0000000..0d666b3
 --- /dev/null
 +++ b/SS14.Launcher/LauncherMobile.cs
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,39 @@
 +using System;
 +using System.Collections.Generic;
 +using Avalonia.Controls;
@@ -281,6 +290,8 @@ index 0000000..c6b04b5
 +    public static Action? OpenLogs { get; set; }
 +    public static Func<MobileGameLaunch, Task<IClientProcess>>? StartGame { get; set; }
 +    public static Func<CancellationToken, Task<Stream>>? OpenEngineManifest { get; set; }
++    // Test hook: replaces the download of the official engine manifest used for revocation checks.
++    public static Func<CancellationToken, Task<Stream>>? OpenOfficialEngineManifest { get; set; }
 +    public static Func<string, CancellationToken, Task<Stream>>? OpenEnginePayload { get; set; }
 +    public static string? EnginePublicKeyPath { get; set; }
 +    public static Func<Task<bool>>? CheckLauncherUpdate { get; set; }
@@ -558,7 +569,7 @@ index 0000000..07cb7b4
 +public sealed record EnginePatchInfo(string SourceUrl, string SourceSha256, string SourceSignature,
 +    string Url, string Sha256, string Signature);
 diff --git a/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.Manifest.cs b/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.Manifest.cs
-index 7b217fd..91ebc85 100644
+index 7b217fd..483fe75 100644
 --- a/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.Manifest.cs
 +++ b/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.Manifest.cs
 @@ -1,4 +1,4 @@
@@ -597,7 +608,7 @@ index 7b217fd..91ebc85 100644
          {
              // Check the version. If this fails, we immediately re-request the manifest as it may have changed.
              // (Connecting to a freshly-updated server with a new Robust version, within the cache window.)
-@@ -69,9 +71,18 @@ public sealed partial class EngineManagerDynamic
+@@ -69,13 +71,83 @@ public sealed partial class EngineManagerDynamic
          // TODO: If-Modified-Since and If-None-Match request conditions.
  
          Log.Debug("Loading manifest from {manifestUrl}...", ConfigConstants.RobustBuildsManifest);
@@ -619,7 +630,72 @@ index 7b217fd..91ebc85 100644
  
          _robustCacheValidUntil = _manifestStopwatch.Elapsed + ConfigConstants.RobustManifestCacheTime;
      }
-@@ -85,10 +96,14 @@ public sealed partial class EngineManagerDynamic
+ 
++    private Dictionary<string, VersionInfo>? _officialVersionInfo;
++    private TimeSpan _officialCacheValidUntil;
++
++    /// <summary>
++    /// Refuse an engine version that the official Space Wizards manifest marks insecure.
++    /// If the official manifest cannot be fetched, a warning is logged and the version
++    /// is still checked against the (signed-by-us) Android catalog flags only.
++    /// </summary>
++    private async Task EnsureNotRevokedOfficially(string version, CancellationToken cancel)
++    {
++        if (LauncherMobile.OpenEngineManifest == null)
++            return;
++
++        await _manifestSemaphore.WaitAsync(cancel);
++        try
++        {
++            if (LauncherMobile.OpenOfficialEngineManifest != null || _officialVersionInfo == null ||
++                _officialCacheValidUntil <= _manifestStopwatch.Elapsed)
++            {
++                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
++                timeout.CancelAfter(TimeSpan.FromSeconds(20));
++                try
++                {
++                    if (LauncherMobile.OpenOfficialEngineManifest is { } openOfficial)
++                    {
++                        await using var official = await openOfficial(timeout.Token);
++                        _officialVersionInfo =
++                            await System.Text.Json.JsonSerializer.DeserializeAsync<Dictionary<string, VersionInfo>>(
++                                official, new System.Text.Json.JsonSerializerOptions(
++                                    System.Text.Json.JsonSerializerDefaults.Web), timeout.Token);
++                    }
++                    else
++                    {
++                        _officialVersionInfo =
++                            await ConfigConstants.RobustBuildsManifest.GetFromJsonAsync<Dictionary<string, VersionInfo>>(
++                                _http, timeout.Token);
++                    }
++                    _officialCacheValidUntil = _manifestStopwatch.Elapsed + ConfigConstants.RobustManifestCacheTime;
++                }
++                catch (Exception e) when (!cancel.IsCancellationRequested &&
++                                          e is System.Net.Http.HttpRequestException or OperationCanceledException
++                                              or System.Text.Json.JsonException)
++                {
++                    Log.Warning(e, "Could not fetch the official engine manifest; revocation check skipped");
++                }
++            }
++
++            if (_officialVersionInfo != null &&
++                _officialVersionInfo.TryGetValue(version, out var officialInfo) && officialInfo.Insecure)
++            {
++                Log.Error("Engine {Version} is marked insecure by the official engine manifest", version);
++                throw new UpdateException(
++                    $"Engine version {version} has been revoked as insecure by the official SS14 engine manifest.");
++            }
++        }
++        finally
++        {
++            _manifestSemaphore.Release();
++        }
++    }
++
+     private FoundVersionInfo? FindVersionInfoInCached(string version, bool followRedirects)
+     {
+         Debug.Assert(_cachedRobustVersionInfo != null);
+@@ -85,10 +157,14 @@ public sealed partial class EngineManagerDynamic
  
          if (followRedirects)
          {
@@ -635,7 +711,7 @@ index 7b217fd..91ebc85 100644
              }
          }
  
-@@ -113,5 +128,8 @@ public sealed partial class EngineManagerDynamic
+@@ -113,5 +189,8 @@ public sealed partial class EngineManagerDynamic
  
          [JsonInclude] [JsonPropertyName("sig")]
          public string Signature = default!;
@@ -645,7 +721,7 @@ index 7b217fd..91ebc85 100644
      }
  }
 diff --git a/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.cs b/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.cs
-index c1e6c78..ab97914 100644
+index c1e6c78..314d959 100644
 --- a/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.cs
 +++ b/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.cs
 @@ -5,6 +5,7 @@ using System.IO.MemoryMappedFiles;
@@ -656,7 +732,7 @@ index c1e6c78..ab97914 100644
  using System.Text.RegularExpressions;
  using System.Threading;
  using System.Threading.Tasks;
-@@ -85,9 +86,14 @@ public sealed partial class EngineManagerDynamic : IEngineManager
+@@ -85,29 +86,36 @@ public sealed partial class EngineManagerDynamic : IEngineManager
          }
  #endif
  
@@ -673,7 +749,13 @@ index c1e6c78..ab97914 100644
  
          if (foundVersion.Info.Insecure)
              throw new UpdateException("Specified engine version is insecure!");
-@@ -97,17 +103,15 @@ public sealed partial class EngineManagerDynamic : IEngineManager
+ 
++        // The Android catalog replaces the official manifest, so official revocations
++        // must be applied here: a version Space Wizards marked insecure is refused.
++        await EnsureNotRevokedOfficially(foundVersion.Version, cancel);
++
+         Log.Debug(
+             "Requested engine version was {RequestedEngien}, redirected to {FoundVersion}",
              engineVersion,
              foundVersion.Version);
  
@@ -695,7 +777,7 @@ index c1e6c78..ab97914 100644
              throw new NoEngineForPlatformException("No engine version available for our platform!");
          }
  
-@@ -115,31 +119,106 @@ public sealed partial class EngineManagerDynamic : IEngineManager
+@@ -115,31 +123,106 @@ public sealed partial class EngineManagerDynamic : IEngineManager
  
          var buildInfo = foundVersion.Info.Platforms[bestRid];
  
