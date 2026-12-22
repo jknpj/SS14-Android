@@ -1,57 +1,57 @@
-# Архитектура
+# Architecture
 
 ```mermaid
 flowchart LR
-    Hub[Официальный хаб / адрес сервера] --> Launcher["SS14.Launcher<br/>Avalonia Android"]
-    Launcher --> Catalog[Каталог Android-движков]
-    Catalog --> Engine[Точная версия RobustToolbox]
-    Launcher --> Content[Контент сервера]
+    Hub[Official hub / server address] --> Launcher["SS14.Launcher<br/>Avalonia Android"]
+    Launcher --> Catalog[Android engine catalogue]
+    Catalog --> Engine[Exact RobustToolbox version]
+    Launcher --> Content[Server content]
     Engine --> Loader[SS14.Loader]
     Content --> Loader
-    Loader --> Game["Процесс :game<br/>SDL3 / GLES / CoreCLR"]
+    Loader --> Game["Process :game<br/>SDL3 / GLES / CoreCLR"]
 ```
 
-## Исходники
+## Sources
 
-| Часть | Расположение | Назначение |
+| Part | Location | Purpose |
 | --- | --- | --- |
-| SS14.Launcher | `upstream/SS14.Launcher` | XAML, ViewModel, авторизация, хаб, SQLite, контент и загрузчик |
-| RobustToolbox | `engine/RobustToolbox` | Рендер, ввод, ресурсы, сеть, сериализация и sandbox |
-| Android-host | `src/SS14.Android` | Activity, intents, native-зависимости, lifecycle |
-| Адаптации | `patches/` | Изменения закреплённых upstream-исходников |
-| Доставка | `scripts/`, `updates/`, `.github/workflows/` | Сборка, подпись и публикация |
-| Диагностика | `tests/`, `probes/`, `src/RuntimeProbe.*` | Проверки кода и runtime |
+| SS14.Launcher | `upstream/SS14.Launcher` | XAML, ViewModels, authorisation, hub, SQLite, content and loader |
+| RobustToolbox | `engine/RobustToolbox` | Rendering, input, resources, network, serialization and sandbox |
+| Android host | `src/SS14.Android` | Activity, intents, native dependencies, lifecycle |
+| Adaptations | `patches/` | Changes to the pinned upstream sources |
+| Delivery | `scripts/`, `updates/`, `.github/workflows/` | Build, signing and publishing |
+| Diagnostics | `tests/`, `probes/`, `src/RuntimeProbe.*` | Code and runtime checks |
 
-Launcher закреплён на `18fa9830576023595bffb417b0eaeb929fee5934` (0.40.4), RobustToolbox — на `160be31f57129c24c1715b873b92f14d028de8b8`. Публикуемые движки собираются из собственных точных тегов: 294.0.1 — `cdf8d1258e8f9117b6a74fa80132143350250f16`. Базовый submodule включает последующую правку Windows packaging.
+The launcher is pinned at `18fa9830576023595bffb417b0eaeb929fee5934` (0.40.4), RobustToolbox at `160be31f57129c24c1715b873b92f14d028de8b8`. The published engines are built from their own exact tags: 294.0.1 is `cdf8d1258e8f9117b6a74fa80132143350250f16`. The base submodule includes a later Windows packaging fix.
 
-Контент сервера загружается штатным механизмом лаунчера и в APK не входит. Игра работает отдельно от лаунчера, чтобы при выходе освободить игровой runtime.
+Server content is downloaded by the launcher's standard mechanism and is not part of the APK. The game runs separately from the launcher so that the game runtime is released on exit.
 
-## Загрузка и обновления
+## Loading and updates
 
-| Слой | Доставка и проверка |
+| Layer | Delivery and verification |
 | --- | --- |
-| APK | GitHub Releases; SHA-256, package ID, version code и прежний сертификат перед установщиком Android |
-| Движок | Точная Android-сборка из HTTPS-каталога; SHA-256 и Ed25519 с закреплённым в APK ключом |
-| Контент | Штатный механизм лаунчера выбранного сервера |
+| APK | GitHub Releases; SHA-256, package ID, version code and the same certificate before the Android installer |
+| Engine | Exact Android build from the HTTPS catalogue; SHA-256 and Ed25519 with a key pinned in the APK |
+| Content | The launcher's standard mechanism for the chosen server |
 
-Каталоги хранятся в ветке `updates`, бинарники — в Releases. Официальные repair redirect заменяют отозванные версии разрешёнными. IL-verifier и sandbox сохранены, включая Debug; host предоставляет проверяющему PE-метаданные runtime.
+The catalogues are kept in the `updates` branch, the binaries in Releases. Official repair redirects replace revoked versions with permitted ones. The IL verifier and sandbox are preserved, including in Debug; the host provides the runtime PE metadata to the verifier.
 
-Экспериментальный автопатч применяет подписанную бинарную дельту к известному официальному ZIP и получает точные байты подготовленного Android-пакета. Новые неизвестные версии по-прежнему требуют портирования и сборки.
+The experimental auto-patch applies a signed binary delta to a known official ZIP and obtains the exact bytes of the prepared Android package. New unknown versions still require porting and building.
 
-## Ввод и интерфейс
+## Input and interface
 
-SDL-синтез мыши из touch отключён: контроллер направляет одиночные касания в исходный InputManager после распознавания жеста. Окна, модальные диалоги и overlay не запускают жест камеры.
+SDL's mouse synthesis from touch is disabled: the controller routes single touches to the original InputManager after gesture recognition. Windows, modal dialogs and overlays do not start the camera gesture.
 
-Обёртка `IEye` применяет увеличение 1–4 и поворот к рендеру и обратному преобразованию координат. Серверные EyeComponent, FOV и свет сохраняются; стик учитывает поворот.
+The `IEye` wrapper applies zoom 1–4 and rotation to rendering and to the inverse coordinate transform. The server's EyeComponent, FOV and light are preserved; the joystick accounts for rotation.
 
-Host передаёт через AppDomain снимок активных Android-указателей (`pointer ID + 1`, как в SDL). Проверка владельца стика по снимку предотвращает движение после потерянного SDL_UP. Отдельный callback предоставляет CPU/PSS/RAM открытой панели Debug. Старые host без callbacks сохраняют SDL-ввод, но не получают эту дополнительную проверку и Android-метрики.
+Through the AppDomain, the host passes a snapshot of the active Android pointers (`pointer ID + 1`, as in SDL). Checking the joystick owner against the snapshot prevents movement after a lost SDL_UP. A separate callback provides the CPU/PSS/RAM of the open Debug panel. Old hosts without the callbacks keep SDL input but do not get this extra check or the Android metrics.
 
-Настройка `MobileUi` передаётся через `ROBUST_ANDROID_MOBILE_UI` в [адаптер мобильного интерфейса](mobile-ui.md), работающий с исходными виджетами сервера.
+The `MobileUi` setting is passed through `ROBUST_ANDROID_MOBILE_UI` to the [mobile interface adapter](mobile-ui.md), which works with the server's original widgets.
 
-Лаунчер использует исходные Avalonia ViewModel и команды. Мобильная компоновка измеряется по доступному экрану; равномерное уменьшение остаётся запасным вариантом ниже 480×240. Строки серверов перестраиваются из исходных ячеек, списки сохраняют виртуализацию и собственную прокрутку.
+The launcher uses the original Avalonia ViewModels and commands. The mobile layout is measured against the available screen; uniform scale-down remains as a fallback below 480×240. Server rows are rebuilt from the original cells, and lists keep virtualisation and their own scrolling.
 
-Лобби, редактор и гайд адаптируются штатными `ScrollContainer`, `GridContainer`, `Button` и контейнерами Robust. Исходные виджеты перемещаются целиком; при отключении восстанавливаются родители, порядок и свойства компоновки. Content DLL не меняются.
+The lobby, editor and guidebook are adapted with Robust's standard `ScrollContainer`, `GridContainer`, `Button` and containers. Original widgets are moved as a whole; when disabled, the parents, order and layout properties are restored. Content DLLs are not changed.
 
-## Независимые обновления
+## Independent updates
 
-APK не содержит движков. AndroidUpdates получает онлайн-каталоги и подготавливает обновление APK; оригинальный EngineManager перед каждым подключением выбирает подписанный Android-пакет, проверяет кеш и атомарно устанавливает исправления той же версии. CoreCLR, загрузчик и native-библиотеки остаются в APK. [Механизм и публикация](updates.md).
+The APK contains no engines. AndroidUpdates fetches the online catalogues and prepares the APK update; before every connection the original EngineManager selects the signed Android package, checks the cache and atomically installs same-version fixes. CoreCLR, the loader and the native libraries stay in the APK. [Mechanism and publishing](updates.md).

@@ -1,39 +1,39 @@
-# Результаты проверок
+# Validation results
 
-**0.12.0-dev · 29 октября 2026.** Результаты относятся к указанным средам и версиям.
+**0.12.0-dev · 29 October 2026.** The results apply to the stated environments and versions.
 
-| Среда | Результат |
+| Environment | Result |
 | --- | --- |
-| Pure .NET / CI | 184 проверки лаунчера, 7 Android pointer, 70 экрана/настроек, 36 стика, 28 жестов камеры |
-| Avalonia headless/Skia | Хаб со 180 локальными серверами: 600×260, 780×360, 1040×480, 960×540, 480×320. Проверены границы окна, навигация, подключение, поиск, фильтры и избранное прямо в строке сервера |
-| Linux offscreen, подписанный 294.0.1 | 9 SDL input, 9 camera, 8 stick, 37 HUD, 90 lobby/guide/character/latejoin, 2 Debug; исходные Content.Client/Shared/Shared.Database и sandbox |
-| Дельта 294.0.0 | 11 проверок точных байтов, неверного источника/версии, повреждений, лимитов и отмены |
-| Android CI | CoreCLR ARM64/x64 и 17 точных движков; SHA-256, Ed25519, ABI, version code 14, сертификат и оригинальная иконка |
+| Pure .NET / CI | 184 launcher checks, 7 Android pointer, 70 screen/settings, 36 joystick, 28 camera gestures |
+| Avalonia headless/Skia | Hub with 180 local servers: 600×260, 780×360, 1040×480, 960×540, 480×320. Window bounds, navigation, connecting, search, filters and favourites directly in the server row were checked |
+| Linux offscreen, signed 294.0.1 | 9 SDL input, 9 camera, 8 stick, 37 HUD, 90 lobby/guide/character/latejoin, 2 Debug; original Content.Client/Shared/Shared.Database and the sandbox |
+| Delta 294.0.0 | 11 checks of exact bytes, wrong source/version, corruption, limits and cancellation |
+| Android CI | CoreCLR ARM64/x64 and 17 exact engines; SHA-256, Ed25519, ABI, version code 14, certificate and the original icon |
 
-**Протестировано на Samsung S25 Ultra:** вход через хаб и загрузка игры на ранних сборках. APK 0.12.0-dev на физическом устройстве ещё не проверен.
+**Tested on a Samsung S25 Ultra:** signing in through the hub and loading the game on early builds. APK 0.12.0-dev has not yet been checked on a physical device.
 
-## Покрытие и границы
+## Coverage and limits
 
-- Ввод проходит через `SDL_PushEvent → Clyde → GameController → UI/InputManager`. Проверены отпускание стика, потерянный SDL_UP, второй палец, повторное использование pointer ID и отмена. Android MotionEvent покрыт компиляцией host и pointer-тестами; Linux использует снимок пальцев из fixture.
-- HUD: три режима игрового чата, порядок кнопок, привязка к углу, иконки, касание/удержание, история, черновик и восстановление UI. Submit проверяется пробельной строкой без отправки сообщения в сеть.
-- Лобби и гайд: исходные панели, границы окна/закрытия, узкая компоновка, оглавление, прокрутка, вкладки персонажей и восстановление родителей/порядка действий. Повторное обновление адаптера сохраняет валидную компоновку гайда. В редактор загружается исходный HumanoidCharacterProfile через SetProfile: проверены живой preview entity после перепривязки, поворот исходной кнопкой, native popup разделов, штатное переключение лобби, фиксированный чат под правой панелью, целый футер, ширина полей и цветов при автоматическом и ручном масштабе. Стенд использует локальные данные; серверное сохранение предпочтений и действия в раунде требуют проверки в игре.
-- Обновления: свежий каталог перед каждым подключением, исправление той же версии движка одним EngineManager, восстановление повреждённого кеша, новые отозванные/удалённые версии. Для APK проверены метаданные, свежий HTTP-запрос, загрузка, SHA-256, повторное использование кеша, повреждения, отказ адаптера проверки подписи и отмена. Android PackageManager и системный установщик требуют проверки на устройстве.
-- Late Join использует реальные JobButton и локальную станцию: проверены окно/закрытие, выбор отдела касанием, обновление числа мест и повторная сборка списка. Проверка не выполняет сетевую команду выбора роли.
-- Debug получает FPS/CPU/память и прекращает опрос после закрытия. Linux использует RSS; Android PSS, системную RAM, IME, живые сообщения и popup нужно проверить на устройстве.
-- Предыдущий Android-эмулятор загружал главное меню, 3200 RSI, 918 текстур и проходил transport/serializer handshake с внутренним сервером 294.0.1. Полный раунд и все форки ещё не проверены.
+- Input passes through `SDL_PushEvent → Clyde → GameController → UI/InputManager`. Checked: joystick release, a lost SDL_UP, a second finger, reuse of a pointer ID and cancellation. The Android MotionEvent is covered by the host compile and the pointer tests; Linux uses the finger snapshot from the fixture.
+- HUD: three in-game chat modes, button order, corner anchoring, icons, touch/hold, history, draft and UI restoration. Submit is checked with a whitespace string, without sending a message to the network.
+- Lobby and guide: original panels, window/close bounds, narrow layout, table of contents, scrolling, character tabs and restoration of parents/action order. A repeated adapter refresh keeps a valid guide layout. The original HumanoidCharacterProfile is loaded into the editor via SetProfile: checked were the live preview entity after rebinding, rotation with the original button, the native sections popup, standard lobby switching, the fixed chat under the right panel, an intact footer, and the width of fields and colours at automatic and manual scale. The test bench uses local data; server-side saving of preferences and in-round actions need checking in the game.
+- Updates: a fresh catalogue before every connection, a same-version engine fix by a single EngineManager, repair of a corrupted cache, newly revoked/removed versions. For the APK checked were the metadata, a fresh HTTP request, download, SHA-256, cache reuse, corruption, a failure of the signature-check adapter and cancellation. Android PackageManager and the system installer need checking on a device.
+- Late Join uses real JobButtons and a local station: checked were the window/closing, department selection by touch, slot count update and rebuilding of the list. The check does not execute the network role-selection command.
+- Debug receives FPS/CPU/memory and stops polling after closing. Linux uses RSS; Android PSS, system RAM, IME, live messages and popups need checking on a device.
+- The previous Android emulator loaded the main menu, 3200 RSIs, 918 textures and passed the transport/serializer handshake with an internal 294.0.1 server. A full round and all forks have not yet been verified.
 
-Hash сериализации исходного контента: `8E31801C357F2F7DB888F10EDC878803DAA3CD678D7E5DBA912584BDCD3C9AEC`.
+Serialization hash of the original content: `8E31801C357F2F7DB888F10EDC878803DAA3CD678D7E5DBA912584BDCD3C9AEC`.
 
-## Исходники и артефакты
+## Sources and artifacts
 
 Host: `70b150fe179eaed918c25bb64221e63ecc433a56`. [ARM64](https://github.com/CibargStar/SS14-Android/actions/runs/40941728768) · [x64](https://github.com/CibargStar/SS14-Android/actions/runs/40941744308).
 
-Движки: `fa8169d53e6ff7d53ab832cfc32097b49ed6bbfc`. [Матрица 17 версий](https://github.com/CibargStar/SS14-Android/actions/runs/40939168738). Все патчи проверены на чистых upstream-тегах.
+Engines: `fa8169d53e6ff7d53ab832cfc32097b49ed6bbfc`. [Matrix of 17 versions](https://github.com/CibargStar/SS14-Android/actions/runs/40939168738). All patches were verified on clean upstream tags.
 
-Публикация: [APK](https://github.com/CibargStar/SS14-Android/actions/runs/40943583183) · [Движки](https://github.com/CibargStar/SS14-Android/actions/runs/40942787906). Размеры и SHA-256 всех 40 опубликованных файлов совпали с локальными.
+Publishing: [APK](https://github.com/CibargStar/SS14-Android/actions/runs/40943583183) · [Engines](https://github.com/CibargStar/SS14-Android/actions/runs/40942787906). The sizes and SHA-256 of all 40 published files matched the local ones.
 
-В обоих APK все 649 записей вне подписей побайтно совпадают с соответствующим CI APK. Встроенных движков нет; сохранены прежний APK-сертификат и постоянный Ed25519-ключ движков.
+In both APKs all 649 entries outside the signatures match the corresponding CI APK byte for byte. There are no bundled engines; the same APK certificate and the permanent Ed25519 engine key are kept.
 
-Каталог содержит **17 точных версий и 42 redirect**, включая официальные 286.0.0/286.0.1 → 286.0.2. Запуск 286.0.2 через MobileLoader с `--help` ранее проверен на .NET 10/Linux; игровой раунд на этой версии не проверен.
+The catalogue contains **17 exact versions and 42 redirects**, including the official 286.0.0/286.0.1 → 286.0.2. Launching 286.0.2 through MobileLoader with `--help` was previously checked on .NET 10/Linux; a game round on this version has not been verified.
 
-[Релиз 0.12.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.12.0-dev) · [Движки](https://github.com/CibargStar/SS14-Android/releases/tag/android-engines-20261029-14) · [Команды проверок](testing.md) · [Чек-лист на телефоне](install.md) · [Ограничения](compatibility.md).
+[Release 0.12.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.12.0-dev) · [Engines](https://github.com/CibargStar/SS14-Android/releases/tag/android-engines-20261029-14) · [Check commands](testing.md) · [Checklist on a phone](install.md) · [Limitations](compatibility.md).

@@ -1,3 +1,5 @@
+> English translation of the original Russian documentation by CibargStar. Translation only; content unchanged.
+
 # Space Station 14 · Android
 
 <img src="src/SS14.Android/Resources/drawable-nodpi/ss14_logo.png" width="80" alt="Space Station 14">
@@ -5,38 +7,38 @@
 [![Android build](https://github.com/CibargStar/SS14-Android/actions/workflows/android-client.yml/badge.svg)](https://github.com/CibargStar/SS14-Android/actions/workflows/android-client.yml)
 [![Engine builds](https://github.com/CibargStar/SS14-Android/actions/workflows/engine-versions.yml/badge.svg)](https://github.com/CibargStar/SS14-Android/actions/workflows/engine-versions.yml)
 
-Я разрабатываю неофициальный Android-порт Space Station 14 на базе **оригинальных SS14.Launcher и RobustToolbox**. Платформенные изменения веду в [патчах](patches/README.md) к закреплённым upstream-исходникам.
+I am developing an unofficial Android port of Space Station 14 based on the **original SS14.Launcher and RobustToolbox**. I keep the platform changes in [patches](patches/README.md) against pinned upstream sources.
 
-**Экспериментальная альфа.** Цель — подключение к любым серверам. Сейчас опубликованы 17 версий движка; поддержка всех форков и полный игровой раунд ещё не проверены. [Совместимость](docs/compatibility.md) · [Результаты проверок](docs/current-validation.md).
+**Experimental alpha.** The goal is to connect to any server. 17 engine versions are currently published; support for all forks and a full game round have not yet been verified. [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
 
-## Скачать
+## Download
 
-[**0.12.0-dev · APK и описание релиза**](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.12.0-dev) · [Установка и управление](docs/install.md) · [Изменения](CHANGELOG.md)
+[**0.12.0-dev · APK and release notes**](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.12.0-dev) · [Installation and controls](docs/install.md) · [Changes](CHANGELOG.md)
 
-Для ARM64-устройств выбирайте `arm64-coreclr.apk`; для x86-64 — `x64-coreclr.apk`. APK содержит лаунчер, загрузчик и среду выполнения; движков внутри нет. Движок и контент сервера загружаются приложением. Отдельные игровые файлы и локальный сервер не нужны.
+For ARM64 devices choose `arm64-coreclr.apk`; for x86-64 choose `x64-coreclr.apk`. The APK contains the launcher, the loader and the runtime; there are no engines inside. The engine and the server content are downloaded by the app. No separate game files or local server are needed.
 
-## Возможности
+## Features
 
-- Оригинальный лаунчер: официальный хаб, аккаунты, избранное и прямое подключение.
-- Игровой клиент в отдельном процессе; проверка подписей и sandbox сохранены.
-- Автоматическая загрузка и обновление нужной сборки движка перед подключением.
-- Фоновая загрузка обновлений лаунчера и установка через подтверждение Android; [как это работает](docs/updates.md).
-- Стик, жесты масштабирования и поворота камеры, полноэкранный режим.
-- Отключаемая [адаптация чата, меню, лобби, редактора персонажа, Late Join и руководства](docs/mobile-ui.md).
-- Настройка масштаба, скрытие стика и панель FPS/CPU/памяти через кнопку **UI**.
+- Original launcher: official hub, accounts, favourites and direct connection.
+- Game client in a separate process; signature checks and the sandbox are preserved.
+- Automatic download and update of the required engine build before connecting.
+- Launcher updates are downloaded in the background and installed through Android's confirmation; [how it works](docs/updates.md).
+- Joystick, pinch-zoom and camera rotation gestures, full-screen mode.
+- Optional [adaptation of the chat, menus, lobby, character editor, Late Join and guidebook](docs/mobile-ui.md).
+- Scale setting, joystick hiding and an FPS/CPU/memory panel via the **UI** button.
 
-## Документация
+## Documentation
 
-| Задача | Документ |
+| Task | Document |
 | --- | --- |
-| Установить, проверить на телефоне, собрать логи | [Установка](docs/install.md) |
-| Собрать из исходников | [Сборка](docs/building.md) |
-| Разобраться в устройстве порта | [Архитектура](docs/architecture.md) |
-| Запустить проверки | [Тестирование](docs/testing.md) |
-| Выпустить подписанный релиз | [Публикация](docs/releasing.md) |
-| Внести изменения | [CONTRIBUTING](CONTRIBUTING.md) |
-| Посмотреть следующие задачи | [ROADMAP](ROADMAP.md) |
+| Install, check on a phone, collect logs | [Installation](docs/install.md) |
+| Build from source | [Building](docs/building.md) |
+| Understand how the port is put together | [Architecture](docs/architecture.md) |
+| Run the checks | [Testing](docs/testing.md) |
+| Publish a signed release | [Releasing](docs/releasing.md) |
+| Contribute changes | [CONTRIBUTING](CONTRIBUTING.md) |
+| See the next tasks | [ROADMAP](ROADMAP.md) |
 
-## Лицензии
+## Licences
 
-Код интеграции — [MIT](LICENSE). Upstream, ресурсы и native-библиотеки сохраняют свои лицензии. [Источники адаптаций и авторы](patches/README.md). Иконка SS14: AftrLite, CC-BY-SA-4.0; [атрибуция](src/SS14.Android/Assets/ss14-icon-attribution.txt).
+The integration code is [MIT](LICENSE). Upstream, assets and native libraries keep their own licences. [Sources of adaptations and authors](patches/README.md). SS14 icon: AftrLite, CC-BY-SA-4.0; [attribution](src/SS14.Android/Assets/ss14-icon-attribution.txt).

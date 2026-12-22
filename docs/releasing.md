@@ -1,18 +1,18 @@
-# Публикация тестового релиза
+# Publishing a test release
 
-Релизы публикую в GitHub Releases, каталоги — в ветке `updates`. Движки подписываются постоянным Ed25519-ключом, APK — прежним сертификатом. Приватные ключи хранятся вне Git и Actions.
+I publish releases in GitHub Releases and the catalogues in the `updates` branch. Engines are signed with a permanent Ed25519 key, the APK with the same certificate as before. Private keys are kept outside Git and Actions.
 
-## 1. Зафиксировать исходники
+## 1. Pin the sources
 
-Обновите version code/display version, патчи, CHANGELOG и результаты проверок. Проверьте патчи на чистом upstream и сохраните source SHA запусков CI. Для изменений ввода обязателен [OriginalClient.VisualCheck](testing.md) на окончательном подписанном пакете: `SS14_CHECK_INPUT=1`, `SS14_CHECK_CAMERA=1`, `SS14_CHECK_THUMBSTICK=1`, `SS14_CHECK_HUD=1`, `SS14_CHECK_LOBBY=1`, `ROBUST_ANDROID_MOBILE_UI=true`. События должны проходить native SDL.
+Update the version code/display version, the patches, the CHANGELOG and the check results. Verify the patches on a clean upstream and save the source SHA of the CI runs. For input changes, [OriginalClient.VisualCheck](testing.md) on the final signed package is mandatory: `SS14_CHECK_INPUT=1`, `SS14_CHECK_CAMERA=1`, `SS14_CHECK_THUMBSTICK=1`, `SS14_CHECK_HUD=1`, `SS14_CHECK_LOBBY=1`, `ROBUST_ANDROID_MOBILE_UI=true`. Events must pass through native SDL.
 
-Запустите `engine-versions.yml` с CSV точных версий, а `android-client.yml` — для `android-arm64` и `android-x64`, `runtime=coreclr` и новым `version_code`.
+Run `engine-versions.yml` with a CSV of exact versions, and `android-client.yml` for `android-arm64` and `android-x64`, `runtime=coreclr` and a new `version_code`.
 
-Host и движки можно собирать параллельно. APK не содержит движков; их каталог публикуется отдельно.
+The host and the engines can be built in parallel. The APK contains no engines; their catalogue is published separately.
 
-## 2. Проверить и подписать движки
+## 2. Verify and sign the engines
 
-Для каждого артефакта сохраните ID, SHA-256, source SHA и upstream tag. Commit тега сверьте с официальным RobustToolbox. Импортируйте последовательно в общий output:
+For each artifact save the ID, SHA-256, source SHA and upstream tag. Check the tag's commit against the official RobustToolbox. Import sequentially into a shared output:
 
 ```bash
 python3 scripts/import-engine-artifact.py downloaded-artifact.zip \
@@ -21,9 +21,9 @@ python3 scripts/import-engine-artifact.py downloaded-artifact.zip \
   --key /private/channel-key.pem --output artifacts/release-engines
 ```
 
-Импорт проверяет хеши, временную CI-подпись и provenance, затем подписывает пакет постоянным ключом. Публичная часть должна совпадать с `updates/android-engine-public.pub`.
+The import verifies the hashes, the temporary CI signature and the provenance, then signs the package with the permanent key. The public part must match `updates/android-engine-public.pub`.
 
-Опционально создайте дельту для известного официального ZIP:
+Optionally create a delta for a known official ZIP:
 
 ```bash
 python3 scripts/create-engine-patch.py --source official.zip \
@@ -32,13 +32,13 @@ python3 scripts/create-engine-patch.py --source official.zip \
   --key /private/channel-key.pem
 ```
 
-Проверьте дельту через `tests/EnginePatch.Checks`: она подходит только к указанному исходному ZIP.
+Check the delta with `tests/EnginePatch.Checks`: it only fits the specified source ZIP.
 
-## 3. Опубликовать движки
+## 3. Publish the engines
 
-Подготовьте временную ветку `engine-staging`: подписанные ZIP/дельты и `.sig`, `payloads.json` с SHA-256 каждого файла, `notes.md` с источниками и проверками. Запустите `publish-signed-engines.yml` с **новым** неизменяемым тегом. Workflow сверяет хеши и подписи закреплённым публичным ключом.
+Prepare a temporary `engine-staging` branch: the signed ZIPs/deltas and `.sig` files, `payloads.json` with the SHA-256 of each file, and `notes.md` with sources and checks. Run `publish-signed-engines.yml` with a **new** immutable tag. The workflow checks the hashes and signatures with the pinned public key.
 
-После публикации сравните размеры и SHA-256 всех release assets с локальными файлами. Только затем сформируйте каталог:
+After publishing, compare the sizes and SHA-256 of all release assets with the local files. Only then build the catalogue:
 
 ```bash
 python3 scripts/create-update-catalog.py --official official-manifest.json \
@@ -47,11 +47,11 @@ python3 scripts/create-update-catalog.py --official official-manifest.json \
   --output engines.json
 ```
 
-Официальный manifest получают с `https://robust-builds.cdn.spacestation14.com/manifest.json`. Генератор отклоняет отозванные бинарники и сохраняет только официальные redirect к опубликованной разрешённой цели.
+The official manifest is obtained from `https://robust-builds.cdn.spacestation14.com/manifest.json`. The generator rejects revoked binaries and keeps only the official redirects to a published, permitted target.
 
-## 4. Подготовить APK
+## 4. Prepare the APK
 
-Сверьте SHA-256 скачанного CI-артефакта с GitHub. Подпишите APK прежним сертификатом, сохраняя содержимое CI:
+Compare the SHA-256 of the downloaded CI artifact with GitHub. Sign the APK with the same certificate as before, keeping the CI contents:
 
 ```bash
 zipalign -P 16 -f 4 host-from-ci.apk aligned.apk
@@ -60,14 +60,14 @@ apksigner verify --print-certs-pem signed.apk
 python3 scripts/check-bootstrap-apk.py --apk signed.apk --abi arm64-v8a
 ```
 
-SHA-256 DER-сертификата должен совпадать с `updates/apk-certificate-sha256.txt`. Сверьте package ID `io.ss14.android`, version code, ABI, CoreCLR, закреплённый engine key и оригинальную иконку. В APK не должно быть `assets/engines/`; все записи вне подписей должны совпадать с CI. `zipalign -P 16` не исправляет ELF-выравнивание зависимостей.
+The SHA-256 of the DER certificate must match `updates/apk-certificate-sha256.txt`. Check the package ID `io.ss14.android`, version code, ABI, CoreCLR, the pinned engine key and the original icon. There must be no `assets/engines/` in the APK; all entries outside the signatures must match CI. `zipalign -P 16` does not fix the ELF alignment of dependencies.
 
-## 5. Опубликовать APK и каталог
+## 5. Publish the APK and the catalogue
 
-Workflow `publish-test-host.yml` читает временную ветку `host-staging`. В ней находятся `notes.md`, APK-части до 40 МиБ и `apks.json`: массив объектов `{name, sha256, chunks: [{name, sha256}]}`. Workflow восстанавливает APK и проверяет хеш, сертификат и закреплённый ключ движка перед публикацией.
+The `publish-test-host.yml` workflow reads the temporary `host-staging` branch. It contains `notes.md`, APK parts of up to 40 MiB and `apks.json`: an array of objects `{name, sha256, chunks: [{name, sha256}]}`. The workflow reassembles the APK and checks the hash, the certificate and the pinned engine key before publishing.
 
-Если proxy ограничивает размер push, загрузите blob группами во временные orphan-ветки и соберите общий tree/commit через Git Data API.
+If a proxy limits the push size, upload the blobs in groups to temporary orphan branches and assemble a common tree/commit through the Git Data API.
 
-Запустите workflow с новым `android-host-*` тегом. После сверки опубликованных digest/размеров обновите `engines.json` и `apk-android-{arm64,x64}.json` в ветке `updates`; прочитайте их обратно по raw HTTPS. APK descriptor содержит `applicationId`, `versionCode`, `url`, `sha256`, `minSdk`.
+Run the workflow with a new `android-host-*` tag. After checking the published digests/sizes, update `engines.json` and `apk-android-{arm64,x64}.json` in the `updates` branch; read them back over raw HTTPS. The APK descriptor contains `applicationId`, `versionCode`, `url`, `sha256`, `minSdk`.
 
-Удаляйте временные staging/upload-ветки только после завершения workflow и проверки релиза. Сохраняйте опубликованные бинарники неизменными: исправление выпускается под новым тегом.
+Delete the temporary staging/upload branches only after the workflow has finished and the release has been checked. Keep published binaries unchanged: a fix is released under a new tag.

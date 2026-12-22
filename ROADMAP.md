@@ -1,24 +1,24 @@
-# План разработки
+# Development plan
 
-Развиваю порт в трёх направлениях: совместимость серверов, устойчивость Android-клиента и проверка полного игрового цикла. Выполненное — в [CHANGELOG](CHANGELOG.md), результаты — в [проверках](docs/current-validation.md).
+I am developing the port in three directions: server compatibility, Android client stability and verification of the full game cycle. What is done is in the [CHANGELOG](CHANGELOG.md); results are in the [validation notes](docs/current-validation.md).
 
-## Ближайшие задачи
+## Next tasks
 
-- Пройти и записать полный раунд: вход, персонаж, движение, инвентарь, взаимодействия, чат, смерть/наблюдение, переподключение.
-- Проверить на устройствах стик, жесты, выбор предметов, клавиатуру и восстановление полноэкранного режима.
-- Закрыть уязвимость ImageSharp с сохранением совместимости и условий лицензии.
-- Проверить обновление APK через системный установщик поверх текущего релиза.
+- Play through and record a full round: joining, character, movement, inventory, interactions, chat, death/observing, reconnecting.
+- Check on devices the joystick, gestures, item selection, keyboard and full-screen restoration.
+- Close the ImageSharp vulnerability while keeping compatibility and licence terms.
+- Check the APK update through the system installer on top of the current release.
 
-## Совместимость
+## Compatibility
 
-- Портировать оставшиеся версии из [снимка хаба](docs/engine-versions-observed.json).
-- Добавить воспроизводимые проверки форков и нестандартных игровых модулей.
-- Реализовать MIDI и замену CEF/WebView для Android.
-- Устранить 4-КБ ELF-выравнивание SkiaSharp и проверить устройства с 16-КБ страницами.
-- Расширить адаптер мобильного чата для серверных виджетов с другим контрактом.
+- Port the remaining versions from the [hub snapshot](docs/engine-versions-observed.json).
+- Add reproducible checks for forks and non-standard game modules.
+- Implement MIDI and a CEF/WebView replacement for Android.
+- Fix SkiaSharp's 4 KB ELF alignment and check devices with 16 KB pages.
+- Extend the mobile chat adapter to server widgets with a different contract.
 
-## Устойчивость
+## Stability
 
-- Проверить IME, сворачивание, потерю поверхности, низкую память и переподключение.
-- Измерить загрузку, память, нагрев и FPS на нескольких классах ARM64-устройств.
-- Подготовить переход с development-сертификата APK на долгосрочную подпись и описать миграцию.
+- Check IME, minimising, surface loss, low memory and reconnecting.
+- Measure loading, memory, heating and FPS on several classes of ARM64 devices.
+- Prepare the move from the development APK certificate to a long-term signature and describe the migration.

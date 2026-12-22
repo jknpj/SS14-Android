@@ -1,81 +1,81 @@
-# Изменения
+# Changes
 
 ## [0.12.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.12.0-dev)
 
-- APK содержит лаунчер, загрузчик и среду выполнения, без встроенных движков. Нужная версия скачивается при подключении.
-- Перед каждым подключением обновляется каталог: исправления той же версии движка устанавливаются автоматически, кеш проверяется по SHA-256. Неудачная загрузка сохраняет установленный файл.
-- Обновление APK проверяется при запуске и возврате в хаб, скачивается в фоне и устанавливается через системное подтверждение Android. Обновление можно отложить.
-- Чат лобби продолжает правую панель снизу, совпадает с ней по ширине и остаётся статичным.
-- Лаунчер работает в полноэкранном режиме; серверы отображаются компактными однострочными строками.
+- The APK contains the launcher, the loader and the runtime, with no bundled engines. The required version is downloaded on connection.
+- The catalogue is refreshed before every connection: fixes to the same engine version are installed automatically, and the cache is checked by SHA-256. A failed download keeps the installed file.
+- The APK update is checked on start-up and on returning to the hub, downloaded in the background and installed through the Android system confirmation. The update can be postponed.
+- The lobby chat continues the right panel from the bottom, matches it in width and stays static.
+- The launcher runs in full-screen mode; servers are shown as compact single-line rows.
 
 ## [0.11.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.11.0-dev)
 
-- Компактные поиск и строки серверов в хабе, выровненная кнопка аккаунта, учёт системных панелей и вырезов Android.
-- Редактор персонажа вынесен из колонок лобби и занимает экран при штатном переключении состояния.
-- Чат лобби закреплён снизу без скрытия и изменения размера; игровой чат сохраняет три режима.
-- Действия, информация о сервере и предпросмотр персонажа разделены на вкладки. Credits и сведения о музыке измеряются по содержимому без внешней прокрутки.
-- Late Join: окно по размеру экрана, исходные роли, выбор отдела и две колонки на широком экране.
+- Compact search and server rows in the hub, an aligned account button, accounting for Android system bars and cutouts.
+- The character editor is moved out of the lobby columns and takes the screen on the standard state switch.
+- The lobby chat is pinned to the bottom without hiding or resizing; the in-game chat keeps its three modes.
+- Actions, server information and the character preview are split into tabs. Credits and the music information are measured by their content without outer scrolling.
+- Late Join: a window sized to the screen, original roles, department selection and two columns on a wide screen.
 
 ## [0.10.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.10.0-dev)
 
-- Редактор персонажа занимает всю игровую область. Удалён внешний скролл формы; длинные списки прокручиваются внутри своих разделов.
-- Исходные вкладки, профиль, цвета, рандомизация и файлы доступны через выбор раздела. Предпросмотр и сохранение/сброс остаются видимыми.
-- Восстанавливается модель персонажа после переноса виджетов; поворот и изменения профиля используют исходные обработчики.
-- Лобби: центральный блок с названием сервера и готовностью, отдельные действия сервера и чат, исходные панели и фон.
-- Хаб: строки серверов на оригинальных угловых панелях, быстрые кнопки избранного, полноразмерная область фильтров и перенос действий на домашней странице.
-- Исправлена лишняя высота заголовка скрытых штатных вкладок.
+- The character editor takes the whole game area. The form's outer scroll is removed; long lists scroll inside their own sections.
+- The original tabs, profile, colours, randomisation and files are available through section selection. The preview and save/reset stay visible.
+- The character model is restored after the widgets are moved; rotation and profile changes use the original handlers.
+- Lobby: a central block with the server name and readiness, separate server actions and chat, original panels and background.
+- Hub: server rows on the original corner panels, quick favourites buttons, a full-size filter area and wrapping of actions on the home page.
+- Fixed extra header height of the hidden standard tabs.
 
 ## [0.9.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.9.0-dev)
 
-- Кнопки раскрытия и скрытия чата поменяны местами: раскрытие слева, скрытие справа.
-- Руководство вписывается в экран; оглавление сворачивается, документ и дерево прокручиваются пальцем.
-- Лобби: независимые панели с прокруткой, навигация на узком экране и исходные действия сервера в сетке. Стик скрыт, UI доступна.
-- Список персонажей и исходный редактор разделены на вкладки; поля, роли и снаряжение сохранены.
-- Лаунчер: компактная шапка, строки серверов с крупной кнопкой подключения, поиск сверху, фильтры и формы входа с прокруткой.
-- Настройка «Мобильный интерфейс игры» отключает адаптацию чата, меню, лобби и руководства.
-- Окна и popup отображаются поверх стика; его область касания учитывает выбранный масштаб.
-- Неизменившиеся размеры гайда, лобби и стика не запускают повторный пересчёт компоновки.
+- The chat expand and hide buttons are swapped: expand on the left, hide on the right.
+- The guidebook fits the screen; the table of contents collapses, and the document and the tree scroll by finger.
+- Lobby: independent panels with scrolling, navigation on a narrow screen and the original server actions in a grid. The joystick is hidden, UI is available.
+- The character list and the original editor are split into tabs; fields, roles and equipment are preserved.
+- Launcher: a compact header, server rows with a large connect button, search at the top, filters and sign-in forms with scrolling.
+- The **"Мобильный интерфейс игры"** (Mobile game interface) setting turns off the adaptation of the chat, menu, lobby and guidebook.
+- Windows and popups are shown above the joystick; its touch area accounts for the selected scale.
+- Unchanged sizes of the guide, lobby and joystick no longer trigger a layout recalculation.
 
 ## [0.8.1-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.8.1-dev)
 
-- Чат закреплён вплотную к правому верхнему углу, без внешних отступов.
-- Три режима чата: скрытый (только кнопка возврата), минимальный и полный. При раскрытии сохраняется последний видимый режим и черновик.
-- Исходные иконки меню отцентрированы по обеим осям с сохранением пропорций и обработчиков кнопок.
-- Кнопки чата и сворачивания меню срабатывают при касании; всплывающие hover-подсказки для них отключены.
+- The chat is pinned flush against the top right corner, with no outer margins.
+- Three chat modes: hidden (only the button to bring it back), minimal and full. On expanding, the last visible mode and the draft are kept.
+- The original menu icons are centred on both axes, keeping proportions and button handlers.
+- The chat and menu-collapse buttons fire on touch; hover tooltips for them are disabled.
 
 ## [0.8.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.8.0-dev)
 
-- Мобильный чат в стиле SS14: компактный/развёрнутый режимы, скрытие, прокрутка пальцем и кнопка отправки через штатный обработчик сообщений. Каналы, фильтры и история берутся из оригинального клиента сервера.
-- Накладное управление сокращено до стика и UI для настроек/Debug.
-- Исходная панель меню сворачивается; клавиатурные подписи скрыты, иконки и исходные действия сохранены.
-- Галочка «Мобильный чат и панель меню» включает адаптацию поддерживаемых виджетов сервера; выключение возвращает исходную компоновку.
+- SS14-style mobile chat: compact/expanded modes, hiding, finger scrolling and a send button through the standard message handler. Channels, filters and history come from the server's original client.
+- The overlay controls are reduced to the joystick and UI for settings/Debug.
+- The original menu panel collapses; keyboard labels are hidden, icons and the original actions are preserved.
+- The **"Мобильный чат и панель меню"** (Mobile chat and menu panel) checkbox enables the adaptation of supported server widgets; turning it off restores the original layout.
 
 ## [0.7.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.7.0-dev)
 
-- Стик возвращается в центр и освобождает движение при отпускании, отмене и потере события SDL_UP: Android передаёт список реально удерживаемых пальцев.
-- Оригинальный лаунчер целиком вписывается в экран равномерным масштабированием; внешний скролл окна удалён, списки сохраняют собственную прокрутку.
-- В меню UI добавлена кнопка Debug: FPS, среднее время кадра, CPU игры, память процесса и .NET, свободная RAM устройства. Метрики собираются только при открытой панели.
+- The joystick returns to the centre and releases movement on release, cancellation and loss of the SDL_UP event: Android passes the list of fingers actually held.
+- The original launcher fits the screen as a whole by uniform scaling; the window's outer scroll is removed, and lists keep their own scrolling.
+- A Debug button is added to the UI menu: FPS, average frame time, game CPU, process and .NET memory, free device RAM. Metrics are collected only while the panel is open.
 
 ## [0.6.1-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.6.1-dev)
 
-- Исправлен разрыв между событиями SDL touch и обработчиком интерфейса: в 0.6.0 он блокировал все касания в игре, включая стик.
-- Интеграционная проверка теперь отправляет реальные события через SDL_PushEvent и штатный GameController; проверяет стик, оригинальную кнопку настроек и жесты камеры.
+- Fixed a break between SDL touch events and the interface handler: in 0.6.0 it blocked all touches in the game, including the joystick.
+- The integration check now sends real events through SDL_PushEvent and the standard GameController; it checks the joystick, the original settings button and camera gestures.
 
 ## [0.6.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.6.0-dev)
 
-- Щипок и поворот камеры двумя пальцами на свободном игровом поле.
-- Жесты не нажимают предметы; UI и перетаскивание сохраняют отдельную обработку.
-- Стик учитывает поворот камеры.
-- Полноэкранный режим игры при запуске и восстановлении фокуса.
-- Удалён неиспользуемый экспериментальный хаб.
+- Pinch and rotate of the camera with two fingers on the free game field.
+- Gestures do not press items; UI and dragging keep their separate handling.
+- The joystick accounts for camera rotation.
+- Full-screen game mode on start and on focus restoration.
+- The unused experimental hub is removed.
 
 ## [0.5.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.5.0-dev)
 
-- Устойчивый стик: один палец, восемь направлений, мёртвая зона, освобождение движения при потере фокуса/захвата.
-- 16 точных версий Android-движка и официальные repair redirect в каталоге.
+- A robust joystick: one finger, eight directions, a dead zone, releasing movement on loss of focus/capture.
+- 16 exact versions of the Android engine and the official repair redirects in the catalogue.
 
 ## [0.4.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.4.0-dev)
 
-- Автоматический и ручной масштаб интерфейса, отдельный размер и скрытие сенсорных кнопок.
-- Исправлены DPI и пиксельные координаты.
-- Оригинальная иконка SS14 для APK.
+- Automatic and manual interface scale, separate size and hiding of the touch buttons.
+- Fixed DPI and pixel coordinates.
+- The original SS14 icon for the APK.

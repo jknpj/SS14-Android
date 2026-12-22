@@ -1,42 +1,42 @@
-# Мобильный интерфейс игры
+# Mobile game interface
 
-Галочка **«Мобильный интерфейс игры»** в лаунчере включена по умолчанию. При следующем запуске игры она заменяет компоновку распознаваемых серверных виджетов. Выключение возвращает исходный UI; стик и кнопка **UI** доступны независимо от галочки.
+The **"Мобильный интерфейс игры"** (Mobile game interface) checkbox in the launcher is on by default. On the next game start it replaces the layout of recognised server widgets. Turning it off restores the original UI; the joystick and the **UI** button are available regardless of the checkbox.
 
-## Управление
+## Controls
 
-В раунде чат закреплён вплотную к правому верхнему углу. Доступны три режима:
+In a round the chat is pinned flush against the top right corner. Three modes are available:
 
-| Режим | Отображение |
+| Mode | Display |
 | --- | --- |
-| Скрытый | Только кнопка возврата в углу |
-| Минимальный | Короткая история и строка ввода |
-| Полный | Увеличенная история и строка ввода |
+| Hidden | Only the button to bring it back, in the corner |
+| Minimal | A short history and the input line |
+| Full | An enlarged history and the input line |
 
-Кнопка раскрытия находится слева, скрытия — справа. Иконка облачка скрывает чат и возвращает его в последний видимый режим с сохранением черновика. Иконка разворачивания переключает минимальный и полный режимы. История прокручивается одним пальцем; свайп не активирует ссылки, обычное касание срабатывает при отпускании. Каналы, фильтры и отправка используют штатные обработчики сервера.
+The expand button is on the left, the hide button on the right. The speech-bubble icon hides the chat and brings it back in the last visible mode, keeping the draft. The expand icon switches between the minimal and full modes. The history scrolls with one finger; a swipe does not activate links, and an ordinary touch fires on release. Channels, filters and sending use the server's standard handlers.
 
-Стрелка верхнего меню сворачивает и разворачивает исходные кнопки. Иконки центрированы с сохранением пропорций, подписи клавиш скрыты. Кнопки переключения чата/меню действуют при касании, без hover-подсказок. Накладное управление содержит только стик и **UI** для масштаба, скрытия стика и Debug.
+The arrow of the top menu collapses and expands the original buttons. Icons are centred with their proportions kept, and the key labels are hidden. The chat/menu toggle buttons act on touch, without hover tooltips. The overlay controls contain only the joystick and **UI** for the scale, hiding the joystick and Debug.
 
-## Лобби и руководство
+## Lobby and guidebook
 
-- Лобби использует исходные панели сервера: на широком экране они расположены рядом, на узком доступны кнопки «Лобби» и «Сервер».
-- Чат лобби закреплён снизу правой панели, вровень с её краями и без зазора. На узком экране он продолжает выбранную панель. Размер постоянный; скрытие и переключение режимов недоступны. Каналы, фильтры, ввод и отправка остаются исходными.
-- Действия сервера, информация и предпросмотр персонажа разделены на вкладки. AHelp, голосование, настройки и выход доступны без прокрутки общего блока. Длинный серверный текст прокручивается внутри вкладки информации. Credits и сведения о музыке занимают высоту своего содержимого.
-- Список персонажей и редактор открываются отдельными вкладками. Редактор занимает всю игровую область; профиль, исходные вкладки, цвета, рандомизация и файлы выбираются в списке разделов. Предпросмотр и кнопки сохранения/сброса остаются видимыми, горизонтального скролла формы нет. Исходные поля, роли, снаряжение и обработчики сохранены.
-- Руководство занимает доступную область с небольшим отступом. «Разделы» переключает оглавление; на узком экране оно открывается отдельно от статьи. История, поиск и ссылки остаются серверными.
-- Late Join помещается в экран. Выбор отдела фильтрует исходные категории; на широком экране доступны две колонки. Иконки, ограничения ролей, число мест, выбор станции и манифест сохраняют серверные обработчики.
-- Стик скрывается в лобби, кнопка UI остаётся. Игровые окна и popup перекрывают сенсорное управление и получают свои касания.
-- Галочка в лаунчере отключает адаптацию всех перечисленных экранов при следующем запуске игры.
+- The lobby uses the server's original panels: on a wide screen they sit side by side, on a narrow one the "Lobby" and "Server" buttons are available.
+- The lobby chat is pinned to the bottom of the right panel, flush with its edges and with no gap. On a narrow screen it continues the selected panel. Its size is constant; hiding and switching modes are not available. Channels, filters, input and sending stay original.
+- Server actions, information and the character preview are split into tabs. AHelp, voting, settings and exit are available without scrolling the common block. Long server text scrolls inside the information tab. Credits and the music information take the height of their content.
+- The character list and the editor open as separate tabs. The editor takes the whole game area; the profile, the original tabs, colours, randomisation and files are chosen in the list of sections. The preview and the save/reset buttons stay visible, and the form has no horizontal scroll. The original fields, roles, equipment and handlers are preserved.
+- The guidebook takes the available area with a small margin. "Sections" toggles the table of contents; on a narrow screen it opens separately from the article. History, search and links stay server-side.
+- Late Join fits the screen. Choosing a department filters the original categories; on a wide screen two columns are available. Icons, role restrictions, slot count, station selection and the manifest keep the server's handlers.
+- The joystick is hidden in the lobby, and the UI button remains. Game windows and popups overlap the touch controls and receive their own touches.
+- The checkbox in the launcher turns off the adaptation of all the listed screens on the next game start.
 
-## Устройство адаптера
+## How the adapter works
 
-`MobileServerUiAdapter` в RobustToolbox работает с загруженными виджетами, не меняя Content DLL:
+`MobileServerUiAdapter` in RobustToolbox works with the loaded widgets without changing the Content DLLs:
 
-- Исходный `ChatBox` помещается в мобильную рамку внутри `UIScreen`. Регистрация обновляется через `RemoveWidget` / `AddWidgetDirect`.
-- Сохраняются widget lookup и цепочка `ChatWindowPanel → ChatBox`: ссылки на персонажей находят `IEntityLinkClickHandler` среди родителей.
-- Меню использует исходные `MenuButton`, текстуры и callbacks.
-- Редактор сохраняет исходные поля, вкладки и предпросмотр. После перепривязки предпросмотр обновляется через исходный публичный `LoadPreview`: его `ExitedTree` удаляет прежнюю сущность. Состояние профиля и callbacks остаются серверными.
-- При отключении или выгрузке экрана восстанавливаются родители, размеры, отступы и подписи.
+- The original `ChatBox` is placed in a mobile frame inside `UIScreen`. The registration is updated via `RemoveWidget` / `AddWidgetDirect`.
+- The widget lookup and the `ChatWindowPanel → ChatBox` chain are preserved: links to characters find `IEntityLinkClickHandler` among the parents.
+- The menu uses the original `MenuButton`s, textures and callbacks.
+- The editor keeps the original fields, tabs and preview. After rebinding, the preview is refreshed through the original public `LoadPreview`: its `ExitedTree` removes the previous entity. Profile state and callbacks stay server-side.
+- When the screen is disabled or unloaded, the parents, sizes, margins and labels are restored.
 
-Контракт: `ChatBox` / `ChatWindowPanel` с исходными вводом, каналами и фильтрами; `GameTopMenuBar` / `MenuButton`. Namespace форка не закреплён. Полностью переписанные виджеты требуют отдельного адаптера. Для лобби распознаются `LobbyGui` / `LeftSide` / `RightSide`, для редактора — `CharacterSetupGui` / `CharEditor` и `HumanoidProfileEditor`, для руководства — `GuidebookWindow` / `TreeBox` / `SplitContainer`, для позднего входа — `LateJoinGui` и исходные `JobButton`. При отключении возвращаются исходные родители, порядок, размеры и стили. Инвентарь, КПК и прочие окна эта настройка не перестраивает.
+Contract: `ChatBox` / `ChatWindowPanel` with the original input, channels and filters; `GameTopMenuBar` / `MenuButton`. The fork's namespace is not pinned. Fully rewritten widgets need a separate adapter. For the lobby, `LobbyGui` / `LeftSide` / `RightSide` are recognised; for the editor, `CharacterSetupGui` / `CharEditor` and `HumanoidProfileEditor`; for the guidebook, `GuidebookWindow` / `TreeBox` / `SplitContainer`; for late join, `LateJoinGui` and the original `JobButton`s. On disabling, the original parents, order, sizes and styles are returned. Inventory, the PDA and other windows are not rebuilt by this setting.
 
-[Автоматические проверки](testing.md) · [Результаты и непроверенные сценарии](current-validation.md).
+[Automated checks](testing.md) · [Results and unverified scenarios](current-validation.md).

@@ -1,30 +1,30 @@
-# Обновления
+# Updates
 
-APK содержит оригинальный лаунчер, загрузчик, CoreCLR и native-библиотеки. Архивов движков внутри нет. Контент сервера и нужный Android-движок скачиваются при подключении.
+The APK contains the original launcher, the loader, CoreCLR and the native libraries. There are no engine archives inside. Server content and the required Android engine are downloaded on connection.
 
-## Лаунчер
+## Launcher
 
-При запуске и возврате в хаб приложение проверяет APK-каталог своей архитектуры. Повторная проверка ограничена одной минутой. Новый совместимый APK скачивается в фоне; проверяются SHA-256, package ID, version code и сертификат установленного приложения.
+On start-up and on returning to the hub the app checks the APK catalogue for its architecture. Repeat checks are limited to one per minute. A new compatible APK is downloaded in the background; the SHA-256, package ID, version code and the installed app's certificate are verified.
 
-**«Установить обновление»** открывает системное подтверждение Android. При первом обновлении Android может запросить разрешение устанавливать приложения из этого источника. **«Продолжить»** откладывает предложение до следующего запуска. Скачанный файл используется повторно после проверки.
+**"Установить обновление"** (Install update) opens the Android system confirmation. On the first update Android may ask for permission to install apps from this source. **"Продолжить"** (Continue) postpones the offer until the next launch. The downloaded file is reused after verification.
 
-Полностью тихая установка обычному APK недоступна: подтверждение Android остаётся. Ручная загрузка через браузер не требуется.
+A fully silent install is not available to an ordinary APK: the Android confirmation remains. Manual download through a browser is not required.
 
-## Движок
+## Engine
 
-Перед каждым подключением оригинальный EngineManager получает актуальный каталог. Для запрошенной версии учитываются официальные redirect и ограничения безопасности.
+Before every connection the original EngineManager obtains the current catalogue. For the requested version, the official redirects and security restrictions are taken into account.
 
-- Пакета нет — скачивается нужная версия.
-- Подпись сборки изменилась при той же версии upstream — скачивается исправленная Android-сборка.
-- Сборка прежняя — проверяется SHA-256 установленного файла, повторного скачивания нет.
-- Загрузка, хеш или подпись неверны — подключение останавливается, установленный файл и его запись сохраняются.
+- No package: the required version is downloaded.
+- The build signature changed for the same upstream version: the corrected Android build is downloaded.
+- Same build as before: the SHA-256 of the installed file is checked, with no repeated download.
+- Download, hash or signature is wrong: the connection stops; the installed file and its record are kept.
 
-Новый ZIP проверяется по SHA-256 и Ed25519 и заменяет установленный файл только после проверки. Движок и APK обновляются независимо.
+A new ZIP is verified by SHA-256 and Ed25519 and replaces the installed file only after verification. The engine and the APK are updated independently.
 
-## Публикация
+## Publishing
 
-Каталоги находятся в ветке `updates`: `engines.json`, `apk-android-arm64.json`, `apk-android-x64.json`. Адреса закреплены в [update-sources.json](../src/SS14.Android/Assets/update-sources.json).
+The catalogues are in the `updates` branch: `engines.json`, `apk-android-arm64.json`, `apk-android-x64.json`. The addresses are pinned in [update-sources.json](../src/SS14.Android/Assets/update-sources.json).
 
-Для исправления движка выпускаю пакет в новом GitHub-теге и обновляю запись той же версии в каталоге. Номер протокола upstream сохраняется; APK пересобирать не нужно. Изменения лаунчера, загрузчика, runtime или native-библиотек требуют нового APK с прежним сертификатом и большим version code.
+To fix an engine, I publish the package under a new GitHub tag and update the entry for the same version in the catalogue. The upstream protocol number is preserved; the APK does not need to be rebuilt. Changes to the launcher, loader, runtime or native libraries require a new APK with the same certificate and a higher version code.
 
-[Публикация релиза](releasing.md) · [Проверки](testing.md).
+[Publishing a release](releasing.md) · [Checks](testing.md).

@@ -1,47 +1,47 @@
-# Установка и управление
+# Installation and controls
 
-Требования: Android 8 / API 26+, ARM64 или x86-64, интернет и свободное место под движки и контент. Объём зависит от сервера. [Ограничения платформы](compatibility.md).
+Requirements: Android 8 / API 26+, ARM64 or x86-64, internet access and free space for engines and content. The amount depends on the server. [Platform limitations](compatibility.md).
 
-## Установка
+## Installation
 
-1. Откройте [Releases](https://github.com/CibargStar/SS14-Android/releases?q=android-host&expanded=true) и выберите последний `android-host-*`.
-2. Скачайте `arm64-coreclr.apk` для ARM64 или `x64-coreclr.apk` для x86-64.
-3. Разрешите установку из браузера/файлового менеджера и установите APK. Релиз с прежней подписью устанавливается поверх предыдущего.
-4. Откройте Space Station 14, войдите в аккаунт, выберите сервер из хаба или укажите адрес.
-5. Дождитесь загрузки движка и контента. В APK движков нет; при повторном входе скачиваются только изменившиеся пакеты. Отдельный архив игры и локальный сервер не нужны.
+1. Open [Releases](https://github.com/CibargStar/SS14-Android/releases?q=android-host&expanded=true) and choose the latest `android-host-*`.
+2. Download `arm64-coreclr.apk` for ARM64 or `x64-coreclr.apk` for x86-64.
+3. Allow installation from the browser/file manager and install the APK. A release with the same signature installs over the previous one.
+4. Open Space Station 14, sign in to your account, choose a server from the hub or enter an address.
+5. Wait for the engine and content to download. There are no engines in the APK; on re-entry only changed packages are downloaded. A separate game archive and a local server are not needed.
 
-Если версия движка ещё не портирована, укажите сервер и запрошенную версию в [issue](https://github.com/CibargStar/SS14-Android/issues/new/choose).
+If the engine version has not been ported yet, state the server and the requested version in an [issue](https://github.com/CibargStar/SS14-Android/issues/new/choose).
 
-## Обновления
+## Updates
 
-Лаунчер автоматически проверяет и скачивает новый APK. Нажмите **«Установить обновление»** и подтвердите установку Android. Через **«Продолжить»** можно отложить обновление. Перед каждым подключением проверяется и при необходимости обновляется нужный движок, включая исправления той же версии. [Подробности](updates.md).
+The launcher automatically checks for and downloads a new APK. Press **"Установить обновление"** (Install update) and confirm the installation in Android. **"Продолжить"** (Continue) lets you postpone the update. Before every connection the required engine is checked and, if necessary, updated, including fixes to the same version. [Details](updates.md).
 
-## Управление
+## Controls
 
-- **Стик:** доступен в игре; в лобби скрыт. Восемь направлений; при отпускании или потере фокуса движение прекращается. Через **UI** можно изменить масштаб и скрыть стик.
-- **Камера:** два пальца на свободном игровом поле — щипок для увеличения в 1–4 раза, поворот для вращения. Стик учитывает поворот, выбор предметов — положение камеры. Серверная область видимости сохраняется.
-- **Мобильный интерфейс:** галочка **«Мобильный интерфейс игры»** в лаунчере включает [адаптацию чата, меню, лобби, редактора персонажа и руководства](mobile-ui.md). Выключение возвращает исходный UI сервера при следующем запуске игры.
-- **Полный экран:** системные панели скрыты; после свайпа от края Android может временно показать их.
+- **Joystick:** available in the game; hidden in the lobby. Eight directions; on release or loss of focus the movement stops. Through **UI** you can change the scale and hide the joystick.
+- **Camera:** two fingers on the free game field: pinch to zoom 1–4×, twist to rotate. The joystick accounts for the rotation, item selection accounts for the camera position. The server's visibility area is preserved.
+- **Mobile interface:** the **"Мобильный интерфейс игры"** (Mobile game interface) checkbox in the launcher enables the [adaptation of the chat, menus, lobby, character editor and guidebook](mobile-ui.md). Turning it off restores the server's original UI the next time the game starts.
+- **Full screen:** the system bars are hidden; after a swipe from the edge Android may show them temporarily.
 
-Жест камеры начинается вне окон, HUD и кнопок, пока первый палец не начал игровое удержание или перетаскивание. Скрытие стика не отключает жесты. Масштаб интерфейса также доступен в разделе лаунчера «Экран и управление в игре».
+The camera gesture starts outside windows, the HUD and buttons, as long as the first finger has not begun a game hold or drag. Hiding the joystick does not disable the gestures. The interface scale is also available in the launcher's section "Экран и управление в игре" (Screen and in-game controls).
 
 ## Debug
 
-Откройте **UI → Debug**. Панель показывает FPS, среднее время кадра, CPU игрового процесса, память процесса (PSS), управляемую память .NET и свободную/общую RAM. Обновляется раз в секунду только пока открыта.
+Open **UI → Debug**. The panel shows FPS, average frame time, CPU of the game process, process memory (PSS), managed .NET memory and free/total RAM. It updates once a second, only while it is open.
 
-CPU нормализован по числу ядер: одно занятое ядро из восьми — около 12,5%. Память .NET входит в память процесса; прибавлять её к PSS не нужно. Лаунчер работает отдельным процессом.
+CPU is normalised by core count: one busy core out of eight is about 12.5%. .NET memory is part of process memory; do not add it to PSS. The launcher runs as a separate process.
 
-## Проверка нового релиза
+## Checking a new release
 
-1. Хаб работает в полноэкранном режиме; системные панели скрываются, строки серверов однострочные. Проверьте аккаунт и избранное.
-2. Игра загружается. Стик останавливает персонажа при отпускании, в том числе при удержании второго пальца.
-3. Debug обновляет показатели, закрывается и открывается повторно.
-4. Камера приближается и поворачивается; после поворота работают движение и выбор предметов.
-5. Гайд помещается в экран, закрывается и прокручивается. В лобби чат закреплён снизу правой колонки вровень с её краями без скрытия; действия, информация и персонаж доступны на вкладках, Credits и трек не обрезаны. В редакторе проверьте выбор разделов, цвета, вращение предпросмотра, сохранение и сброс; форма не требует горизонтальной прокрутки.
-6. Late Join помещается в экран, отделы переключаются, роли и ограничения отображаются. Чат в раунде переключается между скрытым, минимальным и полным режимами. Меню сворачивается, иконки центрированы, кнопки реагируют с первого касания. Работают история, каналы, фильтры, отправка и клавиатура.
-7. После выключения мобильного UI и перезапуска игры возвращается исходная компоновка сервера.
-8. При сворачивании во время движения персонаж останавливается; после возврата восстанавливается полный экран. Клавиатура открывается и закрывается.
+1. The hub works in full-screen mode; the system bars are hidden and the server rows are single-line. Check the account and favourites.
+2. The game loads. The joystick stops the character on release, including while a second finger is held.
+3. Debug updates its readings, closes and opens again.
+4. The camera zooms and rotates; after rotating, movement and item selection work.
+5. The guide fits the screen, closes and scrolls. In the lobby the chat is pinned to the bottom of the right column, flush with its edges and not hidden; actions, information and the character are available on tabs, and Credits and the track are not cut off. In the editor check section selection, colours, preview rotation, saving and reset; the form does not need horizontal scrolling.
+6. Late Join fits the screen, departments switch, roles and restrictions are shown. The in-round chat switches between hidden, minimal and full modes. The menu collapses, icons are centred, buttons respond from the first touch. History, channels, filters, sending and the keyboard work.
+7. After turning off the mobile UI and restarting the game, the server's original layout returns.
+8. When minimised during movement, the character stops; after returning, full screen is restored. The keyboard opens and closes.
 
-## Логи
+## Logs
 
-Для [отчёта](https://github.com/CibargStar/SS14-Android/issues/new/choose) нужны версия APK, устройство/Android, сервер, версия движка, шаги и лог. Логи доступны через открытие папки логов в лаунчере; при сбое Android запишите `adb logcat`. Перед публикацией удалите токены, личные данные и адреса частных серверов.
+A [report](https://github.com/CibargStar/SS14-Android/issues/new/choose) needs the APK version, the device/Android, the server, the engine version, the steps and a log. Logs are available by opening the logs folder in the launcher; on an Android crash, record `adb logcat`. Before publishing, remove tokens, personal data and addresses of private servers.

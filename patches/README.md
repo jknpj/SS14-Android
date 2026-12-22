@@ -1,26 +1,26 @@
-# Платформенные патчи Android
+# Android platform patches
 
-Android-изменения веду как патчи к официальным исходникам, закреплённым submodule.
+I keep the Android changes as patches against the official sources pinned by the submodules.
 
-| Патч | База | Подготовка |
+| Patch | Base | Preparation |
 | --- | --- | --- |
 | `launcher-android-platform.patch` | SS14.Launcher `18fa9830576023595bffb417b0eaeb929fee5934` | `bash scripts/prepare-original-launcher.sh` |
 | `robust-android-platform.patch` | RobustToolbox `160be31f57129c24c1715b873b92f14d028de8b8` | `bash scripts/prepare-engine.sh` |
-| `engine-versions/286.0.2.patch` | Точный Robust `v286.0.2`, API атласа/сериализации этой ветки | `python3 scripts/prepare-engine-version.py 286.0.2` |
-| `engine-versions/*.patch` | Семейства точных upstream-версий | `python3 scripts/prepare-engine-version.py VERSION` |
+| `engine-versions/286.0.2.patch` | Exact Robust `v286.0.2`, atlas/serialization API of this branch | `python3 scripts/prepare-engine-version.py 286.0.2` |
+| `engine-versions/*.patch` | Families of exact upstream versions | `python3 scripts/prepare-engine-version.py VERSION` |
 
-Лаунчер: Avalonia single-view lifetime, Android-окна/диалоги, storage, intents и обновления поверх исходных XAML, ViewModel и сервисов.
+Launcher: Avalonia single-view lifetime, Android windows/dialogs, storage, intents and updates on top of the original XAML, ViewModels and services.
 
-Движок: SDL/GLES, шейдеры, touch, масштаб и жесты камеры. Сохранены загрузчик, API/сеть, IL-verifier, sandbox, lighting и FOV. JNI/Activity и упаковка native-библиотек — в `src/SS14.Android` и `scripts/build-native-*.sh`.
+Engine: SDL/GLES, shaders, touch, scale and camera gestures. The loader, API/network, IL verifier, sandbox, lighting and FOV are preserved. JNI/Activity and native library packaging are in `src/SS14.Android` and `scripts/build-native-*.sh`.
 
-Номер version-family patch обозначает базу; каждую целевую версию нужно проверять отдельно. Патч 264.0.15 — рабочий материал, движок не опубликован. [Выпущенные версии](../docs/compatibility.md).
+A version-family patch number denotes the base; each target version must be checked separately. The 264.0.15 patch is work material; that engine is not published. [Released versions](../docs/compatibility.md).
 
-## Источники и лицензии
+## Sources and licences
 
-Начальная мобильная адаптация: [SolomonNumb1/space-station-14-mobile](https://github.com/SolomonNumb1/space-station-14-mobile/tree/87fe4c76c638b9fee3be9008f06cb9b94c213e62), `patches/mobile.patch`, MIT. Первоначальная Android/native работа — SolomonNumb1; multitouch и scrolling — Ixee24. Лицензия сохранена в [mobile-MIT-LICENSE](mobile-MIT-LICENSE).
+Initial mobile adaptation: [SolomonNumb1/space-station-14-mobile](https://github.com/SolomonNumb1/space-station-14-mobile/tree/87fe4c76c638b9fee3be9008f06cb9b94c213e62), `patches/mobile.patch`, MIT. The initial Android/native work is by SolomonNumb1; multitouch and scrolling by Ixee24. The licence is kept in [mobile-MIT-LICENSE](mobile-MIT-LICENSE).
 
-Лицензия upstream-лаунчера сохранена в [launcher-upstream-LICENSE.txt](launcher-upstream-LICENSE.txt). RobustToolbox, игровые ресурсы, NetSerializer и native-зависимости сохраняют собственные лицензии в исходных деревьях; native build scripts копируют их рядом с библиотеками. Иконка: AftrLite, CC-BY-SA-4.0, [атрибуция](../src/SS14.Android/Assets/ss14-icon-attribution.txt).
+The upstream launcher licence is kept in [launcher-upstream-LICENSE.txt](launcher-upstream-LICENSE.txt). RobustToolbox, game assets, NetSerializer and native dependencies keep their own licences in the source trees; the native build scripts copy them next to the libraries. Icon: AftrLite, CC-BY-SA-4.0, [attribution](../src/SS14.Android/Assets/ss14-icon-attribution.txt).
 
-## Обновление патчей
+## Updating patches
 
-Измените подготовленный submodule, включите новые файлы через `git add -N`, экспортируйте diff относительно официального HEAD и проверьте на чистом дереве. Сужение контекста необязательных API проверяйте на нескольких точных версиях. [Правила изменений](../CONTRIBUTING.md).
+Modify the prepared submodule, include new files via `git add -N`, export a diff against the official HEAD and verify on a clean tree. Check the narrowing of optional API context on several exact versions. [Contribution rules](../CONTRIBUTING.md).

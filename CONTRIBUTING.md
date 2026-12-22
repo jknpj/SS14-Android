@@ -1,20 +1,20 @@
-# Участие в разработке
+# Contributing
 
-## Сообщить об ошибке
+## Report a bug
 
-Используйте [шаблон issue](https://github.com/CibargStar/SS14-Android/issues/new/choose). Укажите версию APK, устройство и Android, сервер и движок, шаги, ожидаемый результат и лог. Проверьте ошибку на актуальном релизе; удалите токены и личные данные из вложений.
+Use the [issue template](https://github.com/CibargStar/SS14-Android/issues/new/choose). State the APK version, the device and Android version, the server and engine, the steps, the expected result and the log. Check the bug on the current release; remove tokens and personal data from attachments.
 
-## Внести изменение
+## Make a change
 
-1. Подготовьте окружение по [инструкции сборки](docs/building.md).
-2. Меняйте Android-host в `src/SS14.Android` или upstream-код в соответствующем submodule.
-3. Изменения submodule экспортируйте в **патч**, сохранив указатель на официальный commit. Для новых файлов выполните `git add -N -- path/to/file` перед `git diff --binary`.
-4. Проверьте патч на чистом upstream и повторный запуск `scripts/prepare-*.sh`. Общие исправления перенесите в поддерживаемые version-family patches.
-5. Запустите относящиеся к изменению [проверки](docs/testing.md). Для ввода и рендера нужен стенд с исходным клиентом.
-6. В PR опишите проблему, итоговое поведение, проверки и ограничения.
+1. Prepare the environment following the [build instructions](docs/building.md).
+2. Change the Android host in `src/SS14.Android`, or the upstream code in the relevant submodule.
+3. Export submodule changes as a **patch**, keeping the pointer to the official commit. For new files run `git add -N -- path/to/file` before `git diff --binary`.
+4. Check the patch on a clean upstream and re-run `scripts/prepare-*.sh`. Carry general fixes over to the supported version-family patches.
+5. Run the [checks](docs/testing.md) relevant to the change. Input and rendering need a test bench with the original client.
+6. In the PR describe the problem, the resulting behaviour, the checks and the limitations.
 
-В проекте сохраняются оригинальные лаунчер, API и протокол каждой версии, проверка подписей, IL-verifier, sandbox и серверные FOV/light-настройки. Сборку версии и проверку игры на сервере указывайте раздельно.
+The project preserves the original launcher, the API and protocol of each version, signature checks, the IL verifier, the sandbox and the server FOV/light settings. State the version build and the in-game check on a server separately.
 
-## Содержимое репозитория
+## Repository contents
 
-В `main` хранятся исходники, патчи, скрипты, тесты, workflows, документация и публичные ключи. Бинарники публикуются в Releases, каталоги — в ветке `updates`. Build output, скачанный контент и приватные ключи в Git не добавляются. Лицензии и атрибуция зависимостей сохраняются.
+`main` holds the sources, patches, scripts, tests, workflows, documentation and public keys. Binaries are published in Releases, catalogues in the `updates` branch. Build output, downloaded content and private keys are not added to Git. Licences and dependency attribution are preserved.

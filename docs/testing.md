@@ -1,8 +1,8 @@
-# Тестирование
+# Testing
 
-Команды выполняются из корня после [подготовки исходников](building.md). [Результаты текущего релиза](current-validation.md).
+Commands are run from the root after [preparing the sources](building.md). [Results for the current release](current-validation.md).
 
-## Автоматические проверки
+## Automated checks
 
 ```bash
 dotnet run --project tests/OriginalLauncher.Tests -p:AndroidLauncher=true -c Debug
@@ -13,25 +13,25 @@ dotnet run --project tests/AndroidInput.Checks -c Release
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-| Набор | Покрытие |
+| Suite | Coverage |
 | --- | --- |
-| OriginalLauncher.Tests | App/ViewModel/SQLite, Android-окна, диалоги, ссылки/RID, подписи и установка движков, свежий каталог в одном сеансе, ремонт кеша и подготовка APK-обновлений; headless-хаб с 180 локальными строками и пятью размерами окна, быстрым избранным без раскрытия строки, исходными иконками и безопасной областью системных панелей |
-| AndroidDisplay.Checks | Масштаб, размеры экранов, общие настройки launcher/game |
-| Thumbstick.Checks | Владелец, мёртвая зона, направления, отпускание, учёт камеры |
-| CameraGesture.Checks | Щипок/поворот, пороги, выбор между UI и миром, отмена, нажатия/перетаскивание |
-| AndroidInput.Checks | Соответствие pointer/finger ID, несколько пальцев, отпускание и отмена |
-| test_update_catalog.py | Официальные redirect, отозванные цели, циклы и каталог |
+| OriginalLauncher.Tests | App/ViewModel/SQLite, Android windows, dialogs, links/RID, engine signatures and installation, a fresh catalogue within one session, cache repair and preparation of APK updates; a headless hub with 180 local rows and five window sizes, quick favourites without expanding a row, original icons and the safe area of the system bars |
+| AndroidDisplay.Checks | Scale, screen sizes, shared launcher/game settings |
+| Thumbstick.Checks | Owner, dead zone, directions, release, camera accounting |
+| CameraGesture.Checks | Pinch/rotate, thresholds, choice between UI and world, cancellation, presses/drags |
+| AndroidInput.Checks | Pointer/finger ID matching, several fingers, release and cancellation |
+| test_update_catalog.py | Official redirects, revoked targets, cycles and the catalogue |
 
-Проверка подготовленной дельты — точные байты, версия/источник, повреждения, лимиты и отмена:
+Checking a prepared delta covers exact bytes, version/source, corruption, limits and cancellation:
 
 ```bash
 dotnet run --project tests/EnginePatch.Checks -p:AndroidLauncher=true -- \
   official.zip prepared.ss14patch android.zip 294.0.0
 ```
 
-## Исходный клиент на Linux offscreen
+## Original client on Linux offscreen
 
-`OriginalClient.VisualCheck` загружает подписанный Android-движок через MobileLoader и исходные Content.Client/Shared/Shared.Database. Нужны соответствующий версии `SS14.Client.zip`, Linux-библиотеки SDL3/OpenAL/FreeType и Mesa EGL/GLES.
+`OriginalClient.VisualCheck` loads the signed Android engine through MobileLoader and the original Content.Client/Shared/Shared.Database. It needs the `SS14.Client.zip` matching the version, the Linux libraries SDL3/OpenAL/FreeType and Mesa EGL/GLES.
 
 ```bash
 export SDL_VIDEODRIVER=offscreen EGL_PLATFORM=surfaceless ALSOFT_DRIVERS=null
@@ -41,19 +41,19 @@ dotnet run --project tests/OriginalClient.VisualCheck -p:AndroidLauncher=true --
   engine.zip SIGNATURE_HEX public.pem SS14.Client.zip native-dir artifacts/visual
 ```
 
-| Область | Проверки |
+| Area | Checks |
 | --- | --- |
-| Ввод | Native `SDL_PushEvent → Clyde → GameController → UI/InputManager`, стик down/motion/up, потерянный SDL_UP, второй палец, повторный pointer ID, исходная кнопка Options |
-| Камера | Проекция, вращение, выбор предмета, сохранение Eye/FOV, обычный tap без случайного клика при жесте |
-| HUD | Исходный DefaultGameScreen, три режима чата, привязка к углу, иконки, действие на down без повторения на up/подсказки, свайп без клика, submit, черновик, widget lookup/ancestor handler и восстановление UI |
-| Лобби и руководство | Исходные панели, границы окна/кнопки закрытия, узкая компоновка, оглавление, touch-прокрутка, фиксированный чат под правой панелью, полный футер, штатное переключение лобби, полноэкранный редактор и исходный профиль, выбор разделов через native popup, ограниченные по ширине поля/цвета, сохранение сущности предпросмотра и вращение, вкладки персонажей, восстановление порядка и родителей при отключении, отсутствие сброса компоновки гайда при обновлении без изменений |
-| Late Join | Исходные роли и ограничения, границы окна/закрытия, выбор отдела касанием, число мест, повторная сборка списка сервером |
-| Debug | Открытие SDL-нажатием, измерение FPS/CPU/памяти, остановка опроса после закрытия |
+| Input | Native `SDL_PushEvent → Clyde → GameController → UI/InputManager`, joystick down/motion/up, lost SDL_UP, second finger, repeated pointer ID, the original Options button |
+| Camera | Projection, rotation, item selection, Eye/FOV preservation, an ordinary tap without an accidental click during a gesture |
+| HUD | The original DefaultGameScreen, three chat modes, corner anchoring, icons, action on down with no repeat on up/tooltips, swipe without a click, submit, draft, widget lookup/ancestor handler and UI restoration |
+| Lobby and guidebook | Original panels, window/close-button bounds, narrow layout, table of contents, touch scrolling, fixed chat under the right panel, full footer, standard lobby switching, full-screen editor and original profile, section selection via native popup, width-limited fields/colours, preservation of the preview entity and rotation, character tabs, restoration of order and parents on disabling, no reset of the guide layout on an update without changes |
+| Late Join | Original roles and restrictions, window/close bounds, department selection by touch, slot count, the server rebuilding the list again |
+| Debug | Opening by an SDL press, FPS/CPU/memory measurement, polling stops after closing |
 
-Карта и eye создаются в fixture. Прямой вызов `UI.TouchFinger` не заменяет native-цепочку: он пропускает ошибки подписки на события. HUD-submit проверяется без сетевой отправки; IME, сообщения и popup дополнительно проверяются на телефоне.
+The map and eye are created in a fixture. A direct `UI.TouchFinger` call does not replace the native chain: it skips event subscription errors. HUD submit is checked without a network send; IME, messages and popups are additionally checked on a phone.
 
-## Android и runtime
+## Android and runtime
 
-- `tests/OriginalClient.Smoke` проверяет загрузку модулей и handshake. `scripts/stage-game-smoke.py` переносит fixture в rooted userdebug-эмулятор. Игровой Activity остаётся приватным; обычному телефону этот способ не требуется.
-- `bash scripts/run-probe.sh` проверяет DynamicMethod, Expression.Compile, внешние DLL разных версий и upstream NetSerializer. Android-вариант — отдельный APK `src/RuntimeProbe.Android` и `scripts/stage-android-fixtures.sh`.
-- [Чек-лист на устройстве](install.md). В отчёте указывайте среду и точную версию: pure .NET, Linux, эмулятор или телефон. Проверка предыдущего APK не подтверждает новый.
+- `tests/OriginalClient.Smoke` checks module loading and the handshake. `scripts/stage-game-smoke.py` moves the fixture to a rooted userdebug emulator. The game Activity stays private; an ordinary phone does not need this method.
+- `bash scripts/run-probe.sh` checks DynamicMethod, Expression.Compile, external DLLs of different versions and upstream NetSerializer. The Android variant is a separate APK, `src/RuntimeProbe.Android`, and `scripts/stage-android-fixtures.sh`.
+- [Checklist on a device](install.md). In a report state the environment and exact version: pure .NET, Linux, emulator or phone. A check of the previous APK does not confirm the new one.
