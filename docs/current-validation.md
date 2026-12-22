@@ -1,6 +1,25 @@
 # Validation results
 
-**0.12.0-dev · 29 October 2026.** The results apply to the stated environments and versions.
+## 0.13.0, 22 December 2026 (this fork)
+
+**Nothing in this release has been run on a physical device or an emulator, and no game server was connected.** Everything below is static or CI evidence.
+
+| Check | Result |
+| --- | --- |
+| Launcher unit checks (Windows, .NET 10.0.403) | `OriginalLauncher.Tests`: 187 checks pass, including 3 new official-revocation checks |
+| CI: launcher, display, joystick, camera and Android pointer checks | Ran in [run 51177341740](https://github.com/jknpj/SS14-Android/actions/runs/51177341740) (ARM64) and [run 51177333807](https://github.com/jknpj/SS14-Android/actions/runs/51177333807) (x64): all steps passed (187 launcher checks, display, joystick, camera and pointer checks, bootstrap-APK check, aapt2 not-debuggable check) |
+| Engines | The five patches apply to their exact upstream tags and build with 0 errors in [run 51169504602](https://github.com/jknpj/SS14-Android/actions/runs/51169504602) (and locally); packages were verified against the CI artifact SHA-256 and re-signed locally |
+| APK (static) | `scripts/verify-release.py`: signer certificate equals `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`, v2 and v3 schemes, `debuggable` absent, engine key and update URLs pinned to this fork, no bundled engine, no CibargStar string or old key in any file or assembly |
+| Engine packages (static) | Ed25519 signatures verify with `updates/android-engine-public.pub`; no CibargStar string in any package; the catalogue lists only the five versions and their official redirects |
+| Not done | Installing the APK, signing in, starting any engine, connecting to a server, the APK self-update, a game round, the visual checks in [testing](testing.md) on the final signed package |
+
+Static verification output and hashes are in the release notes.
+
+## Results inherited from 0.12.0-dev (original author, 29 October 2026)
+
+These were reported by CibargStar for the previous engines and APK. They were **not** re-run for this fork, except for the launcher checks above.
+
+**0.12.0-dev (original author) · 29 October 2026.** The results apply to the stated environments and versions.
 
 | Environment | Result |
 | --- | --- |

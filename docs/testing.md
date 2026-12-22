@@ -21,6 +21,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 | CameraGesture.Checks | Pinch/rotate, thresholds, choice between UI and world, cancellation, presses/drags |
 | AndroidInput.Checks | Pointer/finger ID matching, several fingers, release and cancellation |
 | test_update_catalog.py | Official redirects, revoked targets, cycles and the catalogue |
+| scripts/verify-release.py | Static release checks: APK certificate and v2/v3 schemes, `debuggable`, update URLs and pinned key, no old-maintainer strings (also inside the assembly store), engine signatures, catalogue contents. Nothing is executed |
 
 Checking a prepared delta covers exact bytes, version/source, corruption, limits and cancellation:
 

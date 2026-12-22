@@ -1,6 +1,6 @@
 # Building from source
 
-I build the port on Linux; CI uses GitHub Actions Ubuntu. Tool versions and commands: [.github/workflows/android-client.yml](../.github/workflows/android-client.yml).
+The APK is built by GitHub Actions on Ubuntu (the native libraries are built by bash scripts). Engines and the launcher checks can also be built on a Windows host, as the maintainer does; see [Windows host notes](#windows-host-notes). Tool versions and commands: [.github/workflows/android-client.yml](../.github/workflows/android-client.yml).
 
 ## Tools
 
@@ -11,7 +11,7 @@ I build the port on Linux; CI uses GitHub Actions Ubuntu. Tool versions and comm
 - About 30 GB for sources, native builds, NuGet and the APK.
 
 ```bash
-git clone --recurse-submodules https://github.com/CibargStar/SS14-Android.git
+git clone --recurse-submodules https://github.com/jknpj/SS14-Android.git
 cd SS14-Android
 dotnet workload install android --skip-manifest-update
 export ANDROID_HOME=/absolute/path/android-sdk
@@ -42,13 +42,15 @@ bash scripts/build-original-launcher.sh \
   -p:RuntimeIdentifier=android-arm64 -p:UseMonoRuntime=false
 ```
 
-Result: `src/SS14.Android/bin/Debug/net10.0-android/android-arm64/*-Signed.apk`. The script passes `AndroidLauncher=true` for restore and for building dependent projects.
+Result: `src/SS14.Android/bin/Release/net10.0-android/android-arm64/*-Signed.apk`. The script builds in **Release** by default (not debuggable); set `SS14_BUILD_CONFIGURATION=Debug` only for the emulator fixtures in [testing](testing.md). The script passes `AndroidLauncher=true` for restore and for building dependent projects.
 
-Release APKs use the experimental CoreCLR .NET 10; `UseMonoRuntime=true` enables diagnostic Mono. AOT, the interpreter and trimming are disabled so that server DLLs can be loaded and code generated at run time.
+The `-Signed.apk` of a Release build is signed with the throwaway Android debug certificate of the build machine. It is a development artifact: re-sign it with the release keystore as described in [releasing](releasing.md). Verify it with `python scripts/verify-release.py` (certificate, v2/v3 schemes, `debuggable`, strings).
+
+Release APKs use the experimental CoreCLR .NET 10; `UseMonoRuntime=true` enables diagnostic Mono. AOT, ReadyToRun, the interpreter and trimming are disabled so that server DLLs can be loaded and code generated at run time (ReadyToRun is off because the Android assembly pipeline cannot rewrite R2R images in a CoreCLR Release build).
 
 ## Building the engine separately
 
-The APK does not require the engine to be built beforehand and does not include packages from `artifacts/engines`. The release channel key is taken from `updates/android-engine-public.pub`.
+The APK does not require the engine to be built beforehand and does not include packages from `artifacts/engines`. The engine channel key pinned in the APK is `updates/android-engine-public.pub` (this fork's key; its private half is not in the repository).
 
 ```bash
 bash scripts/build-engine.sh
@@ -62,7 +64,7 @@ chmod 700 .keys
 test ! -e .keys/local-engine.pem && \
   openssl genpkey -algorithm ED25519 -out .keys/local-engine.pem
 chmod 600 .keys/local-engine.pem
-python3 scripts/package-android-engine.py --key .keys/local-engine.pem --version 294.0.1
+python3 scripts/package-android-engine.py --key .keys/local-engine.pem --version 299.3.0
 ```
 
 The package, signature, public key and bundled manifest appear in `artifacts/engines`. For your own channel you must separately configure the APK's public key and the catalogue address. The release channel is described in [releasing](releasing.md).
@@ -70,13 +72,36 @@ The package, signature, public key and bundled manifest appear in `artifacts/eng
 ## Another exact engine version
 
 ```bash
-python3 scripts/prepare-engine-version.py 294.0.0
-dotnet build engine/versions/294.0.0/Robust.Client/Robust.Client.csproj \
+python3 scripts/prepare-engine-version.py 299.3.0
+dotnet build engine/versions/299.3.0/Robust.Client/Robust.Client.csproj \
   -c Release -p:FullRelease=True -p:TargetOS=Android \
   -m:1 -p:BuildInParallel=false
 python3 scripts/package-android-engine.py \
-  --engine engine/versions/294.0.0 --version 294.0.0 \
+  --engine engine/versions/299.3.0 --version 299.3.0 \
   --key .keys/local-engine.pem
 ```
 
-Preparation uses the exact upstream tag and a verified patch. If there is no suitable patch, the version must be ported. A marker in the prepared tree detects a change to the patch.
+Preparation uses the exact upstream tag and a verified patch: `patches/engine-versions/<version>.patch` first, then the family patches. If there is no suitable patch, the version must be ported. A marker in the prepared tree detects a change to the patch.
+
+To add a version, rebase the base patch onto the tag and keep the result as its own file:
+
+```bash
+git -C engine/RobustToolbox fetch origin tag vX.Y.Z --no-tags
+git -C engine/RobustToolbox worktree add --detach /path/to/wt vX.Y.Z
+git -C /path/to/wt apply --3way patches/robust-android-platform.patch   # resolve conflicts, if any
+git -C /path/to/wt diff HEAD --binary --output="$PWD/patches/engine-versions/X.Y.Z.patch"
+git -C /path/to/wt reset --hard && git -C /path/to/wt apply --check "$PWD/patches/engine-versions/X.Y.Z.patch"
+```
+
+Then build it as above. Add the version to the `recent` list in `.github/workflows/engine-versions.yml`.
+
+## Windows host notes
+
+What was actually used to prepare this fork (nothing is installed to the system drive; every variable is set per process, not machine-wide):
+
+- .NET SDK 10.0.403 via `dotnet-install` into its own directory (`DOTNET_ROOT`, `DOTNET_CLI_HOME`, `NUGET_PACKAGES`, `NUGET_HTTP_CACHE_PATH` and `TEMP`/`TMP` on a data drive).
+- Temurin JDK 21 (zip), Android command-line tools and `sdkmanager "build-tools;36.0.0"` for `apksigner`, `zipalign` and `aapt2` (`ANDROID_HOME`, `ANDROID_USER_HOME` on the data drive).
+- Python 3 with the `cryptography` package and OpenSSL (the one shipped with Git for Windows).
+- Engines: `python scripts/prepare-engine-version.py VERSION` and `dotnet build ... -c Release -p:TargetOS=Android` work on Windows and were used to check that every rebased patch compiles. The launcher and its tests build with `dotnet run --project tests/OriginalLauncher.Tests -p:AndroidLauncher=true -c Debug` (187 checks).
+- Not done locally: the native libraries and the APK. They need the NDK and bash scripts and were built by GitHub Actions.
+

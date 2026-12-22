@@ -1,26 +1,52 @@
-> English translation of the original Russian documentation by CibargStar. Translation only; content unchanged.
+> Maintained fork of [CibargStar/SS14-Android](https://github.com/CibargStar/SS14-Android) (MIT).
 
-# Space Station 14 · Android
+# Space Station 14 – Android
 
 <img src="src/SS14.Android/Resources/drawable-nodpi/ss14_logo.png" width="80" alt="Space Station 14">
 
-[![Android build](https://github.com/CibargStar/SS14-Android/actions/workflows/android-client.yml/badge.svg)](https://github.com/CibargStar/SS14-Android/actions/workflows/android-client.yml)
-[![Engine builds](https://github.com/CibargStar/SS14-Android/actions/workflows/engine-versions.yml/badge.svg)](https://github.com/CibargStar/SS14-Android/actions/workflows/engine-versions.yml)
+[![Android build](https://github.com/jknpj/SS14-Android/actions/workflows/android-client.yml/badge.svg)](https://github.com/jknpj/SS14-Android/actions/workflows/android-client.yml)
+[![Engine builds](https://github.com/jknpj/SS14-Android/actions/workflows/engine-versions.yml/badge.svg)](https://github.com/jknpj/SS14-Android/actions/workflows/engine-versions.yml)
 
-I am developing an unofficial Android port of Space Station 14 based on the **original SS14.Launcher and RobustToolbox**. I keep the platform changes in [patches](patches/README.md) against pinned upstream sources.
+An unofficial Android port of Space Station 14 based on the **original SS14.Launcher and RobustToolbox**. The platform changes are kept in [patches](patches/README.md) against pinned upstream sources.
 
-**Experimental alpha.** The goal is to connect to any server. 17 engine versions are currently published; support for all forks and a full game round have not yet been verified. [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
+**Maintainer:** [jknpj](https://github.com/jknpj). **Original author:** [CibargStar](https://github.com/CibargStar), who wrote the port up to 0.12.0-dev; the initial mobile adaptation is by SolomonNumb1 and Ixee24 (see [patches/README.md](patches/README.md) and the [licences](#licences)). This fork updates the supported engines, replaces the signing keys with its own, and builds the APK in Release mode. It has no affiliation with Space Wizards.
+
+**Experimental alpha.** The goal is to connect to any server. 5 engine versions are currently supported; support for all forks and a full game round have not been verified. **Nothing in this fork has been run on a physical device or emulator yet.** [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
 
 ## Download
 
-[**0.12.0-dev · APK and release notes**](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.12.0-dev) · [Installation and controls](docs/install.md) · [Changes](CHANGELOG.md)
+APK builds are published on the [Releases page](https://github.com/jknpj/SS14-Android/releases) as `android-host-*` (the first release of this fork is 0.13.0) · [Installation and controls](docs/install.md) · [Changes](CHANGELOG.md)
 
 For ARM64 devices choose `arm64-coreclr.apk`; for x86-64 choose `x64-coreclr.apk`. The APK contains the launcher, the loader and the runtime; there are no engines inside. The engine and the server content are downloaded by the app. No separate game files or local server are needed.
+
+Check the signature before installing: `apksigner verify --print-certs` must show the SHA-256 certificate digest `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e` (also in [updates/apk-certificate-sha256.txt](updates/apk-certificate-sha256.txt)). **Builds of CibargStar/SS14-Android use a different signing key, so Android will not update them in place; uninstall the old app first (this removes its data).**
+
+## Supported engine versions
+
+| Engine | Why |
+| --- | --- |
+| 299.3.0 | Newest version not marked insecure |
+| 299.2.2 | Newest-but-one; 9 servers, 255 players |
+| 298.0.3 | Single most populated server (199 players) |
+| 297.0.4 | 16 servers, 331 players |
+| 297.0.3 | Target of the official redirects 297.0.0 to 297.0.2; 34 servers, 466 players (the most) |
+
+Why these: the newest engine versions that Space Wizards have not marked `insecure`, plus the versions that the most-populated hub servers required on 22 December 2026 (after the official redirects). [Details](docs/compatibility.md).
+
+## Trust model
+
+This differs from the official launcher; read it before signing in with a main account.
+
+- **The engine is signed by this fork, not by Space Wizards.** The official engine builds target desktop platforms, so this port runs its own Android builds of RobustToolbox. The loader verifies each engine package with an Ed25519 public key that is pinned in the APK ([updates/android-engine-public.pub](updates/android-engine-public.pub), SHA-256 of the raw 32-byte key `c05185a369510ff5df015fbecd4fa8c6bb7e1b556424405beaf8194390392f96`), not with the official SS14 key. Whoever holds the matching private key and can publish the catalogue can deliver engine code to every install without an APK update or a prompt. The engine itself is trusted code and is not sandboxed; the verifier and sandbox for *server content* (`AssemblyTypeChecker`) stay enabled.
+- **Where the keys live.** The APK keystore and the engine signing key are generated locally and kept only in encrypted form outside this repository and outside GitHub (no repository secrets). CI builds development artifacts signed with throwaway keys; the maintainer verifies them and signs them locally. Only the public key and the certificate fingerprint are committed.
+- **Official revocations are honoured.** The launcher fetches the official engine manifest and refuses to start an engine version that Space Wizards mark `insecure`, even if the fork's catalogue still lists it. If the official manifest cannot be reached, a warning is logged and the catalogue's own flags still apply. The catalogue generator also refuses to publish a revoked version. [Details](docs/updates.md#revocation).
+- **Release build.** The APK is built in Release mode, is not debuggable and is signed with this fork's keystore (v2/v3). The key is new: CibargStar's debug-signed builds are not trusted by this fork.
+- **Update source.** The app reads its catalogues from `raw.githubusercontent.com/jknpj/SS14-Android/updates/` and downloads engines and APKs from this repository's Releases, over HTTPS only. Files signed by any other key fail the signature check and the connection stops; the previously installed engine is kept.
 
 ## Features
 
 - Original launcher: official hub, accounts, favourites and direct connection.
-- Game client in a separate process; signature checks and the sandbox are preserved.
+- Game client in a separate process; engine signature checks and the content sandbox are preserved (with the trust root described above).
 - Automatic download and update of the required engine build before connecting.
 - Launcher updates are downloaded in the background and installed through Android's confirmation; [how it works](docs/updates.md).
 - Joystick, pinch-zoom and camera rotation gestures, full-screen mode.

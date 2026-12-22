@@ -8,6 +8,7 @@ I keep the Android changes as patches against the official sources pinned by the
 | `robust-android-platform.patch` | RobustToolbox `160be31f57129c24c1715b873b92f14d028de8b8` | `bash scripts/prepare-engine.sh` |
 | `engine-versions/286.0.2.patch` | Exact Robust `v286.0.2`, atlas/serialization API of this branch | `python3 scripts/prepare-engine-version.py 286.0.2` |
 | `engine-versions/*.patch` | Families of exact upstream versions | `python3 scripts/prepare-engine-version.py VERSION` |
+| `engine-versions/{297.0.3,297.0.4,298.0.3,299.2.2,299.3.0}.patch` | `robust-android-platform.patch` rebased onto each exact tag with `git apply --3way` | `python3 scripts/prepare-engine-version.py VERSION` |
 
 Launcher: Avalonia single-view lifetime, Android windows/dialogs, storage, intents and updates on top of the original XAML, ViewModels and services.
 

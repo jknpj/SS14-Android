@@ -1,66 +1,81 @@
-# Publishing a test release
+# Publishing a release
 
-I publish releases in GitHub Releases and the catalogues in the `updates` branch. Engines are signed with a permanent Ed25519 key, the APK with the same certificate as before. Private keys are kept outside Git and Actions.
+Releases are published in GitHub Releases and the catalogues in the `updates` branch. Engines are signed with the fork's Ed25519 key, the APK with the fork's keystore. **Private keys are never in Git, in GitHub Actions or in repository secrets.** CI builds development artifacts signed with throwaway keys; the maintainer verifies them and signs them locally.
+
+## Keys and where they live
+
+| Secret | Public counterpart in the repository |
+| --- | --- |
+| APK keystore (PKCS12, RSA 4096, alias `ss14-android`) and its password | `updates/apk-certificate.pem`, `updates/apk-certificate-sha256.txt` (`16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`) |
+| Engine Ed25519 private key (PKCS8 PEM) | `updates/android-engine-public.pub` |
+
+On the maintainer's Windows machine every secret is stored only encrypted with DPAPI (current user) in a directory outside the repository, plus one extra encrypted backup copy. A signing step decrypts a secret in memory and passes it to the signing process through an environment variable that exists only for that call; nothing is printed or logged. Two cases need a short-lived file: `apksigner` can only read a keystore from a file, so the (password-protected) PKCS12 file is written to a private temporary directory for the duration of the call, then overwritten and deleted; its password is passed as `env:` and never appears on a command line. Engine signing uses `--key-env` and writes no key file at all.
+
+DPAPI blobs can be decrypted only by the same Windows user on the same machine. Keep an off-machine backup of the keystore and the engine key: if the APK key is lost, installed apps can no longer be updated.
 
 ## 1. Pin the sources
 
-Update the version code/display version, the patches, the CHANGELOG and the check results. Verify the patches on a clean upstream and save the source SHA of the CI runs. For input changes, [OriginalClient.VisualCheck](testing.md) on the final signed package is mandatory: `SS14_CHECK_INPUT=1`, `SS14_CHECK_CAMERA=1`, `SS14_CHECK_THUMBSTICK=1`, `SS14_CHECK_HUD=1`, `SS14_CHECK_LOBBY=1`, `ROBUST_ANDROID_MOBILE_UI=true`. Events must pass through native SDL.
+Update the version code/display version, the patches, the CHANGELOG and the check results. Verify the patches on a clean upstream (`git apply --check` on the exact tag) and note the source SHA of the CI runs. For input changes, [OriginalClient.VisualCheck](testing.md) on the final signed package is mandatory: `SS14_CHECK_INPUT=1`, `SS14_CHECK_CAMERA=1`, `SS14_CHECK_THUMBSTICK=1`, `SS14_CHECK_HUD=1`, `SS14_CHECK_LOBBY=1`, `ROBUST_ANDROID_MOBILE_UI=true`. Events must pass through native SDL.
 
-Run `engine-versions.yml` with a CSV of exact versions, and `android-client.yml` for `android-arm64` and `android-x64`, `runtime=coreclr` and a new `version_code`.
+Before choosing the engine list, fetch the official manifest and the hub: take the newest versions that are not `insecure`, and the versions the most populated servers need after the official redirects ([snapshot format](engine-versions-observed.json)). Keep the list small.
 
-The host and the engines can be built in parallel. The APK contains no engines; their catalogue is published separately.
+Run `engine-versions.yml` (it also runs on a push that touches `patches/engine-versions/`; scope `recent` is the supported list), and `android-client.yml` for `android-arm64` and `android-x64`, `runtime=coreclr` and a new `version_code`. The host and the engines can be built in parallel. The APK contains no engines; their catalogue is published separately.
 
 ## 2. Verify and sign the engines
 
-For each artifact save the ID, SHA-256, source SHA and upstream tag. Check the tag's commit against the official RobustToolbox. Import sequentially into a shared output:
+For each artifact save the ID, SHA-256 (the `digest` field of the artifact in the GitHub API), source SHA and upstream tag. Check the tag's commit against the official RobustToolbox. Import sequentially into a shared output; the key comes from an environment variable that holds the PEM:
 
 ```bash
 python3 scripts/import-engine-artifact.py downloaded-artifact.zip \
   --artifact-sha256 GITHUB_ARTIFACT_SHA256 \
   --version VERSION --upstream UPSTREAM_COMMIT \
-  --key /private/channel-key.pem --output artifacts/release-engines
+  --key-env SS14_ENGINE_KEY_PEM --output artifacts/release-engines
 ```
 
-The import verifies the hashes, the temporary CI signature and the provenance, then signs the package with the permanent key. The public part must match `updates/android-engine-public.pub`.
+(`--key /path/to/key.pem` works too, for a key file.) The import verifies the hashes, the temporary CI signature and the provenance, then signs the package with the permanent key. The public part must match `updates/android-engine-public.pub`.
 
-Optionally create a delta for a known official ZIP:
-
-```bash
-python3 scripts/create-engine-patch.py --source official.zip \
-  --target artifacts/release-engines/Robust.Client.Android-VERSION.zip \
-  --version VERSION --output artifacts/release-engines/Robust.Client.Android-VERSION.ss14patch \
-  --key /private/channel-key.pem
-```
-
-Check the delta with `tests/EnginePatch.Checks`: it only fits the specified source ZIP.
+Optionally create a delta for a known official ZIP with `scripts/create-engine-patch.py` (the opt-in feature; the official delta source host has been unreachable, so it is not used for the current release). Check the delta with `tests/EnginePatch.Checks`: it only fits the specified source ZIP.
 
 ## 3. Publish the engines
 
-Prepare a temporary `engine-staging` branch: the signed ZIPs/deltas and `.sig` files, `payloads.json` with the SHA-256 of each file, and `notes.md` with sources and checks. Run `publish-signed-engines.yml` with a **new** immutable tag. The workflow checks the hashes and signatures with the pinned public key.
+Prepare a temporary `engine-staging` branch: the signed ZIPs and `.sig` files, `payloads.json` with the SHA-256 of each file, and `notes.md` with sources and checks. Run `publish-signed-engines.yml` with a **new** immutable tag (for example `android-engines-20261222-1`). The workflow checks the hashes and signatures with the pinned public key and uploads the files.
 
-After publishing, compare the sizes and SHA-256 of all release assets with the local files. Only then build the catalogue:
+After publishing, compare the sizes and SHA-256 of all release assets with the local files. Only then build the catalogue (the `--release-base` must name the tag you just published):
 
 ```bash
+curl -fsSL https://robust-builds.cdn.spacestation14.com/manifest.json -o official-manifest.json
 python3 scripts/create-update-catalog.py --official official-manifest.json \
   --engines artifacts/release-engines \
-  --release-base https://github.com/CibargStar/SS14-Android/releases/download/NEW_ENGINE_TAG \
+  --release-base https://github.com/jknpj/SS14-Android/releases/download/android-engines-20261222-1 \
   --output engines.json
 ```
 
-The official manifest is obtained from `https://robust-builds.cdn.spacestation14.com/manifest.json`. The generator rejects revoked binaries and keeps only the official redirects to a published, permitted target.
+The generator rejects revoked binaries and keeps only the official redirects to a published, permitted target. Run it again right before publishing the catalogue: the official manifest changes.
 
 ## 4. Prepare the APK
 
-Compare the SHA-256 of the downloaded CI artifact with GitHub. Sign the APK with the same certificate as before, keeping the CI contents:
+Compare the SHA-256 of the downloaded CI artifact with GitHub. Align and sign it with the release keystore, keeping the CI contents (v1 is off: the minimum SDK is 26):
 
 ```bash
 zipalign -P 16 -f 4 host-from-ci.apk aligned.apk
-apksigner sign --ks /private/channel.keystore --out signed.apk aligned.apk
-apksigner verify --print-certs-pem signed.apk
+apksigner sign --ks release.p12 --ks-key-alias ss14-android \
+  --ks-pass env:SS14_KS_PASS --key-pass env:SS14_KS_PASS \
+  --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+  --out signed.apk aligned.apk
+apksigner verify --verbose --print-certs signed.apk
 python3 scripts/check-bootstrap-apk.py --apk signed.apk --abi arm64-v8a
 ```
 
-The SHA-256 of the DER certificate must match `updates/apk-certificate-sha256.txt`. Check the package ID `io.ss14.android`, version code, ABI, CoreCLR, the pinned engine key and the original icon. There must be no `assets/engines/` in the APK; all entries outside the signatures must match CI. `zipalign -P 16` does not fix the ELF alignment of dependencies.
+Then run the static verification of everything that will be published:
+
+```bash
+python3 scripts/verify-release.py --apk signed.apk --engines artifacts/release-engines \
+  --catalog engines.json --official official-manifest.json \
+  --allow-version 297.0.3 --allow-version 297.0.4 --allow-version 298.0.3 \
+  --allow-version 299.2.2 --allow-version 299.3.0
+```
+
+The SHA-256 of the DER certificate must match `updates/apk-certificate-sha256.txt`. The script also checks `debuggable` is absent, the package ID, the pinned engine key and update URLs, that no engine is bundled and that no old-maintainer string or key appears in any file or assembly. `zipalign -P 16` does not fix the ELF alignment of dependencies.
 
 ## 5. Publish the APK and the catalogue
 
@@ -68,6 +83,8 @@ The `publish-test-host.yml` workflow reads the temporary `host-staging` branch. 
 
 If a proxy limits the push size, upload the blobs in groups to temporary orphan branches and assemble a common tree/commit through the Git Data API.
 
-Run the workflow with a new `android-host-*` tag. After checking the published digests/sizes, update `engines.json` and `apk-android-{arm64,x64}.json` in the `updates` branch; read them back over raw HTTPS. The APK descriptor contains `applicationId`, `versionCode`, `url`, `sha256`, `minSdk`.
+Run the workflow with a new `android-host-*` tag (for example `android-host-0.13.0`). After checking the published digests/sizes, update the `updates` branch: `engines.json`, `apk-android-arm64.json` and `apk-android-x64.json` at its root; read them back over raw HTTPS. The APK descriptor contains `applicationId`, `versionCode`, `url`, `sha256`, `minSdk`. Candidates for these files are kept in `updates/catalog/` in this tree.
+
+**Publishing to the `updates` branch is the moment the new catalogue goes live for every install.** The first time, it replaces the catalogues inherited from CibargStar/SS14-Android, which are signed with a key this fork does not trust.
 
 Delete the temporary staging/upload branches only after the workflow has finished and the release has been checked. Keep published binaries unchanged: a fix is released under a new tag.

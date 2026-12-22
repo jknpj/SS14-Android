@@ -2,7 +2,7 @@
 
 ## Report a bug
 
-Use the [issue template](https://github.com/CibargStar/SS14-Android/issues/new/choose). State the APK version, the device and Android version, the server and engine, the steps, the expected result and the log. Check the bug on the current release; remove tokens and personal data from attachments.
+Use the [issue template](https://github.com/jknpj/SS14-Android/issues). State the APK version, the device and Android version, the server and engine, the steps, the expected result and the log. Check the bug on the current release; remove tokens and personal data from attachments.
 
 ## Make a change
 
@@ -17,4 +17,4 @@ The project preserves the original launcher, the API and protocol of each versio
 
 ## Repository contents
 
-`main` holds the sources, patches, scripts, tests, workflows, documentation and public keys. Binaries are published in Releases, catalogues in the `updates` branch. Build output, downloaded content and private keys are not added to Git. Licences and dependency attribution are preserved.
+`Bleeding-Edge` (the default branch) holds the sources, patches, scripts, tests, workflows, documentation and public keys. Binaries are published in Releases, catalogues in the `updates` branch. Build output, downloaded content and private keys are not added to Git. Licences and dependency attribution are preserved.

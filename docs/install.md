@@ -1,16 +1,18 @@
 # Installation and controls
 
+> **Status:** this fork's APK has been verified statically only (signature, manifest, contents). It has not been run on a phone or an emulator yet; the checklist at the end of this page is still to be done.
+
 Requirements: Android 8 / API 26+, ARM64 or x86-64, internet access and free space for engines and content. The amount depends on the server. [Platform limitations](compatibility.md).
 
 ## Installation
 
-1. Open [Releases](https://github.com/CibargStar/SS14-Android/releases?q=android-host&expanded=true) and choose the latest `android-host-*`.
+1. Open [Releases](https://github.com/jknpj/SS14-Android/releases?q=android-host&expanded=true) and choose the latest `android-host-*`.
 2. Download `arm64-coreclr.apk` for ARM64 or `x64-coreclr.apk` for x86-64.
-3. Allow installation from the browser/file manager and install the APK. A release with the same signature installs over the previous one.
+3. Optionally check the signature: `apksigner verify --print-certs` must report the certificate SHA-256 digest `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`. Allow installation from the browser/file manager and install the APK. A release with the same signature installs over the previous one. Builds from CibargStar/SS14-Android (0.12.0-dev and earlier) are signed with a different key, so Android will not update them in place: uninstall the old app first (this deletes its data).
 4. Open Space Station 14, sign in to your account, choose a server from the hub or enter an address.
 5. Wait for the engine and content to download. There are no engines in the APK; on re-entry only changed packages are downloaded. A separate game archive and a local server are not needed.
 
-If the engine version has not been ported yet, state the server and the requested version in an [issue](https://github.com/CibargStar/SS14-Android/issues/new/choose).
+If the engine version has not been ported yet, state the server and the requested version in an [issue](https://github.com/jknpj/SS14-Android/issues).
 
 ## Updates
 
@@ -44,4 +46,4 @@ CPU is normalised by core count: one busy core out of eight is about 12.5%. .NET
 
 ## Logs
 
-A [report](https://github.com/CibargStar/SS14-Android/issues/new/choose) needs the APK version, the device/Android, the server, the engine version, the steps and a log. Logs are available by opening the logs folder in the launcher; on an Android crash, record `adb logcat`. Before publishing, remove tokens, personal data and addresses of private servers.
+A [report](https://github.com/jknpj/SS14-Android/issues) needs the APK version, the device/Android, the server, the engine version, the steps and a log. Logs are available by opening the logs folder in the launcher; on an Android crash, record `adb logcat`. Before publishing, remove tokens, personal data and addresses of private servers.

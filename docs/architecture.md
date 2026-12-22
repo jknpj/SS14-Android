@@ -22,7 +22,7 @@ flowchart LR
 | Delivery | `scripts/`, `updates/`, `.github/workflows/` | Build, signing and publishing |
 | Diagnostics | `tests/`, `probes/`, `src/RuntimeProbe.*` | Code and runtime checks |
 
-The launcher is pinned at `18fa9830576023595bffb417b0eaeb929fee5934` (0.40.4), RobustToolbox at `160be31f57129c24c1715b873b92f14d028de8b8`. The published engines are built from their own exact tags: 294.0.1 is `cdf8d1258e8f9117b6a74fa80132143350250f16`. The base submodule includes a later Windows packaging fix.
+The launcher is pinned at `18fa9830576023595bffb417b0eaeb929fee5934` (0.40.4), RobustToolbox at `160be31f57129c24c1715b873b92f14d028de8b8`. The published engines are built from their own exact tags: 294.0.1 is `cdf8d1258e8f9117b6a74fa80132143350250f16`. The base submodule includes a later Windows packaging fix. The currently supported engines (297.0.3  297.0.4  298.0.3  299.2.2  299.3.0) are built from their own exact tags with a per-version rebase of the base patch (`patches/engine-versions/`).
 
 Server content is downloaded by the launcher's standard mechanism and is not part of the APK. The game runs separately from the launcher so that the game runtime is released on exit.
 
@@ -34,7 +34,7 @@ Server content is downloaded by the launcher's standard mechanism and is not par
 | Engine | Exact Android build from the HTTPS catalogue; SHA-256 and Ed25519 with a key pinned in the APK |
 | Content | The launcher's standard mechanism for the chosen server |
 
-The catalogues are kept in the `updates` branch, the binaries in Releases. Official repair redirects replace revoked versions with permitted ones. The IL verifier and sandbox are preserved, including in Debug; the host provides the runtime PE metadata to the verifier.
+The catalogues are kept in the `updates` branch, the binaries in Releases. Official repair redirects replace revoked versions with permitted ones, and the launcher refuses a version the official manifest marks `insecure` ([revocation](updates.md#revocation)). Engine packages are signed with this fork's Ed25519 key, not with the official SS14 key ([trust model](../README.md#trust-model)). The IL verifier and sandbox are preserved, including in Debug; the host provides the runtime PE metadata to the verifier.
 
 The experimental auto-patch applies a signed binary delta to a known official ZIP and obtains the exact bytes of the prepared Android package. New unknown versions still require porting and building.
 
