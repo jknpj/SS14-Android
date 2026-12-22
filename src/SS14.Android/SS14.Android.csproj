@@ -37,6 +37,12 @@
     <AndroidNativeLibrary Include="../../artifacts/native/$(SS14NativeAbi)/libzstd.so" />
     <AndroidNativeLibrary Include="../../artifacts/native/$(SS14NativeAbi)/libsodium.so" />
   </ItemGroup>
+  <!-- Managed-debugger and dump-analysis shims are only useful for debuggable builds. -->
+  <Target Name="ExcludeDebuggerNativeLibraries" AfterTargets="ResolveRuntimePackAssets" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <RuntimePackAsset Remove="@(RuntimePackAsset)" Condition="'%(RuntimePackAsset.Filename)' == 'libmscordbi' Or '%(RuntimePackAsset.Filename)' == 'libmscordaccore'" />
+    </ItemGroup>
+  </Target>
   <Target Name="IncludeAndroidVerifierMetadata" AfterTargets="ResolveRuntimePackAssets">
     <ItemGroup>
       <AndroidAsset Include="@(RuntimePackAsset)" Condition="('%(RuntimePackAsset.AssetType)' == 'runtime' Or '%(RuntimePackAsset.Filename)' == 'System.Private.CoreLib') And '%(RuntimePackAsset.Extension)' == '.dll'">

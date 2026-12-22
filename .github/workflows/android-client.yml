@@ -86,9 +86,14 @@ jobs:
         run: |
           APK="src/SS14.Android/bin/Release/net10.0-android/${{ inputs.rid || 'android-arm64' }}/io.ss14.android-Signed.apk"
           AAPT2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n1)"
-          "$AAPT2" dump badging "$APK" | grep -E '^(package|application-debuggable)' || true
-          if "$AAPT2" dump badging "$APK" | grep -q '^application-debuggable'; then
+          OUT="$("$AAPT2" dump badging "$APK")"   # a failing aapt2 fails the step (bash -e)
+          echo "$OUT" | grep -q '^package: name=' || { echo 'aapt2 returned no package'; exit 1; }
+          echo "$OUT" | grep -E '^(package|application-debuggable)'
+          if echo "$OUT" | grep -q '^application-debuggable'; then
             echo 'APK is debuggable; Release build expected.'; exit 1
+          fi
+          if unzip -l "$APK" | grep -E 'libmscordbi|libmscordaccore'; then
+            echo 'Managed-debugger shims found in a Release APK.'; exit 1
           fi
       - uses: actions/upload-artifact@v4
         with:

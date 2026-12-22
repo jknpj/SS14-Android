@@ -139,9 +139,15 @@ if args.apk:
     check('Verified using v3 scheme (APK Signature Scheme v3): true' in result.stdout, 'signed with the v3 scheme')
     digests = set(re.findall(r'certificate SHA-256 digest: ([0-9a-f]{64})', result.stdout))
     check(digests == {expected}, f'signer certificate SHA-256 equals {expected}')
-    badging = subprocess.run([tool('aapt2'), 'dump', 'badging', str(args.apk)], capture_output=True, text=True).stdout
-    check('application-debuggable' not in badging, 'manifest is not debuggable')
+    dump = subprocess.run([tool('aapt2'), 'dump', 'badging', str(args.apk)], capture_output=True, text=True)
+    badging = dump.stdout
+    check(dump.returncode == 0 and badging.startswith('package:'), 'aapt2 dump badging succeeds and returns a package')
+    # Only meaningful when the dump itself worked, otherwise the absence below would pass vacuously.
+    check(dump.returncode == 0 and 'application-debuggable' not in badging, 'manifest is not debuggable')
     check('package: name=\'io.ss14.android\'' in badging, 'package id io.ss14.android')
+    with zipfile.ZipFile(args.apk) as native:
+        check(not any(re.search(r'lib/[^/]+/(libmscordbi|libmscordaccore)\.so$', n) for n in native.namelist()),
+              'no managed-debugger shims (libmscordbi, libmscordaccore) in the APK')
     with zipfile.ZipFile(args.apk) as archive:
         check(archive.read('assets/android_signing_key') == args.public_key.read_bytes(),
               'APK pins this repository\'s engine public key')

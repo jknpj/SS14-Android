@@ -20,12 +20,14 @@ group.add_argument('--key-env', help='Name of an environment variable holding th
                    'nothing is written to disk (needs the python "cryptography" package)')
 parser.add_argument('--output', type=pathlib.Path, default=pathlib.Path('artifacts/engines'))
 args = parser.parse_args()
+# Take the key out of the environment at once so that no child process (openssl) inherits it.
+KEY_PEM = os.environ.pop(args.key_env).encode('ascii') if args.key_env else None
 
 
 def sign_file(target, signature):
     if args.key_env:
         from cryptography.hazmat.primitives import serialization
-        private = serialization.load_pem_private_key(os.environ[args.key_env].encode('ascii'), password=None)
+        private = serialization.load_pem_private_key(KEY_PEM, password=None)
         signature.write_bytes(private.sign(target.read_bytes()))
     else:
         subprocess.run(['openssl', 'pkeyutl', '-sign', '-rawin', '-inkey', str(args.key),
@@ -35,7 +37,7 @@ def sign_file(target, signature):
 def public_pem(destination):
     if args.key_env:
         from cryptography.hazmat.primitives import serialization
-        private = serialization.load_pem_private_key(os.environ[args.key_env].encode('ascii'), password=None)
+        private = serialization.load_pem_private_key(KEY_PEM, password=None)
         destination.write_bytes(private.public_key().public_bytes(
             serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
     else:
