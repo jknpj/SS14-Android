@@ -1,6 +1,11 @@
 name: Build exact Android engine versions
 
 on:
+  push:
+    branches: [Bleeding-Edge]
+    paths:
+      - 'patches/engine-versions/**'
+      - '.github/workflows/engine-versions.yml'
   workflow_dispatch:
     inputs:
       scope:
@@ -32,7 +37,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, re
-          recent = ['294.0.0', '294.0.1', '293.0.1', '292.0.1', '291.0.2', '290.0.2', '289.0.5']
+          recent = ['299.3.0', '299.2.2', '298.0.3', '297.0.4', '297.0.3']
           versions = list(json.load(open('docs/engine-versions-observed.json'))['canonical_after_official_redirects']) if os.environ['SCOPE'] == 'observed-hub' else recent
           if os.environ.get('EXACT_VERSIONS', '').strip():
               versions = list(dict.fromkeys(v.strip() for v in os.environ['EXACT_VERSIONS'].split(',')))

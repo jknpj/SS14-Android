@@ -5,12 +5,15 @@
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
     <ApplicationId>io.ss14.android</ApplicationId>
     <ApplicationTitle>Space Station 14</ApplicationTitle>
-    <ApplicationVersion>14</ApplicationVersion>
-    <ApplicationDisplayVersion>0.12.0-dev</ApplicationDisplayVersion>
+    <ApplicationVersion>15</ApplicationVersion>
+    <ApplicationDisplayVersion>0.13.0</ApplicationDisplayVersion>
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
     <SS14NativeAbi>arm64-v8a</SS14NativeAbi>
     <SS14NativeAbi Condition="'$(RuntimeIdentifier)' == 'android-x64'">x86_64</SS14NativeAbi>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <!-- Release defaults to an AAB and profiled AOT; the port ships a plain APK without AOT. -->
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
     <PublishTrimmed>false</PublishTrimmed>
     <RunAOTCompilation>false</RunAOTCompilation>
     <UseInterpreter>false</UseInterpreter>
