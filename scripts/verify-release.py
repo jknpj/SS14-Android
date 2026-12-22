@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Static verification of a signed release: APK, engine packages and the catalogue.
+
+Nothing is installed or executed. Needs the Android build-tools (apksigner, aapt2) and
+the python "cryptography" package. Exits non-zero when any check fails.
+"""
+import argparse
+import hashlib
+import json
+import os
+import pathlib
+import re
+import struct
+import subprocess
+import sys
+import zipfile
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+# Pins of the previous maintainer's trust root. None of them may appear in a build.
+FORBIDDEN_TEXT = ['CibargStar', 'BnJ5qzNhytFxfjFD9IEfQrkMFDv', '88b3d66a87bfa6fb']
+FORBIDDEN_BYTES = [bytes.fromhex('067279ab3361cad1717e3143f4811f42b90c143bfe48b79697c2bb99d3f3355a')]
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--apk', type=pathlib.Path)
+parser.add_argument('--build-tools', type=pathlib.Path, help='Directory with apksigner and aapt2')
+parser.add_argument('--cert-sha256-file', type=pathlib.Path, default=pathlib.Path('updates/apk-certificate-sha256.txt'))
+parser.add_argument('--public-key', type=pathlib.Path, default=pathlib.Path('updates/android-engine-public.pub'))
+parser.add_argument('--engines', type=pathlib.Path, help='Directory with Robust.Client.Android-*.zip and .zip.sig')
+parser.add_argument('--catalog', type=pathlib.Path, help='engines.json to check')
+parser.add_argument('--official', type=pathlib.Path, help='Official robust-builds manifest.json')
+parser.add_argument('--allow-version', action='append', default=[], help='Expected concrete engine version (repeatable)')
+args = parser.parse_args()
+failures = []
+
+
+def check(ok, message):
+    print(('PASS  ' if ok else 'FAIL  ') + message)
+    if not ok:
+        failures.append(message)
+
+
+def lz4_block(data, position, length):
+    out = bytearray()
+    i = position
+    while len(out) < length:
+        token = data[i]
+        i += 1
+        literals = token >> 4
+        if literals == 15:
+            while True:
+                extra = data[i]
+                i += 1
+                literals += extra
+                if extra != 255:
+                    break
+        out += data[i:i + literals]
+        i += literals
+        if len(out) >= length:
+            break
+        offset = data[i] | (data[i + 1] << 8)
+        i += 2
+        match = token & 15
+        if match == 15:
+            while True:
+                extra = data[i]
+                i += 1
+                match += extra
+                if extra != 255:
+                    break
+        match += 4
+        start = len(out) - offset
+        for k in range(match):
+            out.append(out[start + k])
+    return bytes(out[:length])
+
+
+def expand(blob):
+    """Yield the blob and every LZ4 ('XALZ') compressed assembly inside an Android assembly store."""
+    yield blob
+    position = blob.find(b'XALZ')
+    while position != -1:
+        length = struct.unpack_from('<I', blob, position + 8)[0]
+        if 0 < length < 256 * 1024 * 1024:
+            try:
+                yield lz4_block(blob, position + 12, length)
+            except (IndexError, ValueError):
+                pass
+        position = blob.find(b'XALZ', position + 4)
+
+
+def forbidden_in(blob):
+    hits = []
+    for text in FORBIDDEN_TEXT:
+        for encoded in (text.encode('ascii'), text.encode('utf-16-le')):
+            if encoded in blob:
+                hits.append(text)
+    for raw in FORBIDDEN_BYTES:
+        if raw in blob:
+            hits.append(raw.hex()[:16] + '...')
+    return hits
+
+
+def scan_archive(archive, label, expand_blobs):
+    found = {}
+    scanned = 0
+    for info in archive.infolist():
+        if info.is_dir() or info.filename.startswith('META-INF/'):
+            continue
+        data = archive.read(info.filename)
+        for part in (expand(data) if expand_blobs and info.filename.endswith('.blob.so') else [data]):
+            scanned += 1
+            for hit in forbidden_in(part):
+                found.setdefault(info.filename, set()).add(hit)
+    check(not found, f'{label}: no old-maintainer strings or key in {scanned} scanned images/files'
+          + ('' if not found else f' -> {found}'))
+
+
+def tool(name):
+    base = args.build_tools or max(pathlib.Path(os.environ['ANDROID_HOME']).glob('build-tools/*'))
+    for suffix in ('.bat', '.exe', ''):
+        candidate = pathlib.Path(base) / (name + suffix)
+        if candidate.exists():
+            return str(candidate)
+    raise SystemExit('Missing build tool: ' + name)
+
+
+public = serialization.load_pem_public_key(args.public_key.read_bytes())
+assert isinstance(public, Ed25519PublicKey)
+
+if args.apk:
+    expected = args.cert_sha256_file.read_text().strip()
+    result = subprocess.run([tool('apksigner'), 'verify', '--verbose', '--print-certs', str(args.apk)],
+                            capture_output=True, text=True)
+    print(result.stdout.strip())
+    check(result.returncode == 0, 'apksigner verify succeeds')
+    check('Verified using v2 scheme (APK Signature Scheme v2): true' in result.stdout, 'signed with the v2 scheme')
+    check('Verified using v3 scheme (APK Signature Scheme v3): true' in result.stdout, 'signed with the v3 scheme')
+    digests = set(re.findall(r'certificate SHA-256 digest: ([0-9a-f]{64})', result.stdout))
+    check(digests == {expected}, f'signer certificate SHA-256 equals {expected}')
+    badging = subprocess.run([tool('aapt2'), 'dump', 'badging', str(args.apk)], capture_output=True, text=True).stdout
+    check('application-debuggable' not in badging, 'manifest is not debuggable')
+    check('package: name=\'io.ss14.android\'' in badging, 'package id io.ss14.android')
+    with zipfile.ZipFile(args.apk) as archive:
+        check(archive.read('assets/android_signing_key') == args.public_key.read_bytes(),
+              'APK pins this repository\'s engine public key')
+        names = archive.namelist()
+        check(not any(n.startswith('assets/engines/') or 'Robust.Client.Android-' in n for n in names),
+              'no bundled engine in the APK')
+        sources = json.loads(archive.read('assets/update-sources.json'))
+        urls = [sources['engineManifest'], *sources['apkManifests'].values()]
+        check(all(u.startswith('https://raw.githubusercontent.com/jknpj/SS14-Android/updates/') for u in urls),
+              'update-sources.json points at jknpj/SS14-Android (updates branch)')
+        scan_archive(archive, 'APK', True)
+
+if args.engines:
+    for archive_path in sorted(args.engines.glob('Robust.Client.Android-*.zip')):
+        signature = pathlib.Path(str(archive_path) + '.sig').read_bytes()
+        try:
+            public.verify(signature, archive_path.read_bytes())
+            ok = True
+        except Exception:
+            ok = False
+        check(ok, f'{archive_path.name}: Ed25519 signature verifies with {args.public_key.name}')
+        with zipfile.ZipFile(archive_path) as archive:
+            metadata = json.loads(archive.read('android-engine.json'))
+            check(archive_path.name == f"Robust.Client.Android-{metadata['version']}.zip",
+                  f"{archive_path.name}: metadata version {metadata['version']} (upstream {metadata['upstream'][:12]})")
+            scan_archive(archive, archive_path.name, False)
+
+if args.catalog:
+    catalog = json.loads(args.catalog.read_text())
+    official = json.loads(args.official.read_text()) if args.official else {}
+    concrete = sorted(v for v, e in catalog.items() if e.get('platforms'))
+    if args.allow_version:
+        check(concrete == sorted(args.allow_version), f'catalogue lists exactly the chosen versions {concrete}')
+    for version in concrete:
+        check(catalog[version].get('insecure') is False and not catalog[version].get('redirect'),
+              f'{version}: concrete and not insecure in the catalogue')
+        if official:
+            check(version in official and not official[version].get('insecure'),
+                  f'{version}: not insecure in the official manifest')
+        for rid, entry in catalog[version]['platforms'].items():
+            archive_path = args.engines / f'Robust.Client.Android-{version}.zip' if args.engines else None
+            if archive_path and archive_path.exists():
+                check(hashlib.sha256(archive_path.read_bytes()).hexdigest() == entry['sha256']
+                      and bytes.fromhex(entry['sig']) == pathlib.Path(str(archive_path) + '.sig').read_bytes(),
+                      f'{version}/{rid}: catalogue sha256 and signature equal the local package')
+            check(entry['url'].startswith('https://github.com/jknpj/SS14-Android/releases/download/'),
+                  f'{version}/{rid}: URL is a jknpj/SS14-Android release asset')
+    aliases = [v for v in catalog if v not in concrete]
+    bad = [v for v in aliases if catalog[v].get('redirect') not in concrete]
+    check(not bad, f'{len(aliases)} redirect entries, all targeting a listed version')
+    check('CibargStar' not in args.catalog.read_text(), 'catalogue has no CibargStar URL')
+
+print('\n' + ('ALL CHECKS PASSED' if not failures else f'{len(failures)} CHECK(S) FAILED'))
+sys.exit(1 if failures else 0)
