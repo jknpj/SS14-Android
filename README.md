@@ -1,13 +1,35 @@
-# Каталог обновлений SS14 Android
+# Update catalogue for SS14 Android (jknpj fork)
 
-Исходники и документация: [main](https://github.com/CibargStar/SS14-Android/tree/main). Готовые APK и движки: [Releases](https://github.com/CibargStar/SS14-Android/releases).
+This branch holds the files that the SS14 Android app fetches at run time
+from https://raw.githubusercontent.com/jknpj/SS14-Android/updates/. It is
+data only; the code is on [Bleeding-Edge](https://github.com/jknpj/SS14-Android/tree/Bleeding-Edge).
 
-| Файл | Назначение |
+| File | Purpose |
 | --- | --- |
-| engines.json | Точные Android-движки и официальные repair redirect |
-| apk-android-arm64.json | Обновление APK для ARM64-телефонов |
-| apk-android-x64.json | Обновление APK для x86-64 |
+| engines.json | Android engine builds (download URL, size, SHA-256) and the official repair redirects |
+| apk-android-arm64.json | Current APK for ARM64 (application id, version code, URL, SHA-256, min SDK) |
+| apk-android-x64.json | Current APK for x86-64 |
 
-Файлы добавляются после проверки опубликованных release assets. Движки имеют SHA-256 и Ed25519-подпись; публичный ключ закреплён в APK и main/updates/android-engine-public.pub. Обновление APK дополнительно проверяет package ID, version code и прежний сертификат. Приватных ключей в этой ветке нет.
+The URLs point at [Releases](https://github.com/jknpj/SS14-Android/releases):
+engines in `android-engines-*`, APKs in `android-host-*`.
 
-Цель — любые серверы; текущий каталог содержит подготовленные версии, а не обещание совместимости каждого форка. [Ограничения](https://github.com/CibargStar/SS14-Android/blob/main/docs/compatibility.md) · [Процесс публикации](https://github.com/CibargStar/SS14-Android/blob/main/docs/releasing.md).
+## Trust model
+
+- Engine packages are signed with this fork's Ed25519 key. The launcher
+  checks every package against the public key built into the APK
+  (`updates/android-engine-public.pub` in the main tree) and refuses a
+  package that does not verify.
+- APKs are signed with this fork's certificate; Android refuses an update
+  signed by a different key.
+- The catalogue files themselves are NOT signed. They are protected only by
+  HTTPS and by who has write access to this branch.
+- The launcher also reads the official SS14 engine manifest and refuses an
+  engine version that it marks insecure (see docs/updates.md in the main tree).
+
+Builds from CibargStar/SS14-Android use a different key and are not accepted
+by this catalogue. This fork is based on that project (MIT); thanks to
+CibargStar.
+
+More: [updates](https://github.com/jknpj/SS14-Android/blob/Bleeding-Edge/docs/updates.md),
+[releasing](https://github.com/jknpj/SS14-Android/blob/Bleeding-Edge/docs/releasing.md),
+[compatibility](https://github.com/jknpj/SS14-Android/blob/Bleeding-Edge/docs/compatibility.md).

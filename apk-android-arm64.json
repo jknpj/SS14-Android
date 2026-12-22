@@ -1,7 +1,7 @@
 {
-  "applicationId": "io.ss14.android",
-  "versionCode": 14,
-  "url": "https://github.com/CibargStar/SS14-Android/releases/download/android-host-0.12.0-dev/SS14-Android-0.12.0-dev-arm64-coreclr.apk",
-  "sha256": "559e07fc9578dff7ed20d4f98b52e4960f4bb96813094cedfc03eb3491a14250",
-  "minSdk": 26
+    "applicationId":  "io.ss14.android",
+    "versionCode":  15,
+    "url":  "https://github.com/jknpj/SS14-Android/releases/download/android-host-0.13.0/SS14-Android-0.13.0-arm64-coreclr.apk",
+    "sha256":  "d45c452ab3efe2a0cd3dffdbf77fd2a27486a4ab5f2ecf649073fc1ae218b53e",
+    "minSdk":  26
 }
