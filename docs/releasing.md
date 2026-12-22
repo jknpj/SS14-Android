@@ -85,6 +85,6 @@ If a proxy limits the push size, upload the blobs in groups to temporary orphan 
 
 Run the workflow with a new `android-host-*` tag (for example `android-host-0.13.0`). After checking the published digests/sizes, update the `updates` branch: `engines.json`, `apk-android-arm64.json` and `apk-android-x64.json` at its root; read them back over raw HTTPS. The APK descriptor contains `applicationId`, `versionCode`, `url`, `sha256`, `minSdk`. Candidates for these files are kept in `updates/catalog/` in this tree.
 
-**Publishing to the `updates` branch is the moment the new catalogue goes live for every install.** The first time, it replaces the catalogues inherited from CibargStar/SS14-Android, which are signed with a key this fork does not trust.
+**Publish the `updates` catalogue in the same step as the releases.** An app without a matching catalogue cannot get any engine: the catalogue inherited from CibargStar/SS14-Android lists revoked engines signed with a key this fork does not trust, so a new APK fails closed on it (safe, but unusable). Re-run `create-update-catalog.py` against a fresh official manifest right before the push. The first fork APK has no installed base, so going live early is harmless; for later releases, publish the engines first, then the catalogue, so that a catalogue never points at an asset that does not exist yet.
 
 Delete the temporary staging/upload branches only after the workflow has finished and the release has been checked. Keep published binaries unchanged: a fix is released under a new tag.

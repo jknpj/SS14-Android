@@ -6,11 +6,11 @@ First release of the jknpj fork. Not run on a device yet; see [validation](docs/
 
 - Supported engines are now 297.0.3  297.0.4  298.0.3  299.2.2  299.3.0 (exact upstream tags with the Android patch rebased onto each). The 17 engines of 0.12.0-dev are revoked upstream and are no longer published.
 - New trust root: the engine channel Ed25519 key and the APK signing certificate were replaced by this fork's own (certificate SHA-256 `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`). Existing installs of CibargStar's builds cannot be updated in place; uninstall them first.
-- The launcher refuses an engine version that the official engine manifest marks `insecure`; an unreachable official manifest only logs a warning.
+- The launcher refuses an engine version that the official engine manifest marks `insecure` (redirects included) and fails closed: the last good copy of the official manifest is saved, used for up to 7 days when a fetch fails, and without a usable copy the engine does not start.
 - Update and catalogue URLs point at jknpj/SS14-Android (`updates` branch and Releases).
 - The APK is built in Release mode (`debuggable` is false), as a plain APK without profiled AOT, signed with the fork's keystore (v2/v3). Version code 15.
 - YamlDotNet 13.0.2 (GHSA-r5w3-c3gf-w53h) was replaced by 18.1.2 in the launcher patch.
-- Added `scripts/verify-release.py` (static release checks) and `--key-env` for signing engines without a key file.
+- Added `scripts/verify-release.py` (static release checks, including the aapt2 exit code) and `--key-env` for signing engines without a key file. The managed-debugger shims (`libmscordbi.so`, `libmscordaccore.so`) are no longer packaged in Release APKs.
 - The hub snapshot of engine versions was refreshed (22 December 2026).
 
 ## [0.12.0-dev](https://github.com/CibargStar/SS14-Android/releases/tag/android-host-0.12.0-dev)

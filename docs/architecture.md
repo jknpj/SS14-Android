@@ -34,7 +34,7 @@ Server content is downloaded by the launcher's standard mechanism and is not par
 | Engine | Exact Android build from the HTTPS catalogue; SHA-256 and Ed25519 with a key pinned in the APK |
 | Content | The launcher's standard mechanism for the chosen server |
 
-The catalogues are kept in the `updates` branch, the binaries in Releases. Official repair redirects replace revoked versions with permitted ones, and the launcher refuses a version the official manifest marks `insecure` ([revocation](updates.md#revocation)). Engine packages are signed with this fork's Ed25519 key, not with the official SS14 key ([trust model](../README.md#trust-model)). The IL verifier and sandbox are preserved, including in Debug; the host provides the runtime PE metadata to the verifier.
+The catalogues are kept in the `updates` branch, the binaries in Releases. Official repair redirects replace revoked versions with permitted ones, and the launcher refuses a version the official manifest marks `insecure`, failing closed when the manifest cannot be fetched and no copy younger than 7 days is saved ([revocation](updates.md#revocation)). Engine packages are signed with this fork's Ed25519 key, not with the official SS14 key ([trust model](../README.md#trust-model)). The IL verifier and sandbox are preserved, including in Debug; the host provides the runtime PE metadata to the verifier.
 
 The experimental auto-patch applies a signed binary delta to a known official ZIP and obtains the exact bytes of the prepared Android package. New unknown versions still require porting and building.
 

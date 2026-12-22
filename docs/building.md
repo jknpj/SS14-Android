@@ -102,6 +102,6 @@ What was actually used to prepare this fork (nothing is installed to the system 
 - .NET SDK 10.0.403 via `dotnet-install` into its own directory (`DOTNET_ROOT`, `DOTNET_CLI_HOME`, `NUGET_PACKAGES`, `NUGET_HTTP_CACHE_PATH` and `TEMP`/`TMP` on a data drive).
 - Temurin JDK 21 (zip), Android command-line tools and `sdkmanager "build-tools;36.0.0"` for `apksigner`, `zipalign` and `aapt2` (`ANDROID_HOME`, `ANDROID_USER_HOME` on the data drive).
 - Python 3 with the `cryptography` package and OpenSSL (the one shipped with Git for Windows).
-- Engines: `python scripts/prepare-engine-version.py VERSION` and `dotnet build ... -c Release -p:TargetOS=Android` work on Windows and were used to check that every rebased patch compiles. The launcher and its tests build with `dotnet run --project tests/OriginalLauncher.Tests -p:AndroidLauncher=true -c Debug` (187 checks).
+- Engines: `python scripts/prepare-engine-version.py VERSION` and `dotnet build ... -c Release -p:TargetOS=Android` work on Windows and were used to check that every rebased patch compiles. The launcher and its tests build with `dotnet run --project tests/OriginalLauncher.Tests -p:AndroidLauncher=true -c Debug` (197 checks).
 - Not done locally: the native libraries and the APK. They need the NDK and bash scripts and were built by GitHub Actions.
 
