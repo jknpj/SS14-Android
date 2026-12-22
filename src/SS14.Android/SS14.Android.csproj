@@ -14,6 +14,9 @@
     <!-- Release defaults to an AAB and profiled AOT; the port ships a plain APK without AOT. -->
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- CoreCLR Release defaults to ReadyToRun, and the Android assembly pipeline cannot rewrite R2R images
+         (XALNS7015 "mixed-mode assemblies"). Keep JIT-only like the tested Debug runtime. -->
+    <PublishReadyToRun>false</PublishReadyToRun>
     <PublishTrimmed>false</PublishTrimmed>
     <RunAOTCompilation>false</RunAOTCompilation>
     <UseInterpreter>false</UseInterpreter>
