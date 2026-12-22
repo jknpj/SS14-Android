@@ -245,8 +245,13 @@ void Assert(bool condition, string message)
 
 sealed class OfflineHandler : HttpMessageHandler
 {
+    // Lets a check script the HTTP layer (the production UrlFallbackSet path stays in use).
+    public static Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>>? Override { get; set; }
+
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        if (Override is { } scripted)
+            return scripted(request, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
     }

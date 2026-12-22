@@ -267,10 +267,10 @@ index 0000000..7f5669b
 +}
 diff --git a/SS14.Launcher/LauncherMobile.cs b/SS14.Launcher/LauncherMobile.cs
 new file mode 100644
-index 0000000..0d666b3
+index 0000000..c6b04b5
 --- /dev/null
 +++ b/SS14.Launcher/LauncherMobile.cs
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,37 @@
 +using System;
 +using System.Collections.Generic;
 +using Avalonia.Controls;
@@ -290,8 +290,6 @@ index 0000000..0d666b3
 +    public static Action? OpenLogs { get; set; }
 +    public static Func<MobileGameLaunch, Task<IClientProcess>>? StartGame { get; set; }
 +    public static Func<CancellationToken, Task<Stream>>? OpenEngineManifest { get; set; }
-+    // Test hook: replaces the download of the official engine manifest used for revocation checks.
-+    public static Func<CancellationToken, Task<Stream>>? OpenOfficialEngineManifest { get; set; }
 +    public static Func<string, CancellationToken, Task<Stream>>? OpenEnginePayload { get; set; }
 +    public static string? EnginePublicKeyPath { get; set; }
 +    public static Func<Task<bool>>? CheckLauncherUpdate { get; set; }
@@ -569,16 +567,19 @@ index 0000000..07cb7b4
 +public sealed record EnginePatchInfo(string SourceUrl, string SourceSha256, string SourceSignature,
 +    string Url, string Sha256, string Signature);
 diff --git a/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.Manifest.cs b/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.Manifest.cs
-index 7b217fd..483fe75 100644
+index 7b217fd..153cf78 100644
 --- a/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.Manifest.cs
 +++ b/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.Manifest.cs
-@@ -1,4 +1,4 @@
+@@ -1,6 +1,7 @@
 -﻿using System;
 +using System;
  using System.Collections.Generic;
  using System.Diagnostics;
++using System.Linq;
  using System.Net.Http.Json;
-@@ -32,12 +32,13 @@ public sealed partial class EngineManagerDynamic
+ using System.Text.Json.Serialization;
+ using System.Threading;
+@@ -32,12 +33,13 @@ public sealed partial class EngineManagerDynamic
      private async ValueTask<FoundVersionInfo?> GetVersionInfo(
          string version,
          bool followRedirects = true,
@@ -594,7 +595,7 @@ index 7b217fd..483fe75 100644
          }
          finally
          {
-@@ -48,10 +49,11 @@ public sealed partial class EngineManagerDynamic
+@@ -48,10 +50,11 @@ public sealed partial class EngineManagerDynamic
      private async ValueTask<FoundVersionInfo?> GetVersionInfoCore(
          string version,
          bool followRedirects,
@@ -608,7 +609,7 @@ index 7b217fd..483fe75 100644
          {
              // Check the version. If this fails, we immediately re-request the manifest as it may have changed.
              // (Connecting to a freshly-updated server with a new Robust version, within the cache window.)
-@@ -69,13 +71,83 @@ public sealed partial class EngineManagerDynamic
+@@ -69,13 +72,159 @@ public sealed partial class EngineManagerDynamic
          // TODO: If-Modified-Since and If-None-Match request conditions.
  
          Log.Debug("Loading manifest from {manifestUrl}...", ConfigConstants.RobustBuildsManifest);
@@ -631,14 +632,30 @@ index 7b217fd..483fe75 100644
          _robustCacheValidUntil = _manifestStopwatch.Elapsed + ConfigConstants.RobustManifestCacheTime;
      }
  
++    // Official revocation list. The Android catalogue replaces the official manifest, so the official one is
++    // consulted separately. Policy (fail closed):
++    //  * fetch ok: use it and save it, with the fetch time, in app-private storage;
++    //  * fetch fails for ANY reason (offline, DNS/TLS, timeout, HTTP error, bad or null JSON,
++    //    AggregateException from UrlFallbackSet): use the saved copy if it is at most 7 days old;
++    //  * otherwise refuse to start the engine.
++    // Either way a version the manifest in use marks insecure, directly or through its redirects, is refused.
 +    private Dictionary<string, VersionInfo>? _officialVersionInfo;
 +    private TimeSpan _officialCacheValidUntil;
 +
-+    /// <summary>
-+    /// Refuse an engine version that the official Space Wizards manifest marks insecure.
-+    /// If the official manifest cannot be fetched, a warning is logged and the version
-+    /// is still checked against the (signed-by-us) Android catalog flags only.
-+    /// </summary>
++    public static TimeSpan OfficialManifestMaxCacheAge { get; set; } = TimeSpan.FromDays(7);
++    public static TimeSpan OfficialFetchTimeout { get; set; } = TimeSpan.FromSeconds(20);
++
++    public static string OfficialManifestCachePath =>
++        System.IO.Path.Combine(LauncherPaths.DirUserData, "official-engine-manifest-cache.json");
++
++    public const string RevocationUnverifiableMessage =
++        "Couldn't verify the engine against the official revocation list; connect to the internet and retry.";
++
++    private static readonly System.Text.Json.JsonSerializerOptions OfficialJson =
++        new(System.Text.Json.JsonSerializerDefaults.Web);
++
++    private sealed record OfficialManifestCache(DateTimeOffset FetchedAt, Dictionary<string, VersionInfo?>? Manifest);
++
 +    private async Task EnsureNotRevokedOfficially(string version, CancellationToken cancel)
 +    {
 +        if (LauncherMobile.OpenEngineManifest == null)
@@ -647,44 +664,7 @@ index 7b217fd..483fe75 100644
 +        await _manifestSemaphore.WaitAsync(cancel);
 +        try
 +        {
-+            if (LauncherMobile.OpenOfficialEngineManifest != null || _officialVersionInfo == null ||
-+                _officialCacheValidUntil <= _manifestStopwatch.Elapsed)
-+            {
-+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-+                timeout.CancelAfter(TimeSpan.FromSeconds(20));
-+                try
-+                {
-+                    if (LauncherMobile.OpenOfficialEngineManifest is { } openOfficial)
-+                    {
-+                        await using var official = await openOfficial(timeout.Token);
-+                        _officialVersionInfo =
-+                            await System.Text.Json.JsonSerializer.DeserializeAsync<Dictionary<string, VersionInfo>>(
-+                                official, new System.Text.Json.JsonSerializerOptions(
-+                                    System.Text.Json.JsonSerializerDefaults.Web), timeout.Token);
-+                    }
-+                    else
-+                    {
-+                        _officialVersionInfo =
-+                            await ConfigConstants.RobustBuildsManifest.GetFromJsonAsync<Dictionary<string, VersionInfo>>(
-+                                _http, timeout.Token);
-+                    }
-+                    _officialCacheValidUntil = _manifestStopwatch.Elapsed + ConfigConstants.RobustManifestCacheTime;
-+                }
-+                catch (Exception e) when (!cancel.IsCancellationRequested &&
-+                                          e is System.Net.Http.HttpRequestException or OperationCanceledException
-+                                              or System.Text.Json.JsonException)
-+                {
-+                    Log.Warning(e, "Could not fetch the official engine manifest; revocation check skipped");
-+                }
-+            }
-+
-+            if (_officialVersionInfo != null &&
-+                _officialVersionInfo.TryGetValue(version, out var officialInfo) && officialInfo.Insecure)
-+            {
-+                Log.Error("Engine {Version} is marked insecure by the official engine manifest", version);
-+                throw new UpdateException(
-+                    $"Engine version {version} has been revoked as insecure by the official SS14 engine manifest.");
-+            }
++            RejectIfRevoked(await GetOfficialManifest(cancel), version);
 +        }
 +        finally
 +        {
@@ -692,10 +672,107 @@ index 7b217fd..483fe75 100644
 +        }
 +    }
 +
++    private async Task<Dictionary<string, VersionInfo>> GetOfficialManifest(CancellationToken cancel)
++    {
++        if (_officialVersionInfo != null && _officialCacheValidUntil > _manifestStopwatch.Elapsed)
++            return _officialVersionInfo;
++
++        try
++        {
++            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
++            timeout.CancelAfter(OfficialFetchTimeout);
++            var fetched = await ConfigConstants.RobustBuildsManifest
++                              .GetFromJsonAsync<Dictionary<string, VersionInfo?>>(_http, timeout.Token)
++                          ?? throw new System.IO.InvalidDataException("The official engine manifest is empty.");
++            if (fetched.Values.Any(v => v == null))
++                throw new System.IO.InvalidDataException("The official engine manifest has an empty entry.");
++
++            var manifest = fetched.ToDictionary(kv => kv.Key, kv => kv.Value!);
++            _officialVersionInfo = manifest;
++            _officialCacheValidUntil = _manifestStopwatch.Elapsed + ConfigConstants.RobustManifestCacheTime;
++            SaveOfficialCache(manifest);
++            return manifest;
++        }
++        catch (Exception e) when (!cancel.IsCancellationRequested)
++        {
++            // Includes AggregateException (all hosts failed), timeouts, HTTP errors and malformed bodies.
++            Log.Warning(e, "Could not fetch the official engine manifest; trying the saved copy");
++            _officialVersionInfo = null;
++            return LoadOfficialCache() ?? throw new UpdateException(RevocationUnverifiableMessage);
++        }
++    }
++
++    private static void SaveOfficialCache(Dictionary<string, VersionInfo> manifest)
++    {
++        try
++        {
++            var path = OfficialManifestCachePath;
++            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
++            var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
++            var json = System.Text.Json.JsonSerializer.Serialize(
++                new OfficialManifestCache(DateTimeOffset.UtcNow, manifest!), OfficialJson);
++            System.IO.File.WriteAllText(temporary, json);
++            System.IO.File.Move(temporary, path, overwrite: true);
++        }
++        catch (Exception e)
++        {
++            Log.Warning(e, "Could not save the official engine manifest");
++        }
++    }
++
++    private static Dictionary<string, VersionInfo>? LoadOfficialCache()
++    {
++        try
++        {
++            var path = OfficialManifestCachePath;
++            if (!System.IO.File.Exists(path))
++                return null;
++            var cache = System.Text.Json.JsonSerializer.Deserialize<OfficialManifestCache>(
++                System.IO.File.ReadAllText(path), OfficialJson);
++            if (cache?.Manifest == null || cache.Manifest.Values.Any(v => v == null))
++                return null;
++            var age = DateTimeOffset.UtcNow - cache.FetchedAt;
++            if (age > OfficialManifestMaxCacheAge || age < TimeSpan.FromDays(-1))
++            {
++                Log.Warning("Saved official engine manifest is too old ({Age})", age);
++                return null;
++            }
++
++            Log.Warning("Using the saved official engine manifest from {FetchedAt}", cache.FetchedAt);
++            return cache.Manifest.ToDictionary(kv => kv.Key, kv => kv.Value!);
++        }
++        catch (Exception e)
++        {
++            Log.Warning(e, "Could not read the saved official engine manifest");
++            return null;
++        }
++    }
++
++    private static void RejectIfRevoked(Dictionary<string, VersionInfo> manifest, string version)
++    {
++        var seen = new HashSet<string>();
++        var current = version;
++        while (manifest.TryGetValue(current, out var info))
++        {
++            if (info.Insecure)
++            {
++                Log.Error("Engine {Version} is marked insecure by the official engine manifest", current);
++                throw new UpdateException(
++                    $"Engine version {current} has been revoked as insecure by the official SS14 engine manifest.");
++            }
++
++            if (info.RedirectVersion == null)
++                return;
++            if (!seen.Add(current))
++                throw new UpdateException("The official engine manifest contains a redirect loop.");
++            current = info.RedirectVersion;
++        }
++    }
++
      private FoundVersionInfo? FindVersionInfoInCached(string version, bool followRedirects)
      {
          Debug.Assert(_cachedRobustVersionInfo != null);
-@@ -85,10 +157,14 @@ public sealed partial class EngineManagerDynamic
+@@ -85,10 +234,14 @@ public sealed partial class EngineManagerDynamic
  
          if (followRedirects)
          {
@@ -711,7 +788,7 @@ index 7b217fd..483fe75 100644
              }
          }
  
-@@ -113,5 +189,8 @@ public sealed partial class EngineManagerDynamic
+@@ -113,5 +266,8 @@ public sealed partial class EngineManagerDynamic
  
          [JsonInclude] [JsonPropertyName("sig")]
          public string Signature = default!;

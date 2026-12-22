@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text;
@@ -10,6 +11,9 @@ using SS14.Launcher.Utility;
 
 internal static class EngineInstallChecks
 {
+    private static HttpResponseMessage OfficialJson(object manifest) => new(HttpStatusCode.OK)
+        { Content = new StringContent(JsonSerializer.Serialize(manifest), Encoding.UTF8, "application/json") };
+
     public static async Task Run(IEngineManager manager, Action<bool, string> check)
     {
         using var key = Key.Create(SignatureAlgorithm.Ed25519);
@@ -37,8 +41,8 @@ internal static class EngineInstallChecks
         });
         var downloads = 0;
         var manifestRequests = 0;
-        // No network: the official revocation manifest is empty unless a check sets it.
-        LauncherMobile.OpenOfficialEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream("{}"u8.ToArray()));
+        // The official revocation manifest comes through the production HTTP path (UrlFallbackSet); scripted here.
+        OfflineHandler.Override = (_, _) => Task.FromResult(OfficialJson(new Dictionary<string, object>()));
         LauncherMobile.OpenEngineManifest = _ => { manifestRequests++; return Task.FromResult<Stream>(new MemoryStream(manifest)); };
         LauncherMobile.OpenEnginePayload = (_, _) =>
         {
@@ -130,28 +134,90 @@ internal static class EngineInstallChecks
         var removedRejected = false;
         try { await manager.DownloadEngineIfNecessary("0.0.1001"); } catch (AndroidEngineUnavailableException) { removedRejected = true; }
         check(removedRejected, "removed catalog version cannot bypass the fresh check through installed cache");
-        // Official revocations: the Android catalog replaces the official manifest, so a version that
-        // Space Wizards mark insecure is refused even while the Android catalog still lists it.
+        // Official revocation policy (fail closed), driven through the real fetch path: UrlFallbackSet ->
+        // HappyEyeballsHttp -> HttpClient -> scripted handler.
         LauncherMobile.OpenEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream(UpdatedManifest(updatedHash)));
         LauncherMobile.OpenEnginePayload = (_, _) => Task.FromResult<Stream>(new MemoryStream(updatedPayload));
-        LauncherMobile.OpenOfficialEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream(
-            JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
-                { ["0.0.1001"] = new { insecure = true, platforms = new { } } })));
-        var officialRevoked = false;
-        try { await manager.DownloadEngineIfNecessary("0.0.1001"); }
-        catch (UpdateException e) when (e.Message.Contains("revoked")) { officialRevoked = true; }
-        check(officialRevoked && File.ReadAllBytes(enginePath).SequenceEqual(updatedPayload),
-            "engine revoked by the official manifest is refused although the Android catalog lists it");
-        LauncherMobile.OpenOfficialEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream(
-            JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
-                { ["0.0.1001"] = new { insecure = false, platforms = new { } } })));
-        var officialOk = await manager.DownloadEngineIfNecessary("0.0.1001");
-        check(officialOk.Version == "0.0.1001", "engine not revoked officially is accepted");
-        LauncherMobile.OpenOfficialEngineManifest = _ => throw new HttpRequestException("offline");
-        var officialOffline = await manager.DownloadEngineIfNecessary("0.0.1001");
-        check(officialOffline.Version == "0.0.1001",
-            "unreachable official manifest only warns; the signed catalog flags still apply");
-        LauncherMobile.OpenOfficialEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream("{}"u8.ToArray()));
+        var cachePath = EngineManagerDynamic.OfficialManifestCachePath;
+        object Official(string version, bool insecure, string? redirect = null) => new Dictionary<string, object>
+            { [version] = new { insecure, redirect, platforms = new { } } };
+        void ClearCache() { if (File.Exists(cachePath)) File.Delete(cachePath); }
+        void WriteCache(TimeSpan age, object manifest) =>
+            File.WriteAllText(cachePath, JsonSerializer.Serialize(new { fetchedAt = DateTimeOffset.UtcNow - age, manifest }));
+        void Scripted(Func<Task<HttpResponseMessage>> response) => OfflineHandler.Override = (_, _) => response();
+        void Down() => Scripted(() => Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)));
+        async Task<string> Attempt()
+        {
+            try { return (await new EngineManagerDynamic().DownloadEngineIfNecessary("0.0.1001")).Version; }
+            catch (UpdateException e) { return "UpdateException: " + e.Message; }
+        }
+        var contacted = 0;
+
+        ClearCache();
+        Scripted(() => { contacted++; return Task.FromResult(OfficialJson(Official("0.0.1001", true))); });
+        var firstAttempt = await Attempt();
+        check(contacted > 0 && firstAttempt.Contains("revoked") && File.Exists(cachePath),
+            "official fetch ok + insecure: engine refused through the real fetch path, copy saved");
+
+        ClearCache();
+        Scripted(() => Task.FromResult(OfficialJson(Official("0.0.1001", false))));
+        check(await Attempt() == "0.0.1001" && File.Exists(cachePath) &&
+              JsonDocument.Parse(File.ReadAllText(cachePath)).RootElement.TryGetProperty("fetchedAt", out _),
+            "official fetch ok + not insecure: engine allowed, last good copy saved with its fetch time");
+
+        WriteCache(TimeSpan.FromDays(1), Official("0.0.1001", true));
+        Down();
+        check((await Attempt()).Contains("revoked"), "fetch fails + fresh saved copy marking it insecure: refused");
+
+        WriteCache(TimeSpan.FromDays(3), Official("0.0.1001", false));
+        Down();
+        check(await Attempt() == "0.0.1001", "fetch fails + fresh saved copy, not insecure: allowed");
+
+        WriteCache(TimeSpan.FromDays(8), Official("0.0.1001", false));
+        Down();
+        var stale = await Attempt();
+        check(stale.StartsWith("UpdateException") && stale.Contains("verify the engine against the official revocation list"),
+            "fetch fails + stale saved copy (8 days): refused with a clear message");
+
+        ClearCache();
+        Down();
+        check((await Attempt()).Contains(EngineManagerDynamic.RevocationUnverifiableMessage),
+            "fetch fails + no saved copy: refused with a clear message");
+
+        ClearCache();
+        Scripted(() => throw new AggregateException(new HttpRequestException("all hosts failed")));
+        check((await Attempt()).Contains("revocation list"), "AggregateException is treated as a fetch failure (no copy: refused)");
+        WriteCache(TimeSpan.FromHours(1), Official("0.0.1001", false));
+        check(await Attempt() == "0.0.1001", "AggregateException + fresh saved copy: allowed");
+
+        ClearCache();
+        Scripted(() => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            { Content = new StringContent("null", Encoding.UTF8, "application/json") }));
+        check((await Attempt()).Contains("revocation list"), "null body is a fetch failure (no copy: refused)");
+        Scripted(() => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            { Content = new StringContent("not json", Encoding.UTF8, "application/json") }));
+        check((await Attempt()).Contains("revocation list"), "malformed body is a fetch failure (no copy: refused)");
+        WriteCache(TimeSpan.FromHours(1), Official("0.0.1001", true));
+        check((await Attempt()).Contains("revoked"), "null/bad body + fresh copy marking it insecure: refused");
+
+        ClearCache();
+        var previousTimeout = EngineManagerDynamic.OfficialFetchTimeout;
+        EngineManagerDynamic.OfficialFetchTimeout = TimeSpan.FromMilliseconds(300);
+        OfflineHandler.Override = async (_, token) => { await Task.Delay(Timeout.Infinite, token); return new HttpResponseMessage(); };
+        check((await Attempt()).Contains("revocation list"), "timeout is a fetch failure (no copy: refused)");
+        EngineManagerDynamic.OfficialFetchTimeout = previousTimeout;
+
+        ClearCache();
+        Scripted(() => Task.FromResult(OfficialJson(new Dictionary<string, object>
+        {
+            ["0.0.1001"] = new { insecure = false, redirect = "0.0.9999", platforms = new { } },
+            ["0.0.9999"] = new { insecure = true, platforms = new { } }
+        })));
+        check((await Attempt()).Contains("0.0.9999") && (await Attempt()).Contains("revoked"),
+            "official redirect to an insecure target: refused");
+
+        ClearCache();
+        OfflineHandler.Override = (_, _) => Task.FromResult(OfficialJson(new Dictionary<string, object>()));
         var cfg = Locator.Current.GetRequiredService<SS14.Launcher.Models.Data.DataManager>();
         cfg.SetCVar(SS14.Launcher.Models.Data.CVars.AndroidEnginePatching, true);
         var originalPayload = "authentic original desktop engine fixture"u8.ToArray();
@@ -207,6 +273,6 @@ internal static class EngineInstallChecks
             "failed experimental patches leave no temporary engine installation");
         LauncherMobile.OpenEngineManifest = null;
         LauncherMobile.OpenEnginePayload = null;
-        LauncherMobile.OpenOfficialEngineManifest = null;
+        OfflineHandler.Override = null;
     }
 }
