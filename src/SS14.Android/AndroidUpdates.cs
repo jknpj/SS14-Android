@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 namespace SS14.Android;
 
 internal sealed record UpdateSources(string? EngineManifest, string? ApkManifest,
-    Dictionary<string, string>? ApkManifests = null);
+    Dictionary<string, string>? ApkManifests = null, string? ModuleManifest = null);
 
 // Android-specific transport and package installation. The original launcher owns
 // the update UI and engine/content workflow; no parallel hub or login is introduced.
@@ -40,6 +40,7 @@ internal sealed class AndroidUpdates(Activity activity)
             _sources = _sources with { ApkManifest = apkManifest };
         if (_sources.EngineManifest == null) throw new InvalidDataException("Missing online engine catalog.");
         RequireHttps(_sources.EngineManifest);
+        if (_sources.ModuleManifest != null) RequireHttps(_sources.ModuleManifest);
         _apks = new LauncherApkDownload(_http, Path.Combine(activity.CacheDir!.AbsolutePath, "updates"), VerifyApkIdentity);
         if (_sources.ApkManifest != null) RequireHttps(_sources.ApkManifest);
     }
@@ -47,6 +48,14 @@ internal sealed class AndroidUpdates(Activity activity)
     public async Task<Stream> OpenEngineManifest(CancellationToken cancel)
     {
         var catalog = await UpdateCatalogClient.GetJson<JsonObject>(_http, _sources.EngineManifest!, cancel);
+        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(catalog));
+    }
+
+    // Signed catalogue of the android-* Robust.Client.WebView packages (null when the build has no module catalogue).
+    public async Task<Stream?> OpenModuleCatalog(CancellationToken cancel)
+    {
+        if (_sources.ModuleManifest == null) return null;
+        var catalog = await UpdateCatalogClient.GetJson<JsonObject>(_http, _sources.ModuleManifest, cancel);
         return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(catalog));
     }
 

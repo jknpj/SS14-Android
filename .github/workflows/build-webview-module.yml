@@ -1,0 +1,30 @@
+name: Build Android WebView module
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Engine version the module is built against
+        type: string
+        default: 299.2.2
+
+permissions:
+  contents: read
+
+jobs:
+  module:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build the unsigned module from the patched engine sources
+        run: bash scripts/build-webview-module.sh '${{ inputs.version }}' out/module
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webview-module-unsigned-${{ inputs.version }}
+          path: out/module/Robust.Client.WebView.dll
+          if-no-files-found: error

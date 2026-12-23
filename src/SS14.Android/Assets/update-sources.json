@@ -1,5 +1,6 @@
 {
   "engineManifest": "https://raw.githubusercontent.com/jknpj/SS14-Android/updates/engines.json",
+  "moduleManifest": "https://raw.githubusercontent.com/jknpj/SS14-Android/updates/modules.json",
   "apkManifest": null,
   "apkManifests": {
     "android-arm64": "https://raw.githubusercontent.com/jknpj/SS14-Android/updates/apk-android-arm64.json",

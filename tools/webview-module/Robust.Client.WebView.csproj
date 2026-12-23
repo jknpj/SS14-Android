@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Android Robust.Client.WebView: the engine's own WebView sources minus CEF, plus the Android backend (see
+       build-module.py and docs/webview-module.md). Compiled against the assemblies of the engine build it will run on
+       (pass -p:EngineDir=<dir with Robust.Client.dll>/). No CEF, no native code. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Robust.Client.WebView</AssemblyName>
+    <RootNamespace>Robust.Client.WebView</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Deterministic>true</Deterministic>
+    <DefineConstants>$(DefineConstants);TOOLS</DefineConstants>
+    <NoWarn>$(NoWarn);CS1591;CS8981</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+  </ItemGroup>
+  <PropertyGroup>
+    <EngineDir Condition="'$(EngineDir)' == ''">$(ROBUST_ENGINE_DIR)</EngineDir>
+  </PropertyGroup>
+  <Target Name="RequireEngineDir" BeforeTargets="ResolveAssemblyReferences;CoreCompile">
+    <Error Condition="'$(EngineDir)' == '' Or !Exists('$(EngineDir)Robust.Client.dll')" Text="Set -p:EngineDir=DIR (a directory containing Robust.Client.dll, with a trailing slash) or ROBUST_ENGINE_DIR." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="Robust.Client"><HintPath>$(EngineDir)Robust.Client.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Robust.Shared"><HintPath>$(EngineDir)Robust.Shared.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Robust.Shared.Maths"><HintPath>$(EngineDir)Robust.Shared.Maths.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SixLabors.ImageSharp"><HintPath>$(EngineDir)SixLabors.ImageSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="JetBrains.Annotations"><HintPath>$(EngineDir)JetBrains.Annotations.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
+

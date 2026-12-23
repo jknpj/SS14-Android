@@ -38,6 +38,9 @@ public sealed class MainActivity : AvaloniaMainActivity
         LauncherMobile.DataRoot = root;
         LauncherMobile.Exit = Finish;
         LauncherMobile.OpenLogs = () => RunOnUiThread(ShareLogs);
+#if !FULL_RELEASE
+        LauncherMobile.OpenWebViewSpike = () => RunOnUiThread(() => StartActivity(new Intent(this, typeof(WebViewSpikeActivity))));
+#endif
         LauncherMobile.StartGame = StartGame;
         var displaySettings = new GameDisplaySettingsStore(root);
         LauncherMobile.ReadGameDisplaySettings = displaySettings.Read;
@@ -59,6 +62,7 @@ public sealed class MainActivity : AvaloniaMainActivity
         _updates = new AndroidUpdates(this);
         _updates.Initialize();
         LauncherMobile.OpenEngineManifest = _updates.OpenEngineManifest;
+        LauncherMobile.OpenModuleCatalog = _updates.OpenModuleCatalog;
         LauncherMobile.OpenEnginePayload = _updates.OpenEnginePayload;
         LauncherMobile.CheckLauncherUpdate = _updates.CheckLauncherUpdate;
         LauncherMobile.InstallLauncherUpdate = _updates.InstallLauncherUpdate;
@@ -144,7 +148,10 @@ public sealed class MainActivity : AvaloniaMainActivity
     {
         if (requestCode == GameRequestCode)
         {
-            _gameProcess?.Exited(data?.GetIntExtra("exit_code", resultCode == Result.Ok ? 0 : 1) ?? (resultCode == Result.Ok ? 0 : 1));
+            var exitCode = data?.GetIntExtra("exit_code", resultCode == Result.Ok ? 0 : 1) ?? (resultCode == Result.Ok ? 0 : 1);
+            LogGameExit(resultCode, exitCode, data != null);
+            new Handler(Looper.MainLooper!).PostDelayed(LogLastGameProcessExit, 1500);
+            _gameProcess?.Exited(exitCode);
             if (_pendingRequest != null && File.Exists(_pendingRequest)) File.Delete(_pendingRequest);
             _pendingRequest = null;
         }
@@ -152,7 +159,153 @@ public sealed class MainActivity : AvaloniaMainActivity
     }
 #pragma warning restore CS0672, CS0618, CA1422
 
-    private async void ShareLogs()
+    /// <summary>The launcher log used to say nothing about how the game ended. Records the activity result, the exit
+    /// code, and Android's own reason for the last :game process exit (crash/signal/kill) so a death is visible in the log zip.</summary>
+    private static void LogGameExit(Result result, int exitCode, bool hadData)
+    {
+        try
+        {
+            Serilog.Log.Information("[WV] game activity result {Result}, exit_code {Code}, result data present: {Data} (no data = the :game process died before it could report)", result, exitCode, hadData);
+        }
+        catch { }
+    }
+
+    private void LogLastGameProcessExit()
+    {
+#pragma warning disable CA1416
+        try
+        {
+            if (!OperatingSystem.IsAndroidVersionAtLeast(30)) return;
+            var am = (ActivityManager)GetSystemService(ActivityService)!;
+            foreach (var e in am.GetHistoricalProcessExitReasons(PackageName, 0, 4) ?? new List<ApplicationExitInfo>())
+            {
+                if (e.ProcessName?.EndsWith(":game") != true) continue;
+                Serilog.Log.Information("[WV] last :game exit: t={Time} reason={Reason} (CRASH=4, CRASH_NATIVE=5, ANR=6, SIGNALED=2, LOW_MEMORY=3, EXIT_SELF=1) status={Status} importance={Importance} pss={Pss}kB rss={Rss}kB desc={Desc}",
+                    DateTimeOffset.FromUnixTimeMilliseconds(e.Timestamp).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"), e.Reason, e.Status, e.Importance, e.Pss, e.Rss, e.Description);
+                break;
+            }
+        }
+        catch (Exception ex) { Serilog.Log.Warning(ex, "[WV] could not read exit info"); }
+#pragma warning restore CA1416
+    }
+    /// <summary>What the player can choose to add to the shared log zip. The launcher and game logs are always in it
+    /// (they name the server address and the account name); these are the extras, each shown to the player first.</summary>
+    [Flags]
+    internal enum LogExtras
+    {
+        None = 0,
+        /// <summary>Why Android says each process last exited, plus its crash or ANR trace (a trace can contain memory snippets).</summary>
+        ExitInfo = 1,
+        /// <summary>This app's own recent logcat. Android shows an app no other app's entries.</summary>
+        Logcat = 2,
+        /// <summary>The web view host log: page addresses, titles and the pages' console output.</summary>
+        WebViewLog = 4,
+        All = ExitInfo | Logcat | WebViewLog,
+    }
+
+    /// <summary>Adds what the game log can't say after a native death, as far as the player agreed to it.</summary>
+    private void WriteDiagnostics(ZipArchive zip, LogExtras extras)
+    {
+        if ((extras & LogExtras.ExitInfo) != 0) WriteExitInfo(zip);
+        if ((extras & LogExtras.Logcat) != 0) WriteLogcat(zip);
+        if ((extras & LogExtras.WebViewLog) != 0) WriteWebViewLogs(zip);
+    }
+
+    private void WriteExitInfo(ZipArchive zip)
+    {
+#pragma warning disable CA1416 // guarded by IsAndroidVersionAtLeast(30) below
+        try
+        {
+            if (!OperatingSystem.IsAndroidVersionAtLeast(30)) throw new NotSupportedException("needs API 30");
+            var sb = new System.Text.StringBuilder();
+            var am = (ActivityManager)GetSystemService(ActivityService)!;
+            var exits = am.GetHistoricalProcessExitReasons(PackageName, 0, 8);
+            var n = 0;
+            foreach (var e in exits ?? new List<ApplicationExitInfo>())
+            {
+                sb.AppendLine($"exit[{n}] t={DateTimeOffset.FromUnixTimeMilliseconds(e.Timestamp).ToLocalTime():yyyy-MM-dd HH:mm:ss} process={e.ProcessName} reason={e.Reason} status={e.Status} importance={e.Importance} pss={e.Pss}kB rss={e.Rss}kB desc={e.Description}");
+                try
+                {
+                    if (e.TraceInputStream is { } ts)
+                    {
+                        using var buf = new MemoryStream();
+                        var tmp = new byte[8192]; int r; var total = 0;
+                        while (total < 400_000 && (r = ts.Read(tmp, 0, tmp.Length)) > 0) { buf.Write(tmp, 0, r); total += r; }
+                        using var o = zip.CreateEntry($"client/exit-trace-{n}.bin", CompressionLevel.Fastest).Open();
+                        buf.Position = 0; buf.CopyTo(o);
+                    }
+                }
+                catch (Exception ex) { sb.AppendLine("  trace failed: " + ex.Message); }
+                n++;
+            }
+            using (var o = new StreamWriter(zip.CreateEntry("client/exit-info.txt", CompressionLevel.Fastest).Open()))
+                o.Write(sb.ToString());
+        }
+        catch (Exception ex)
+        {
+            using var o = new StreamWriter(zip.CreateEntry("client/exit-info.txt", CompressionLevel.Fastest).Open());
+            o.Write("exit info failed: " + ex);
+        }
+
+#pragma warning restore CA1416
+    }
+
+    private static void WriteLogcat(ZipArchive zip)
+    {
+        try
+        {
+            var p = Java.Lang.Runtime.GetRuntime()!.Exec(new[] { "logcat", "-d", "-t", "6000" })!;
+            using var reader = new StreamReader(p.InputStream!);
+            var text = reader.ReadToEnd();
+            using var o = new StreamWriter(zip.CreateEntry("client/logcat.txt", CompressionLevel.Fastest).Open());
+            o.Write(text);
+        }
+        catch (Exception ex)
+        {
+            using var o = new StreamWriter(zip.CreateEntry("client/logcat.txt", CompressionLevel.Fastest).Open());
+            o.Write("logcat failed: " + ex);
+        }
+
+    }
+
+    private void WriteWebViewLogs(ZipArchive zip)
+    {
+        foreach (var name in new[] { "wvhost.log" })
+        {
+            try
+            {
+                var path = Path.Combine(FilesDir!.AbsolutePath, "client", name);
+                if (!File.Exists(path)) continue;
+                using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var o = zip.CreateEntry("client/" + name, CompressionLevel.Fastest).Open();
+                input.CopyTo(o);
+            }
+            catch { }
+        }
+    }
+    private void ShareLogs()
+    {
+        // Say what goes in before it is built: players post these zips in public.
+        var labels = new[]
+        {
+            "Crash traces and exit reasons (a trace can hold snippets of memory)",
+            "This app's phone log (logcat)",
+            "Web page log (page addresses, titles, console output)",
+        };
+        var chosen = new[] { true, true, true };
+        new global::Android.App.AlertDialog.Builder(this)!
+            .SetTitle("Share logs")!
+            .SetMultiChoiceItems(labels, chosen, (_, args) => chosen[args.Which] = args.IsChecked)!
+            .SetPositiveButton("Share", (_, _) => ShareLogs((chosen[0] ? LogExtras.ExitInfo : 0)
+                | (chosen[1] ? LogExtras.Logcat : 0) | (chosen[2] ? LogExtras.WebViewLog : 0)))!
+            .SetNegativeButton("Cancel", (_, _) => { })!
+            .SetNeutralButton("What is always included?", (_, _) => global::Android.Widget.Toast.MakeText(this,
+                "Always: the launcher log and the game log. They contain the server address and your account name.",
+                global::Android.Widget.ToastLength.Long)!.Show())!
+            .Show();
+    }
+
+    private async void ShareLogs(LogExtras extras)
     {
         try
         {
@@ -167,6 +320,7 @@ public sealed class MainActivity : AvaloniaMainActivity
                     .Concat(new[] { "client.log", "crash.log" }
                         .Select(name => (Path: Path.Combine(FilesDir!.AbsolutePath, "client", name), Entry: "client/" + name))
                         .Where(file => File.Exists(file.Path)));
+                WriteDiagnostics(zip, extras);
                 foreach (var (path, entry) in logs)
                 {
                     using var input = new FileStream(path, FileMode.Open, FileAccess.Read,
@@ -199,6 +353,7 @@ public sealed class MainActivity : AvaloniaMainActivity
         if (intent?.DataString is not { } address || !UriHelper.TryParseSs14Uri(address, out var uri)) return;
         var commands = Locator.Current.GetRequiredService<LauncherCommands>();
         var reason = intent.GetStringExtra("redial_reason");
+            if (reason != null) Serilog.Log.Information("[WV] redial/disconnect reason from the game: {Reason}", reason);
         _ = commands.QueueCommand(reason == null ? LauncherCommands.BlankReasonCommand :
             "R" + Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes(reason))).AsTask();
         _ = commands.QueueCommand(LauncherCommands.ConstructConnectCommand(uri)).AsTask();

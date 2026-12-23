@@ -37,6 +37,13 @@ public sealed class GameActivity : SDLActivity
         AppDomain.CurrentDomain.SetData("SS14_ANDROID_ACTIVE_TOUCHES", (Func<long[]>)_touchContacts.Snapshot);
         AppDomain.CurrentDomain.SetData("SS14_ANDROID_METRICS", (Func<double[]>)ReadMetrics);
         base.OnCreate(savedInstanceState);
+        try
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(28))
+                global::Android.Webkit.WebView.SetDataDirectorySuffix("game");
+        }
+        catch (Exception e) { global::Android.Util.Log.Warn("SS14.WV", "data dir suffix: " + e.Message); }
+        AndroidWebViewHost.Register(this);
         ApplyFullscreen();
     }
 

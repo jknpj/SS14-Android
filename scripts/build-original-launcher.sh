@@ -17,4 +17,5 @@ else
 fi
 # Release by default (not debuggable). Set SS14_BUILD_CONFIGURATION=Debug only for emulator fixtures.
 dotnet build src/SS14.Android -c "${SS14_BUILD_CONFIGURATION:-Release}" -p:AndroidLauncher=true "$flavour" \
+  -p:ContinuousIntegrationBuild=true "-p:PathMap=$(pwd)=/src" \
   -t:SignAndroidPackage ${passthrough[@]+"${passthrough[@]}"}
