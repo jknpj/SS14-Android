@@ -15,6 +15,8 @@ An unofficial Android port of Space Station 14 based on the **original SS14.Laun
 
 **Experimental alpha.** The goal is to connect to any server. 11 engine versions are currently supported; support for all forks and a full game round have not been verified. Reports from testers are welcome (see [Try it](#try-it-testers-wanted)). [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
 
+**Long-term goal:** playing SS13 servers hosted on [OpenDream](https://github.com/OpenDreamProject/OpenDream) (such as vgstation13) from this client; see the [ROADMAP](ROADMAP.md).
+
 ## Try it (testers wanted)
 
 This is a **pre-release** and it needs testers.

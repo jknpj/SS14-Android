@@ -12,6 +12,8 @@ Um port **não oficial** de Space Station 14 para Android, baseado no **SS14.Lau
 
 **Alfa experimental.** O objetivo é conectar em qualquer servidor. Hoje há 11 versões de motor suportadas; o suporte a todos os forks e uma rodada completa de jogo não foram verificados. Relatos de testadores são bem-vindos (veja [Teste](#teste-procuramos-testadores)). [Compatibilidade](docs/compatibility.md) (em inglês).
 
+**Objetivo de longo prazo:** jogar servidores de SS13 hospedados no [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como o vgstation13) a partir deste cliente; veja o [ROADMAP](ROADMAP.md) (em inglês).
+
 ## Teste (procuramos testadores)
 
 Esta é uma **pré-versão** e precisa de testadores.

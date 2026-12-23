@@ -2,6 +2,16 @@
 
 I am developing the port in three directions: server compatibility, Android client stability and verification of the full game cycle. What is done is in the [CHANGELOG](CHANGELOG.md); results are in the [validation notes](docs/current-validation.md).
 
+## Long-term goal
+
+The end goal is to play SS13 servers that run on [OpenDream](https://github.com/OpenDreamProject/OpenDream) (for example vgstation13) from this Android client. No date is promised. The known work, briefly:
+
+- **Engine version:** OpenDream pins RobustToolbox 299.2.2, which this port already ships.
+- **Windows:** the OpenDream client creates one OS window per DMF window, but Android allows only one window, so it needs a single-window shim.
+- **Sandbox:** the sandbox and IL verifier must accept the OpenDream client assemblies.
+- **Input:** touch input for DM: clicks, verbs and macros.
+- **Performance:** the client has to run acceptably on phones.
+
 ## Next tasks
 
 - Play through and record a full round: joining, character, movement, inventory, interactions, chat, death/observing, reconnecting.
