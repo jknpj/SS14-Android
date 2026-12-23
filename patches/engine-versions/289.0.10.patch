@@ -285,6 +285,75 @@ index 6ed529fee..360bff754 100644
 +    highp float p_max = clamp(variance / max(variance + d*d, 0.00001), 0.0, 1.0);
 +    return clamp(max(p, p_max), 0.0, 1.0);
  }
+diff --git a/Robust.Client.Tests/Graphics/ShaderArrayCompatTest.cs b/Robust.Client.Tests/Graphics/ShaderArrayCompatTest.cs
+new file mode 100644
+index 000000000..b1877c63c
+--- /dev/null
++++ b/Robust.Client.Tests/Graphics/ShaderArrayCompatTest.cs
+@@ -0,0 +1,63 @@
++using NUnit.Framework;
++using Robust.Client.Graphics.Clyde;
++
++namespace Robust.Client.Tests.Graphics
++{
++    [TestFixture]
++    [Parallelizable(ParallelScope.All)]
++    [TestOf(typeof(ShaderArrayCompat))]
++    internal sealed class ShaderArrayCompatTest
++    {
++        [Test]
++        public void ExpandsTheDeclarationSeenOnMali()
++        {
++            const string source =
++                " highp float [ 6 ] r = float [ 6 ] ( col0 . r , col1 . r , col2 . r , col3 . r , col4 . r , col5 . r ) ;\n" +
++                " highp float x = mix ( r [ s1 ] , r [ s2 ] , m ) ;";
++
++            var result = ShaderArrayCompat.ExpandArrayConstructors(source, out var count);
++
++            Assert.That(count, Is.EqualTo(1));
++            Assert.That(result, Does.StartWith(" highp float r[6]; r[0] = col0 . r; r[1] = col1 . r;"));
++            Assert.That(result, Does.Contain(" r[5] = col5 . r;\n highp float x = mix"));
++            Assert.That(result, Does.Not.Contain("float [ 6 ] ("));
++        }
++
++        [Test]
++        public void ExpandsNameSideArraySyntaxAndNestedCalls()
++        {
++            const string source = "vec2 v[3] = vec2[3](vec2(a, b), foo(c, d), e[1]);";
++
++            var result = ShaderArrayCompat.ExpandArrayConstructors(source, out var count);
++
++            Assert.That(count, Is.EqualTo(1));
++            Assert.That(result, Is.EqualTo("vec2 v[3]; v[0] = vec2(a, b); v[1] = foo(c, d); v[2] = e[1];"));
++        }
++
++        [Test]
++        public void ExpandsEveryDeclaration()
++        {
++            const string source = "float [2] a = float [2] (1., 2.); lowp int [2] b = int [2] (1, 2);";
++
++            var result = ShaderArrayCompat.ExpandArrayConstructors(source, out var count);
++
++            Assert.That(count, Is.EqualTo(2));
++            Assert.That(result, Is.EqualTo("float a[2]; a[0] = 1.; a[1] = 2.; lowp int b[2]; b[0] = 1; b[1] = 2;"));
++        }
++
++        [TestCase("float x = 1.0;")]
++        [TestCase("const float [2] a = float [2] (1., 2.);")]
++        [TestCase("float [3] a = float [3] (1., 2.);")]
++        [TestCase("float [2] a = float [2] (1., 2.) + 0.;")]
++        [TestCase("float [2] a = float [2] (1., (2.);")]
++        [TestCase("float [2] a = b;")]
++        [TestCase("")]
++        public void LeavesEverythingElseAlone(string source)
++        {
++            var result = ShaderArrayCompat.ExpandArrayConstructors(source, out var count);
++
++            Assert.That(count, Is.EqualTo(0));
++            Assert.That(result, Is.SameAs(source));
++        }
++    }
++}
 diff --git a/Robust.Client/GameController/GameController.RobustModules.cs b/Robust.Client/GameController/GameController.RobustModules.cs
 index 3aab543bb..47d46d569 100644
 --- a/Robust.Client/GameController/GameController.RobustModules.cs
@@ -402,10 +471,92 @@ index 029d12c5f..ab79c461d 100644
  
          private sealed record DEventKeyDown(KeyEventArgs Args) : DEventBase;
 diff --git a/Robust.Client/Graphics/Clyde/Clyde.Shaders.cs b/Robust.Client/Graphics/Clyde/Clyde.Shaders.cs
-index 1dc619dc7..632fd50ee 100644
+index 1dc619dc7..9a3b8bcb9 100644
 --- a/Robust.Client/Graphics/Clyde/Clyde.Shaders.cs
 +++ b/Robust.Client/Graphics/Clyde/Clyde.Shaders.cs
-@@ -213,6 +213,7 @@ namespace Robust.Client.Graphics.Clyde
+@@ -97,7 +97,20 @@ namespace Robust.Client.Graphics.Clyde
+         {
+             var (vertBody, fragBody) = GetShaderCode(shader);
+ 
+-            var program = _compileProgram(vertBody, fragBody, BaseShaderAttribLocations, name, defines: defines);
++            GLShaderProgram program;
++            try
++            {
++                program = _compileProgram(vertBody, fragBody, BaseShaderAttribLocations, name, defines: defines);
++            }
++            catch (ShaderCompilationException e) when (OperatingSystem.IsAndroid() && _androidFallbackShader != null)
++            {
++                // Android only: mobile GLSL ES drivers are stricter than desktop GL. Never let one content
++                // shader abort the whole game start; the compile error was already logged with its source.
++                program = RecoverFailedShader(name, vertBody, fragBody, defines, e);
++            }
++
++            if (name == AndroidFallbackShaderName && _androidFallbackShader == null)
++                _androidFallbackShader = (vertBody, fragBody);
+ 
+             if (_hasGLUniformBuffers)
+             {
+@@ -115,6 +128,59 @@ namespace Robust.Client.Graphics.Clyde
+             return handle;
+         }
+ 
++        private const string AndroidFallbackShaderName = "/Shaders/Internal/default-sprite.swsl";
++
++        // Source of the engine default sprite shader, kept so a shader that does not compile on this GPU
++        // can be replaced by it (Android only). Set when the default shader itself compiled.
++        private (string Vertex, string Fragment)? _androidFallbackShader;
++
++        private GLShaderProgram RecoverFailedShader(
++            string? name,
++            string vertBody,
++            string fragBody,
++            Dictionary<string, string>? defines,
++            ShaderCompilationException original)
++        {
++            _clydeSawmill.Error($"Shader '{name}' does not compile on this GPU, trying recovery: {original.Message}");
++
++            var vertexCompat = ShaderArrayCompat.ExpandArrayConstructors(vertBody, out var vertexCount);
++            var fragmentCompat = ShaderArrayCompat.ExpandArrayConstructors(fragBody, out var fragmentCount);
++
++            if (vertexCount + fragmentCount > 0)
++            {
++                try
++                {
++                    var rewritten = _compileProgram(vertexCompat, fragmentCompat, BaseShaderAttribLocations, name, defines: defines);
++                    _clydeSawmill.Warning(
++                        $"Shader '{name}': compiled after compat rewrite (expanded {vertexCount + fragmentCount} array constructor initialiser(s)).");
++                    return rewritten;
++                }
++                catch (ShaderCompilationException e)
++                {
++                    _clydeSawmill.Error($"Shader '{name}': compat rewrite did not help: {e.Message}");
++                }
++            }
++            else
++            {
++                _clydeSawmill.Warning($"Shader '{name}': compat rewrite found nothing to change.");
++            }
++
++            var (fallbackVertex, fallbackFragment) = _androidFallbackShader!.Value;
++
++            try
++            {
++                var fallback = _compileProgram(fallbackVertex, fallbackFragment, BaseShaderAttribLocations, name);
++                _clydeSawmill.Warning($"Shader '{name}': fell back to default shader (it will render as a plain sprite).");
++                return fallback;
++            }
++            catch (ShaderCompilationException e)
++            {
++                // Nothing left to try; surface the original error to the resource loader.
++                _clydeSawmill.Error($"Shader '{name}': default shader fallback failed too: {e.Message}");
++                throw original;
++            }
++        }
++
+         public void ReloadShader(ClydeHandle handle, ParsedShader newShader)
+         {
+             var loaded = _loadedShaders[handle];
+@@ -213,6 +279,7 @@ namespace Robust.Client.Graphics.Clyde
                      versionHeader += "#define NO_ARRAY_PRECISION\n";
                  }
  
@@ -413,7 +564,7 @@ index 1dc619dc7..632fd50ee 100644
              }
  
              if (_hasGLStandardDerivatives)
-@@ -255,9 +256,10 @@ namespace Robust.Client.Graphics.Clyde
+@@ -255,9 +322,10 @@ namespace Robust.Client.Graphics.Clyde
                  }
                  catch (ShaderCompilationException e)
                  {
@@ -426,7 +577,7 @@ index 1dc619dc7..632fd50ee 100644
                  }
  
                  try
-@@ -266,9 +268,10 @@ namespace Robust.Client.Graphics.Clyde
+@@ -266,9 +334,10 @@ namespace Robust.Client.Graphics.Clyde
                  }
                  catch (ShaderCompilationException e)
                  {
@@ -439,7 +590,7 @@ index 1dc619dc7..632fd50ee 100644
                  }
  
                  var program = new GLShaderProgram(this, name);
-@@ -282,8 +285,8 @@ namespace Robust.Client.Graphics.Clyde
+@@ -282,8 +351,8 @@ namespace Robust.Client.Graphics.Clyde
                  catch (ShaderCompilationException e)
                  {
                      program.Delete();
@@ -546,6 +697,159 @@ index 55b8bcace..6cc679e2d 100644
              public override bool HasBrokenWindowSrgb => Clyde._isGLES && OperatingSystem.IsWindows();
  
              public GLContextWindow(Clyde clyde) : base(clyde)
+diff --git a/Robust.Client/Graphics/Clyde/ShaderArrayCompat.cs b/Robust.Client/Graphics/Clyde/ShaderArrayCompat.cs
+new file mode 100644
+index 000000000..267953b9c
+--- /dev/null
++++ b/Robust.Client/Graphics/Clyde/ShaderArrayCompat.cs
+@@ -0,0 +1,147 @@
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using System.Text;
++using System.Text.RegularExpressions;
++
++namespace Robust.Client.Graphics.Clyde
++{
++    /// <summary>
++    ///     Android only compatibility rewrite for GLSL ES drivers (seen on ARM Mali) that reject array
++    ///     constructor initialisers such as <c>highp float [ 6 ] r = float [ 6 ] ( a , b , c , d , e , f ) ;</c>
++    ///     with "no default precision defined for variable 'float[6]'".
++    ///     The rewrite is only tried after a shader already failed to compile. It expands the initialiser to
++    ///     <c>highp float r[6]; r[0] = a; r[1] = b; ...</c> and leaves everything it does not recognise untouched.
++    /// </summary>
++    internal static class ShaderArrayCompat
++    {
++        private const string TypeNames = "float|int|uint|bool|vec[234]|ivec[234]|uvec[234]|bvec[234]|mat[234]";
++        private const string Identifier = "[A-Za-z_][A-Za-z0-9_]*";
++
++        // [prec] type [N] name = type [N] (      and      [prec] type name [N] = type [N] (
++        private static readonly Regex DeclarationHead = new(
++            @"(?<![A-Za-z0-9_.])(?<prec>(?:highp|mediump|lowp)\s+)?(?<type>" + TypeNames + @")\s*" +
++            @"(?:\[\s*(?<n>[0-9]+)\s*\]\s*(?<name>" + Identifier + @")|(?<name>" + Identifier + @")\s*\[\s*(?<n>[0-9]+)\s*\])" +
++            @"\s*=\s*\k<type>\s*\[\s*\k<n>\s*\]\s*\(",
++            RegexOptions.CultureInvariant | RegexOptions.Compiled);
++
++        /// <summary>
++        ///     Expands array constructor initialisers. Returns the input instance when nothing was rewritten.
++        /// </summary>
++        public static string ExpandArrayConstructors(string source, out int rewritten)
++        {
++            rewritten = 0;
++            if (string.IsNullOrEmpty(source))
++                return source;
++
++            StringBuilder? builder = null;
++            var position = 0;
++
++            foreach (Match match in DeclarationHead.Matches(source))
++            {
++                if (match.Index < position || EndsWithConst(source, match.Index))
++                    continue;
++
++                if (!int.TryParse(match.Groups["n"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var count)
++                    || count <= 0 || count > 256)
++                    continue;
++
++                var open = match.Index + match.Length - 1;
++                if (!TryReadArguments(source, open, out var arguments, out var end) || arguments.Count != count)
++                    continue;
++
++                var semicolon = end;
++                while (semicolon < source.Length && char.IsWhiteSpace(source[semicolon]))
++                    semicolon++;
++
++                if (semicolon >= source.Length || source[semicolon] != ';')
++                    continue;
++
++                builder ??= new StringBuilder(source.Length + 256);
++                builder.Append(source, position, match.Index - position);
++
++                var name = match.Groups["name"].Value;
++                builder.Append(match.Groups["prec"].Value)
++                    .Append(match.Groups["type"].Value)
++                    .Append(' ').Append(name)
++                    .Append('[').Append(count.ToString(CultureInfo.InvariantCulture)).Append("];");
++
++                for (var i = 0; i < arguments.Count; i++)
++                {
++                    builder.Append(' ').Append(name)
++                        .Append('[').Append(i.ToString(CultureInfo.InvariantCulture)).Append("] = ")
++                        .Append(arguments[i].Trim()).Append(';');
++                }
++
++                position = semicolon + 1;
++                rewritten++;
++            }
++
++            if (builder == null)
++                return source;
++
++            builder.Append(source, position, source.Length - position);
++            return builder.ToString();
++        }
++
++        private static bool EndsWithConst(string source, int index)
++        {
++            var i = index;
++            while (i > 0 && char.IsWhiteSpace(source[i - 1]))
++                i--;
++
++            const string word = "const";
++            if (i < word.Length || string.CompareOrdinal(source, i - word.Length, word, 0, word.Length) != 0)
++                return false;
++
++            return i - word.Length == 0 || !(char.IsLetterOrDigit(source[i - word.Length - 1]) || source[i - word.Length - 1] == '_');
++        }
++
++        // Reads the top level comma separated arguments of the call whose '(' is at openIndex.
++        private static bool TryReadArguments(string source, int openIndex, out List<string> arguments, out int endIndex)
++        {
++            arguments = new List<string>();
++            endIndex = openIndex;
++            var depth = 0;
++            var start = openIndex + 1;
++
++            for (var i = openIndex; i < source.Length; i++)
++            {
++                switch (source[i])
++                {
++                    case '(':
++                    case '[':
++                        depth++;
++                        break;
++                    case ')':
++                    case ']':
++                        depth--;
++                        if (depth == 0)
++                        {
++                            if (source[i] != ')')
++                                return false;
++
++                            var last = source.Substring(start, i - start);
++                            if (last.Trim().Length == 0)
++                                return false;
++
++                            arguments.Add(last);
++                            endIndex = i + 1;
++                            return true;
++                        }
++
++                        break;
++                    case ',' when depth == 1:
++                        arguments.Add(source.Substring(start, i - start));
++                        start = i + 1;
++                        break;
++                    case ';' when depth >= 1:
++                        // Never run past the end of a statement.
++                        return false;
++                }
++            }
++
++            return false;
++        }
++    }
++}
 diff --git a/Robust.Client/Graphics/Clyde/Shaders/base-default.vert b/Robust.Client/Graphics/Clyde/Shaders/base-default.vert
 index 35e2c4093..429d408be 100644
 --- a/Robust.Client/Graphics/Clyde/Shaders/base-default.vert
