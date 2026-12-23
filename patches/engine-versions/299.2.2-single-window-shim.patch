@@ -1,3 +1,25 @@
+diff --git a/Resources/Locale/en-US/mobile-display.ftl b/Resources/Locale/en-US/mobile-display.ftl
+index a4e7507..0211e64 100644
+--- a/Resources/Locale/en-US/mobile-display.ftl
++++ b/Resources/Locale/en-US/mobile-display.ftl
+@@ -4,3 +4,4 @@ mobile-display-scale = Interface scale: { $percent }%
+ mobile-display-controls = Show movement stick
+ mobile-display-reset = Reset display settings
+ mobile-display-apply = Apply
++mobile-display-reset-positions = Reset joystick and UI button positions
+diff --git a/Resources/Locale/pt-BR/mobile-display.ftl b/Resources/Locale/pt-BR/mobile-display.ftl
+new file mode 100644
+index 0000000..15681ea
+--- /dev/null
++++ b/Resources/Locale/pt-BR/mobile-display.ftl
+@@ -0,0 +1,7 @@
++mobile-display-title = Tela e controles por toque
++mobile-display-auto = Escala da interface automática
++mobile-display-scale = Escala da interface: { $percent }%
++mobile-display-controls = Mostrar o direcional
++mobile-display-reset = Restaurar a tela
++mobile-display-apply = Aplicar
++mobile-display-reset-positions = Restaurar as posições do direcional e do botão UI
 diff --git a/Robust.Client.IntegrationTests/UserInterface/MobileControlsTest.cs b/Robust.Client.IntegrationTests/UserInterface/MobileControlsTest.cs
 new file mode 100644
 index 0000000..4fe8944
@@ -3761,14 +3783,14 @@ index bfeba33..5c65e3e 100644
          if (_thumbstick.SetSize != size) _thumbstick.SetSize = size;
          _thumbstick.Measure(size);
 diff --git a/Robust.Client/UserInterface/Mobile/MobileDisplaySettingsWindow.cs b/Robust.Client/UserInterface/Mobile/MobileDisplaySettingsWindow.cs
-index e342e41..90f48f7 100644
+index e342e41..c48058d 100644
 --- a/Robust.Client/UserInterface/Mobile/MobileDisplaySettingsWindow.cs
 +++ b/Robust.Client/UserInterface/Mobile/MobileDisplaySettingsWindow.cs
 @@ -49,6 +49,9 @@ public sealed partial class MobileDisplaySettingsWindow : DefaultWindow
          var reset = new Button { Text = Loc.GetString("mobile-display-reset") };
          reset.OnPressed += _ => { automatic.Pressed = true; slider.Value = 100; show.Pressed = true; UpdateLabel(); };
          column.AddChild(reset);
-+        var resetPositions = new Button { Text = "Reset joystick and UI button positions" };
++        var resetPositions = new Button { Text = Loc.GetString("mobile-display-reset-positions") };
 +        resetPositions.OnPressed += _ => MobileControlsOverlay.ResetControlPositions(_cfg);
 +        column.AddChild(resetPositions);
          var apply = new Button { Text = Loc.GetString("mobile-display-apply") };
