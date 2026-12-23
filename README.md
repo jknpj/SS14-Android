@@ -7,11 +7,12 @@ data only; the code is on [Bleeding-Edge](https://github.com/jknpj/SS14-Android/
 | File | Purpose |
 | --- | --- |
 | engines.json | Android engine builds (download URL, size, SHA-256) and the official repair redirects |
+| modules.json | Signed runtime modules (the Android WebView module for OpenDream games) |
 | apk-android-arm64.json | Current APK for ARM64 (application id, version code, URL, SHA-256, min SDK) |
 | apk-android-x64.json | Current APK for x86-64 |
 
 The URLs point at [Releases](https://github.com/jknpj/SS14-Android/releases):
-engines in `android-engines-*`, APKs in `android-host-*`.
+engines in `android-engines-*`, modules in `android-modules-*`, APKs in `android-host-*`.
 
 ## Trust model
 

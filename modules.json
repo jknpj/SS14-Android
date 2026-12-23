@@ -1,0 +1,22 @@
+{
+  "modules": {
+    "Robust.Client.WebView": {
+      "versions": {
+        "288.1.0": {
+          "platforms": {
+            "android-arm64": {
+              "url": "https://github.com/jknpj/SS14-Android/releases/download/android-modules-20261223-1/Robust.Client.WebView_android-arm64.zip",
+              "sha256": "ccbb1686f2aa1037bcb5057657fb2a9cbab53f1f6ceb5ada7e99b6c2d865fa49",
+              "sig": "9da2b3f44ec39dfaf95b21dd96269151671345a44ab31e45a398b7169f0c5478ca564611aa079e2b3718150c4ec6bbed5010d7900d34c3c19ed7c89aca401308"
+            },
+            "android-x64": {
+              "url": "https://github.com/jknpj/SS14-Android/releases/download/android-modules-20261223-1/Robust.Client.WebView_android-arm64.zip",
+              "sha256": "ccbb1686f2aa1037bcb5057657fb2a9cbab53f1f6ceb5ada7e99b6c2d865fa49",
+              "sig": "9da2b3f44ec39dfaf95b21dd96269151671345a44ab31e45a398b7169f0c5478ca564611aa079e2b3718150c4ec6bbed5010d7900d34c3c19ed7c89aca401308"
+            }
+          }
+        }
+      }
+    }
+  }
+}
