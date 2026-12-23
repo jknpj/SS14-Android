@@ -1,5 +1,30 @@
 # Changes
 
+## [0.14.0](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.14.0)
+
+Version code 29. OpenDream support, so this is an APK release and also changes engine 299.2.2. Requirements for OpenDream games: ARM64, engine 299.2.2, app 0.14.0 or later. [Playing OpenDream games](docs/opendream.md).
+
+**OpenDream (BYOND) games**
+
+- You can play BYOND games that run on OpenDream servers, for example vgstation13.
+- Android WebView host for HTML and tgui pages: the APK draws pages through an off-screen WebView, and a small module (`Robust.Client.WebView.dll`) is downloaded from the catalogue. It is signed with the fork's engine key, checked for its SHA-256 and signature, and must hold exactly that one file. It is built for ARM64 and works only with engine 299.2.2; on any other engine the dummy WebView is used. At most 8 pages are open at once, and a page whose renderer Android reclaims is rebuilt (up to 3 times).
+- Single-window mode, active only for OpenDream games (engine 299.2.2): the game's extra windows open as movable, resizable, closable and minimisable panels inside the game, with a tab bar at the bottom for minimised ones. A panel keeps its bar even if the game asked for no title bar, and is at most 90% of the screen.
+- The soft keyboard opens only when you tap a text field. Focus that the game moves by itself no longer brings the keyboard up.
+- The joystick presses the arrow keys (OpenDream games move on them) and sits at the bottom left of the map by default.
+- 2.5D quality cap on phones (needs the server's OpenDream client changes; see the doc above for which features depend on them and what happens without them).
+
+**Engine 299.2.2 (all servers that use it, SS14 included)**
+
+- The joystick can be moved: rest a finger on it for about 0.6 s until it turns gold, then drag. The **UI** button can be dragged. Both places are kept, one for SS14 servers and one for OpenDream games. A **"Reset joystick and UI button positions"** button is in the display settings (English and Brazilian Portuguese texts).
+- On SS14 servers nothing else changes: real windows, the keyboard rules, W/A/S/D on the joystick and the default place of the **UI** button (top centre) stay as they were. The engine package for 299.2.2 is rebuilt and signed again, so an installed 299.2.2 is replaced on the next connect.
+
+**App, all servers**
+
+- "Share logs": **Options → "Open log directory"** now opens a dialog that lists the optional extras (crash traces and exit reasons, the phone log, the web page log) before the zip is built (English and Brazilian Portuguese, following the phone's language). The launcher and game logs are always included. [What is in the zip](docs/share-logs.md).
+- Public APKs are always built as full release builds: development-only code (the Development tab, the engine override, the DEV pointers) is compiled out, and the release check fails if it is found.
+- An engine package is bound to the version it was requested as: the launcher requires that the package says the same version, platform and host ABI before it is installed, so a package cannot stand in for another version or for a module.
+- Documentation in English and Brazilian Portuguese for the new features.
+
 ## Engine hotfix 2: the shader fail-soft in the other 10 engines ([android-engines-20261223-3](https://github.com/jknpj/SS14-Android/releases/tag/android-engines-20261223-3))
 
 No APK change.

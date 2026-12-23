@@ -4,7 +4,7 @@
 
 > **Situação:** o APK deste fork foi verificado de forma estática (assinatura, manifesto, conteúdo). A lista de verificação no fim desta página ainda não foi feita.
 
-Requisitos: Android 8 / API 26+, ARM64 ou x86-64, acesso à internet e espaço livre para motores e conteúdo. O espaço depende do servidor. [Limitações da plataforma](../compatibility.md) (em inglês).
+Requisitos: Android 8 / API 26+, ARM64 ou x86-64, acesso à internet e espaço livre para motores e conteúdo. O espaço depende do servidor. Jogos OpenDream (BYOND) exigem um celular ARM64 e o app 0.14.0 ou mais novo: [Jogando jogos OpenDream](opendream.md). [Limitações da plataforma](../compatibility.md) (em inglês).
 
 ## Instalação
 
@@ -25,6 +25,9 @@ Os textos entre aspas acima estão em russo no app, porque vêm do projeto origi
 ## Controles
 
 - **Joystick:** disponível no jogo; escondido no lobby. Oito direções; ao soltar ou perder o foco, o movimento para. Em **UI** dá para mudar a escala e esconder o joystick.
+- **Mover o joystick (0.14.0; servidores no motor 299.2.2, inclusive SS14):** deixe um dedo parado no joystick, sem direcionar, por cerca de 0,6 segundo, até ele ficar dourado; arraste para onde quiser e levante o dedo. A posição é guardada. Servidores SS14 e jogos OpenDream lembram cada um a sua posição.
+- **O botão UI (0.14.0; motor 299.2.2):** um toque abre as configurações de tela; arrastar move o botão, e a posição é guardada. Por padrão ele fica no centro do topo nos servidores SS14 (onde sempre esteve) e no canto superior esquerdo do mapa nos jogos OpenDream.
+- **Redefinir posições (motor 299.2.2):** as configurações de tela (botão **UI**) têm um botão que devolve os dois às posições padrão. O texto dele é **"Restaurar as posições do direcional e do botão UI"** em português e "Reset joystick and UI button positions" em inglês.
 - **Câmera:** dois dedos no campo de jogo livre: pinça para aproximar de 1 a 4 vezes, giro para rotacionar. O joystick leva a rotação em conta, e a escolha de itens leva em conta a posição da câmera. A área de visão do servidor é mantida.
 - **Interface móvel:** a caixa **"Мобильный интерфейс игры"** (Interface móvel do jogo) no launcher ativa a [adaptação do chat, dos menus, do lobby, do editor de personagem e do guia](../mobile-ui.md) (em inglês). Desativar devolve a interface original do servidor na próxima vez que o jogo abrir.
 - **Tela cheia:** as barras do sistema ficam escondidas; depois de deslizar a partir da borda, o Android pode mostrá-las por um instante.
@@ -50,4 +53,4 @@ A CPU é normalizada pelo número de núcleos: um núcleo ocupado de oito é cer
 
 ## Logs
 
-Um [relatório](https://github.com/jknpj/SS14-Android/issues/new/choose) precisa da versão do APK, do celular e do Android, do servidor, da versão do motor, dos passos e, opcionalmente, de um log. No launcher, abra Options e use "Open log directory": ele monta um zip e abre o menu de compartilhamento do Android; se o Android travar, registre o `adb logcat`. **O zip contém o nome da sua conta do SS14 e os endereços dos servidores (sem senha), e as issues são públicas:** só anexe se estiver tudo bem para você, e remova dados pessoais e endereços de servidores privados. Relatórios em português são bem-vindos.
+Um [relatório](https://github.com/jknpj/SS14-Android/issues/new/choose) precisa da versão do APK, do celular e do Android, do servidor, da versão do motor, dos passos e, opcionalmente, de um log. No launcher, abra Options e use "Open log directory". Desde a 0.14.0 isso abre uma janela **"Compartilhar logs"** ("Share logs", em inglês) que lista os extras opcionais (rastros de falha, o log do celular, o log das páginas web) antes de montar qualquer coisa; depois ele monta um zip e abre o menu de compartilhamento do Android. [O que vai no zip](share-logs.md). Se o Android travar, o `adb logcat` também ajuda. **O zip sempre contém o nome da sua conta do SS14 e os endereços dos servidores (sem senha), e as issues são públicas:** só anexe se estiver tudo bem para você, e remova dados pessoais e endereços de servidores privados. Relatórios em português são bem-vindos.

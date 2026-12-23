@@ -12,20 +12,20 @@ Um port **não oficial** de Space Station 14 para Android, baseado no **SS14.Lau
 
 **Alfa experimental.** O objetivo é conectar em qualquer servidor. Hoje há 11 versões de motor suportadas; o suporte a todos os forks e uma rodada completa de jogo não foram verificados. Relatos de testadores são bem-vindos (veja [Teste](#teste-procuramos-testadores)). [Compatibilidade](docs/compatibility.md) (em inglês).
 
-**Objetivo de longo prazo:** jogar servidores de SS13 hospedados no [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como o vgstation13) a partir deste cliente; veja o [ROADMAP](ROADMAP.md) (em inglês).
+**Novo na 0.14.0: jogos OpenDream.** Agora dá para jogar jogos BYOND que rodam em servidores [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como o vgstation13). É preciso um celular ARM64, o app 0.14.0 ou mais novo e o motor 299.2.2, e funciona melhor em servidores que tenham algumas mudanças de cliente do OpenDream que ainda não estão no OpenDream oficial. [Jogando jogos OpenDream](docs/pt-BR/opendream.md). Em qualquer servidor que rode o motor 299.2.2 (inclusive servidores SS14) o joystick e o botão **UI** também podem ser movidos; os outros motores ainda não têm isso. O compartilhamento de logs ficou mais claro ([o que vai no zip](docs/pt-BR/share-logs.md)). Veja o [ROADMAP](ROADMAP.md) (em inglês) para o que vem a seguir.
 
 ## Teste (procuramos testadores)
 
 Esta é uma **pré-versão** e precisa de testadores.
 
-1. Baixe o APK da [pré-versão 0.13.0](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.13.0): `SS14-Android-0.13.0-arm64-coreclr.apk` para quase todos os celulares, ou `SS14-Android-0.13.0-x64-coreclr.apk` para emuladores. Permita a instalação pelo navegador ou gerenciador de arquivos quando o Android pedir. [Detalhes da instalação](docs/pt-BR/install.md).
+1. Baixe o APK da [versão 0.14.0](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.14.0): `SS14-Android-0.14.0-arm64-coreclr.apk` para quase todos os celulares, ou `SS14-Android-0.14.0-x64-coreclr.apk` para emuladores (jogos OpenDream exigem ARM64). Se o Android informar um conflito de assinatura com um pacote mais antigo, desinstale esse pacote primeiro. Permita a instalação pelo navegador ou gerenciador de arquivos quando o Android pedir. [Detalhes da instalação](docs/pt-BR/install.md).
 2. Abra o app, entre na sua conta e escolha um servidor no hub, como de costume.
 
 O que esperar: a primeira conexão baixa o motor do servidor e depois o conteúdo dele, o que pode demorar (servidores baseados em conteúdo Goob são grandes). As conexões seguintes reaproveitam o que já foi baixado.
 
 Problema conhecido: em algumas GPUs Mali, alguns shaders personalizados podem aparecer de forma simples. Um shader que não compila não encerra mais o jogo: o motor tenta de novo uma vez e, se falhar, desenha o shader como um sprite simples. Essa correção está nos 11 motores.
 
-Para contar como foi, abra um [relatório de dispositivo](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (pode escrever em português). Para anexar um log, abra Options no app e use "Open log directory": ele monta um zip e abre o menu de compartilhamento. **O zip contém o nome da sua conta do SS14 e os endereços dos servidores (sem senha), e as issues são públicas**; só anexe se estiver tudo bem para você. Se preferir, diga na issue que pode enviar o log em particular.
+Para contar como foi, abra um [relatório de dispositivo](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (pode escrever em português). Para anexar um log, abra Options no app e use "Open log directory": abre uma janela "Compartilhar logs" que mostra os extras opcionais, monta um zip e abre o menu de compartilhamento ([o que vai no zip](docs/pt-BR/share-logs.md)). **O zip sempre contém o nome da sua conta do SS14 e os endereços dos servidores (sem senha), e as issues são públicas**; só anexe se estiver tudo bem para você. Se preferir, diga na issue que pode enviar o log em particular.
 
 ## Confiança e segurança
 
@@ -38,6 +38,8 @@ Para conferir o APK, o certificado deve ter o SHA-256 `16df186a4fe8b7b0702170c7d
 | Tarefa | Documento |
 | --- | --- |
 | Instalar, usar e coletar logs | [Instalação e controles](docs/pt-BR/install.md) |
+| Jogar jogos OpenDream (BYOND) | [Jogando jogos OpenDream](docs/pt-BR/opendream.md) |
+| Saber o que vai no zip de logs | [Compartilhar logs](docs/pt-BR/share-logs.md) |
 | Quais servidores funcionam | [Compatibility](docs/compatibility.md) (em inglês) |
 | Compilar a partir do código-fonte | [Building](docs/building.md) (em inglês) |
 | Contribuir | [CONTRIBUTING](CONTRIBUTING.md) (em inglês) |

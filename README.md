@@ -15,26 +15,26 @@ An unofficial Android port of Space Station 14 based on the **original SS14.Laun
 
 **Experimental alpha.** The goal is to connect to any server. 11 engine versions are currently supported; support for all forks and a full game round have not been verified. Reports from testers are welcome (see [Try it](#try-it-testers-wanted)). [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
 
-**Long-term goal:** playing SS13 servers hosted on [OpenDream](https://github.com/OpenDreamProject/OpenDream) (such as vgstation13) from this client; see the [ROADMAP](ROADMAP.md).
+**New in 0.14.0: OpenDream games.** You can now play BYOND games that run on [OpenDream](https://github.com/OpenDreamProject/OpenDream) servers (such as vgstation13). It needs an ARM64 phone, app 0.14.0 or later and engine 299.2.2, and it works best on servers that carry some OpenDream client changes that are not upstream yet. [Playing OpenDream games](docs/opendream.md). On any server that runs engine 299.2.2 (SS14 servers included) the joystick and the **UI** button can also be moved; other engines do not have this yet. The log sharing is clearer ([what is in the zip](docs/share-logs.md)). See the [ROADMAP](ROADMAP.md) for what is next.
 
 ## Try it (testers wanted)
 
 This is a **pre-release** and it needs testers.
 
-1. Download the APK from the [0.13.0 pre-release](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.13.0): `SS14-Android-0.13.0-arm64-coreclr.apk` for almost all phones, or `SS14-Android-0.13.0-x64-coreclr.apk` for emulators. Allow installing from your browser or file manager when Android asks. [Installation details](docs/install.md).
+1. Download the APK from the [0.14.0 release](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.14.0): `SS14-Android-0.14.0-arm64-coreclr.apk` for almost all phones, or `SS14-Android-0.14.0-x64-coreclr.apk` for emulators (OpenDream games need ARM64). If Android reports a signature conflict with an older package, uninstall that package first. Allow installing from your browser or file manager when Android asks. [Installation details](docs/install.md).
 2. Open the app, sign in and pick a server from the hub as usual.
 
 What to expect: the first connection downloads the engine for that server and then its content, which can take a while (servers based on Goob content are large). Later connections reuse them.
 
 Known issue: on some Mali GPUs, some custom shaders may render plainly. A shader that does not compile no longer stops the game: the engine retries it once and otherwise draws it as a plain sprite. This fix is in all 11 engines.
 
-To report how it went, open a [device report](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (Portuguese is welcome). To attach a log, open Options in the app and use "Open log directory": it builds a zip and opens the share sheet. **The zip contains your SS14 account name and the server addresses (no password), and issues are public**, so attach it only if you are fine with that. Engine coverage and limits: [Compatibility](docs/compatibility.md).
+To report how it went, open a [device report](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (Portuguese is welcome). To attach a log, open Options in the app and use "Open log directory": it opens a "Share logs" dialog that lists the optional extras, builds a zip and opens the share sheet ([what is in the zip](docs/share-logs.md)). **The zip always contains your SS14 account name and the server addresses (no password), and issues are public**, so attach it only if you are fine with that. Engine coverage and limits: [Compatibility](docs/compatibility.md).
 
 Portuguese version: [README.pt-BR.md](README.pt-BR.md).
 
 ## Download
 
-APK builds are published on the [Releases page](https://github.com/jknpj/SS14-Android/releases) as `android-host-*` (the first release of this fork is 0.13.0) · [Installation and controls](docs/install.md) · [Changes](CHANGELOG.md)
+APK builds are published on the [Releases page](https://github.com/jknpj/SS14-Android/releases) as `android-host-*` (the first release of this fork was 0.13.0; the current one is 0.14.0) · [Installation and controls](docs/install.md) · [Changes](CHANGELOG.md)
 
 For ARM64 devices choose `arm64-coreclr.apk`; for x86-64 choose `x64-coreclr.apk`. The APK contains the launcher, the loader and the runtime; there are no engines inside. The engine and the server content are downloaded by the app. No separate game files or local server are needed.
 
@@ -81,19 +81,24 @@ This differs from the official launcher; read it before signing in with a main a
 - Joystick, pinch-zoom and camera rotation gestures, full-screen mode.
 - Optional [adaptation of the chat, menus, lobby, character editor, Late Join and guidebook](docs/mobile-ui.md).
 - Scale setting, joystick hiding and an FPS/CPU/memory panel via the **UI** button.
+- A joystick you can move (rest a finger on it for about 0.6 s until it turns gold, then drag) and a draggable **UI** button, with a reset button in the display settings, on servers that run engine 299.2.2. See [Installation and controls](docs/install.md).
+- OpenDream (BYOND) games: single-window mode with movable, minimisable panels, a WebView host for HTML/tgui pages, the keyboard only when you tap a text field, and a joystick that presses the arrow keys. [Playing OpenDream games](docs/opendream.md).
+- A "Share logs" dialog that lists what is included before the zip is built: [what is in the zip](docs/share-logs.md).
 
 ## Documentation
 
 | Task | Document |
 | --- | --- |
 | Install, check on a phone, collect logs | [Installation](docs/install.md) |
+| Play OpenDream (BYOND) games | [Playing OpenDream games](docs/opendream.md) |
+| Know what the log zip contains | [Share logs](docs/share-logs.md) |
 | Build from source | [Building](docs/building.md) |
 | Understand how the port is put together | [Architecture](docs/architecture.md) |
 | Run the checks | [Testing](docs/testing.md) |
 | Publish a signed release | [Releasing](docs/releasing.md) |
 | Contribute changes | [CONTRIBUTING](CONTRIBUTING.md) |
 | See the next tasks | [ROADMAP](ROADMAP.md) |
-| Ler em português (Brasil) | [README.pt-BR.md](README.pt-BR.md), [instalação](docs/pt-BR/install.md) |
+| Ler em português (Brasil) | [README.pt-BR.md](README.pt-BR.md), [instalação](docs/pt-BR/install.md), [jogos OpenDream](docs/pt-BR/opendream.md), [compartilhar logs](docs/pt-BR/share-logs.md) |
 
 English is the source of truth. The Portuguese files (`README.pt-BR.md`, `docs/pt-BR/`) must be updated in the same change as their English originals.
 
