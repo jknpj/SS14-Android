@@ -11,26 +11,34 @@ parser.add_argument('--official', type=pathlib.Path, required=True)
 parser.add_argument('--engines', type=pathlib.Path, default=pathlib.Path('artifacts/engines'))
 parser.add_argument('--release-base', required=True)
 parser.add_argument('--output', type=pathlib.Path, required=True)
+parser.add_argument('--version-base', action='append', default=[], metavar='VERSION=URL',
+                    help='Release base URL for one version already published under an earlier tag')
 args = parser.parse_args()
-if urllib.parse.urlsplit(args.release_base).scheme != 'https':
-    raise SystemExit('Engine release URLs must use HTTPS.')
+bases = {}
+for item in args.version_base:
+    version, _, url = item.partition('=')
+    bases[version] = url
+for url in [args.release_base, *bases.values()]:
+    if urllib.parse.urlsplit(url).scheme != 'https':
+        raise SystemExit('Engine release URLs must use HTTPS.')
 official = json.loads(args.official.read_text())
 catalog = json.loads((args.engines / 'bundled-manifest.json').read_text())
 for version, record in catalog.items():
     if version not in official or official[version].get('insecure'):
         raise SystemExit('Upstream engine is unknown or revoked: ' + version)
     archive_name = f'Robust.Client.Android-{version}.zip'
+    release_base = bases.get(version, args.release_base)
     payload = (args.engines / archive_name).read_bytes()
     for entry in record['platforms'].values():
         if entry['sha256'] != hashlib.sha256(payload).hexdigest():
             raise SystemExit('Local signed package changed: ' + version)
-        entry['url'] = args.release_base.rstrip('/') + '/' + archive_name
+        entry['url'] = release_base.rstrip('/') + '/' + archive_name
         delta_name = f'Robust.Client.Android-{version}.ss14patch'
         delta = args.engines / delta_name
         if delta.exists():
             source = official[version]['platforms']['linux-arm64']
             entry['patch'] = dict(sourceUrl=source['url'], sourceSha256=source['sha256'],
-                sourceSignature=source['sig'], url=args.release_base.rstrip('/') + '/' + delta_name,
+                sourceSignature=source['sig'], url=release_base.rstrip('/') + '/' + delta_name,
                 sha256=hashlib.sha256(delta.read_bytes()).hexdigest(),
                 signature=delta.with_suffix('.ss14patch.sig').read_bytes().hex())
 concrete = set(catalog)

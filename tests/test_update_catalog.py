@@ -41,5 +41,28 @@ class CatalogChecks(unittest.TestCase):
             self.assertIn(b'unknown or revoked', rejected.stderr)
 
 
+    def test_version_base_keeps_an_earlier_release_url(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            manifest, official = {}, {}
+            for version in ('294.0.0', '294.0.1'):
+                payload = version.encode()
+                (root / f'Robust.Client.Android-{version}.zip').write_bytes(payload)
+                manifest[version] = {'insecure': False, 'platforms': {'android-arm64': {
+                    'sha256': hashlib.sha256(payload).hexdigest(), 'sig': '00', 'url': 'asset://engine'}}}
+                official[version] = {'insecure': False}
+            (root / 'bundled-manifest.json').write_text(json.dumps(manifest))
+            (root / 'official.json').write_text(json.dumps(official))
+            subprocess.run(['python3', 'scripts/create-update-catalog.py', '--official', str(root / 'official.json'),
+                            '--engines', str(root), '--release-base', 'https://example.test/new',
+                            '--version-base', '294.0.0=https://example.test/old',
+                            '--output', str(root / 'output.json')], check=True, capture_output=True)
+            output = json.loads((root / 'output.json').read_text())
+            self.assertEqual(output['294.0.0']['platforms']['android-arm64']['url'],
+                             'https://example.test/old/Robust.Client.Android-294.0.0.zip')
+            self.assertEqual(output['294.0.1']['platforms']['android-arm64']['url'],
+                             'https://example.test/new/Robust.Client.Android-294.0.1.zip')
+
+
 if __name__ == '__main__':
     unittest.main()
