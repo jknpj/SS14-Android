@@ -1,5 +1,13 @@
 # Changes
 
+## Engine hotfix 1: 293.0.6 rebuilt ([android-engines-20261223-2](https://github.com/jknpj/SS14-Android/releases/tag/android-engines-20261223-2))
+
+No APK change. Not run on a device.
+
+- On Android, a content shader that does not compile on the phone's GPU no longer ends the game start. The engine logs the error, retries once with array constructor initialisers expanded into element assignments, and otherwise falls back to the default sprite shader, which renders as a plain sprite. The log names the shader and the path taken. The trigger was a Goobstation-derived shader rejected by an ARM Mali GLES driver.
+- Engine-internal shaders under `/Shaders/Internal/` (field of view, lighting, walls) are excluded: they never get the fallback and still fail loudly.
+- 293.0.6 is rebuilt and signed again, and its catalogue entry points at the new release. An installed 293.0.6 is replaced on the next connect because its signature changed. The other 10 engines are unchanged; the patch change is in all 11 per-version patches and in the base patch, and they will carry it at their next rebuild.
+
 ## Engine catalogue update, 23 December 2026 ([android-engines-20261223-1](https://github.com/jknpj/SS14-Android/releases/tag/android-engines-20261223-1))
 
 No APK change: the 0.13.0 app reads the catalogue at run time. Not run on a device.
