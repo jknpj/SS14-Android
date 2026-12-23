@@ -9,6 +9,7 @@ I keep the Android changes as patches against the official sources pinned by the
 | `engine-versions/286.0.2.patch` | Exact Robust `v286.0.2`, atlas/serialization API of this branch | `python3 scripts/prepare-engine-version.py 286.0.2` |
 | `engine-versions/*.patch` | Families of exact upstream versions | `python3 scripts/prepare-engine-version.py VERSION` |
 | `engine-versions/{297.0.3,297.0.4,298.0.3,299.2.2,299.3.0}.patch` | `robust-android-platform.patch` rebased onto each exact tag with `git apply --3way` | `python3 scripts/prepare-engine-version.py VERSION` |
+| `engine-versions/{284.0.10,289.0.10,291.0.7,293.0.6,299.1.1,299.2.1}.patch` | The other six of the 11 supported versions: 289.0.10, 291.0.7 and 293.0.6 from `robust-android-platform.patch`, 299.1.1 and 299.2.1 from the 299.3.0 patch, 284.0.10 from the 283.1.5 family patch | `python3 scripts/prepare-engine-version.py VERSION` |
 
 Launcher: Avalonia single-view lifetime, Android windows/dialogs, storage, intents and updates on top of the original XAML, ViewModels and services.
 

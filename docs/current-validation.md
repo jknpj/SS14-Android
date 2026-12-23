@@ -2,16 +2,16 @@
 
 ## 0.13.0, 22 December 2026 (this fork)
 
-**Nothing in this release has been run on a physical device or an emulator, and no game server was connected.** Everything below is static or CI evidence.
+**Device testing so far: one phone (Poco X7 Pro, Mali-G720) and one server (Dumont Station, Brazil), which reached the lobby with the hotfixed 293.0.6 engine.** Nothing else has been run on a device or an emulator. Everything in the table below is static or CI evidence.
 
 | Check | Result |
 | --- | --- |
 | Launcher unit checks (Windows, .NET 10.0.403) | `OriginalLauncher.Tests`: 197 checks pass, including 13 official-revocation checks that drive the real fetch path (fail-closed policy, see [updates](updates.md#revocation)) |
 | CI: launcher, display, joystick, camera and Android pointer checks | Ran in [run 51190610883](https://github.com/jknpj/SS14-Android/actions/runs/51190610883) (ARM64) and [run 51190607331](https://github.com/jknpj/SS14-Android/actions/runs/51190607331) (x64): all steps passed (197 launcher checks, display, joystick, camera and pointer checks, bootstrap-APK check, aapt2 not-debuggable and no-debugger-shim checks) |
-| Engines | The five patches apply to their exact upstream tags and build with 0 errors in [run 51169504602](https://github.com/jknpj/SS14-Android/actions/runs/51169504602) (and locally); packages were verified against the CI artifact SHA-256 and re-signed locally |
+| Engines | The 11 patches apply to their exact upstream tags and build in Release mode with 0 errors (see [compatibility](compatibility.md)); the first five were built in [run 51169504602](https://github.com/jknpj/SS14-Android/actions/runs/51169504602) (and locally). Packages were verified against the CI artifact SHA-256 and re-signed locally |
 | APK (static) | `scripts/verify-release.py`: aapt2 succeeds, signer certificate equals `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`, v2 and v3 schemes, `debuggable` absent, engine key and update URLs pinned to this fork, no bundled engine, no CibargStar string or old key in any file or assembly |
-| Engine packages (static) | Ed25519 signatures verify with `updates/android-engine-public.pub`; no CibargStar string in any package; the catalogue lists only the five versions and their official redirects |
-| Not done | Installing the APK, signing in, starting any engine, connecting to a server, the APK self-update, a game round, the visual checks in [testing](testing.md) on the final signed package |
+| Engine packages (static) | Ed25519 signatures verify with `updates/android-engine-public.pub`; no CibargStar string in any package; the catalogue lists only the 11 versions and their 27 official redirects |
+| Not done | Anything beyond the single lobby check above: other devices, GPUs and engines, other servers, the APK self-update, a game round, the visual checks in [testing](testing.md) on the final signed package |
 
 Static verification output and hashes are in the release notes.
 

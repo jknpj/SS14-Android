@@ -19,7 +19,7 @@ Why these versions (official manifest and hub snapshot of 23 December 2026, 00:1
 
 Not ported yet, by players: 270.1.12 (5 servers, 136 players), 270.1.11 (11, 75) and 278.0.8 (2, 69) have patch conflicts that need manual resolution; 289.0.11 (1, 44), 290.0.8 (1, 31), 294.0.7 (1, 27), 296.0.3 (4, 24) and 295.0.6 (10, 23) are candidates for the next batch (the patch was checked to apply without conflicts to 296.0.3 and 295.0.6 only) ([snapshot](engine-versions-observed.json), which still shows the earlier 22 December survey).
 
-Each version is the exact upstream tag with the Android patch rebased onto it ([table](../patches/README.md)): `patches/robust-android-platform.patch` for 289.0.10, 291.0.7 and 293.0.6, the 299.3.0 patch for 299.1.1 and 299.2.1, and the 283.1.5 family patch for 284.0.10. All eleven compile in Release mode (`-p:TargetOS=Android`) with 0 errors and were built by CI; **none of them has been started on a device or connected to a game server.** Versions 284 to 293 are older than the engines the base patch was written for, so a loader or API difference would only show at run time. An engine build does not confirm a game round on all forks. The hub snapshot does not reflect later server changes.
+Each version is the exact upstream tag with the Android patch rebased onto it ([table](../patches/README.md)): `patches/robust-android-platform.patch` for 289.0.10, 291.0.7 and 293.0.6, the 299.3.0 patch for 299.1.1 and 299.2.1, and the 283.1.5 family patch for 284.0.10. All eleven compile in Release mode (`-p:TargetOS=Android`) with 0 errors and were built by CI; **only 293.0.6 has been started on a device (one phone, one server).** Versions 284 to 293 are older than the engines the base patch was written for, so a loader or API difference would only show at run time. An engine build does not confirm a game round on all forks. The hub snapshot does not reflect later server changes.
 
 The engines of the original author (275.1.5 to 294.0.1) are all revoked upstream and are not carried over.
 
@@ -38,6 +38,6 @@ Android 8 / API 26 and newer. The main architecture is ARM64; x86-64 is a separa
 | 16 KB pages | SkiaSharp 2.88.9 has 4 KB ELF alignment; `zipalign` does not fix this |
 | ImageSharp 3.1.12 | [GHSA-v76p-62qx-wwq2](https://github.com/advisories/GHSA-v76p-62qx-wwq2) is not closed for TIFF processing. Moving to 3.2.0 requires a licence key; NuGet audit is enabled |
 | APK signature | This fork's own release key (certificate SHA-256 `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`). CibargStar's 0.12.0-dev builds use a different key and cannot be updated in place |
-| Device validation | Nothing from this fork has been run on a phone or an emulator; see [validation](current-validation.md) |
+| Device validation | One phone and one server only (a lobby check with 293.0.6); see [validation](current-validation.md) |
 
 Environments and limits of the checks performed: [current-validation.md](current-validation.md).
