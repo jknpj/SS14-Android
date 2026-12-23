@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="share_logs_title">Compartilhar logs</string>
+  <string name="share_logs_exit_info">Rastros de falha e motivos de encerramento (um rastro pode conter trechos de memória)</string>
+  <string name="share_logs_logcat">Log do celular deste app (logcat)</string>
+  <string name="share_logs_webview">Log das páginas web (endereços, títulos, saída do console)</string>
+  <string name="share_logs_share">Compartilhar</string>
+  <string name="share_logs_cancel">Cancelar</string>
+  <string name="share_logs_always">O que sempre vai?</string>
+  <string name="share_logs_always_text">Sempre: o log do launcher e o log do jogo. Eles contêm o endereço do servidor e o nome da sua conta.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="share_logs_title">Share logs</string>
+  <string name="share_logs_exit_info">Crash traces and exit reasons (a trace can hold snippets of memory)</string>
+  <string name="share_logs_logcat">This app\'s phone log (logcat)</string>
+  <string name="share_logs_webview">Web page log (page addresses, titles, console output)</string>
+  <string name="share_logs_share">Share</string>
+  <string name="share_logs_cancel">Cancel</string>
+  <string name="share_logs_always">What is always included?</string>
+  <string name="share_logs_always_text">Always: the launcher log and the game log. They contain the server address and your account name.</string>
+</resources>

@@ -288,19 +288,19 @@ public sealed class MainActivity : AvaloniaMainActivity
         // Say what goes in before it is built: players post these zips in public.
         var labels = new[]
         {
-            "Crash traces and exit reasons (a trace can hold snippets of memory)",
-            "This app's phone log (logcat)",
-            "Web page log (page addresses, titles, console output)",
+            GetString(Resource.String.share_logs_exit_info)!,
+            GetString(Resource.String.share_logs_logcat)!,
+            GetString(Resource.String.share_logs_webview)!,
         };
         var chosen = new[] { true, true, true };
         new global::Android.App.AlertDialog.Builder(this)!
-            .SetTitle("Share logs")!
+            .SetTitle(GetString(Resource.String.share_logs_title))!
             .SetMultiChoiceItems(labels, chosen, (_, args) => chosen[args.Which] = args.IsChecked)!
-            .SetPositiveButton("Share", (_, _) => ShareLogs((chosen[0] ? LogExtras.ExitInfo : 0)
+            .SetPositiveButton(GetString(Resource.String.share_logs_share), (_, _) => ShareLogs((chosen[0] ? LogExtras.ExitInfo : 0)
                 | (chosen[1] ? LogExtras.Logcat : 0) | (chosen[2] ? LogExtras.WebViewLog : 0)))!
-            .SetNegativeButton("Cancel", (_, _) => { })!
-            .SetNeutralButton("What is always included?", (_, _) => global::Android.Widget.Toast.MakeText(this,
-                "Always: the launcher log and the game log. They contain the server address and your account name.",
+            .SetNegativeButton(GetString(Resource.String.share_logs_cancel), (_, _) => { })!
+            .SetNeutralButton(GetString(Resource.String.share_logs_always), (_, _) => global::Android.Widget.Toast.MakeText(this,
+                GetString(Resource.String.share_logs_always_text),
                 global::Android.Widget.ToastLength.Long)!.Show())!
             .Show();
     }
@@ -353,7 +353,7 @@ public sealed class MainActivity : AvaloniaMainActivity
         if (intent?.DataString is not { } address || !UriHelper.TryParseSs14Uri(address, out var uri)) return;
         var commands = Locator.Current.GetRequiredService<LauncherCommands>();
         var reason = intent.GetStringExtra("redial_reason");
-            if (reason != null) Serilog.Log.Information("[WV] redial/disconnect reason from the game: {Reason}", reason);
+        if (reason != null) Serilog.Log.Information("[WV] redial/disconnect reason from the game: {Reason}", reason);
         _ = commands.QueueCommand(reason == null ? LauncherCommands.BlankReasonCommand :
             "R" + Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes(reason))).AsTask();
         _ = commands.QueueCommand(LauncherCommands.ConstructConnectCommand(uri)).AsTask();
