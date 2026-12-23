@@ -1,0 +1,48 @@
+[English](README.md) | Português (Brasil)
+
+> Fork mantido de [CibargStar/SS14-Android](https://github.com/CibargStar/SS14-Android) (MIT). O README em inglês é a fonte de referência; esta é a versão em português das partes voltadas a quem quer testar. A documentação técnica continua em inglês.
+
+# Space Station 14 – Android
+
+<img src="src/SS14.Android/Resources/drawable-nodpi/ss14_logo.png" width="80" alt="Space Station 14">
+
+Um port **não oficial** de Space Station 14 para Android, baseado no **SS14.Launcher e no RobustToolbox originais**. As mudanças de plataforma ficam em [patches](patches/README.md) aplicados sobre fontes upstream fixadas (documentação técnica em inglês).
+
+**Mantenedor:** [jknpj](https://github.com/jknpj). **Autor original:** [CibargStar](https://github.com/CibargStar), que escreveu o port até a versão 0.12.0-dev; a adaptação móvel inicial é de SolomonNumb1 e Ixee24 (veja [patches/README.md](patches/README.md)). Este fork atualiza os motores suportados, troca as chaves de assinatura pelas suas próprias e compila o APK em modo Release. Não tem nenhuma ligação com a Space Wizards.
+
+**Alfa experimental.** O objetivo é conectar em qualquer servidor. Hoje há 11 versões de motor suportadas; o suporte a todos os forks e uma rodada completa de jogo não foram verificados. **Até agora só foram testados um celular e um servidor** (veja [Teste](#teste-procuramos-testadores)). [Compatibilidade](docs/compatibility.md) (em inglês).
+
+## Teste (procuramos testadores)
+
+Esta é uma **pré-versão** e precisa de testadores. Até agora ela foi verificada em um celular (um Poco X7 Pro com GPU Mali-G720) e em um servidor (Dumont Station, Brasil), que chegou ao lobby com o motor 293.0.6. O resto não foi testado.
+
+1. **Desinstale primeiro o app antigo do CibargStar.** Ele é assinado com outra chave, então o Android não instala este por cima (desinstalar apaga os dados dele).
+2. Baixe o APK da [pré-versão 0.13.0](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.13.0): `SS14-Android-0.13.0-arm64-coreclr.apk` para quase todos os celulares, ou `SS14-Android-0.13.0-x64-coreclr.apk` para emuladores. Permita a instalação pelo navegador ou gerenciador de arquivos quando o Android pedir. [Detalhes da instalação](docs/pt-BR/install.md).
+3. Abra o app, entre na sua conta e escolha um servidor no hub, como de costume.
+
+O que esperar: a primeira conexão baixa o motor do servidor e depois o conteúdo dele, o que pode demorar (servidores baseados em conteúdo Goob são grandes). As conexões seguintes reaproveitam o que já foi baixado.
+
+Problema conhecido: em algumas GPUs Mali, alguns shaders personalizados podem aparecer de forma simples.
+
+Para contar como foi, abra um [relatório de dispositivo](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (pode escrever em português). Para anexar um log, abra Options no app e use "Open log directory": ele monta um zip e abre o menu de compartilhamento. **O zip contém o nome da sua conta do SS14 e os endereços dos servidores (sem senha), e as issues são públicas**; só anexe se estiver tudo bem para você. Se preferir, diga na issue que pode enviar o log em particular.
+
+## Confiança e segurança
+
+Isto é diferente do launcher oficial; leia antes de entrar com uma conta principal. Em resumo: o motor é assinado por este fork (não pela Space Wizards) e compilado a partir das tags oficiais do RobustToolbox; versões revogadas pela Space Wizards são recusadas e seguem os redirecionamentos oficiais. Detalhes completos em inglês: [Trust model](README.md#trust-model).
+
+Para conferir o APK, o certificado deve ter o SHA-256 `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e` (também em [updates/apk-certificate-sha256.txt](updates/apk-certificate-sha256.txt)).
+
+## Documentação
+
+| Tarefa | Documento |
+| --- | --- |
+| Instalar, usar e coletar logs | [Instalação e controles](docs/pt-BR/install.md) |
+| Quais servidores funcionam | [Compatibility](docs/compatibility.md) (em inglês) |
+| Compilar a partir do código-fonte | [Building](docs/building.md) (em inglês) |
+| Contribuir | [CONTRIBUTING](CONTRIBUTING.md) (em inglês) |
+
+O inglês é a fonte de referência. Os arquivos em português (`README.pt-BR.md` e `docs/pt-BR/`) precisam ser atualizados na mesma mudança que os originais em inglês.
+
+## Licenças
+
+O código de integração é [MIT](LICENSE). Upstream, recursos e bibliotecas nativas mantêm as próprias licenças. [Fontes das adaptações e autores](patches/README.md). Ícone do SS14: AftrLite, CC-BY-SA-4.0; [atribuição](src/SS14.Android/Assets/ss14-icon-attribution.txt).

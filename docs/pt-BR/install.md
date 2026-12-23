@@ -1,0 +1,53 @@
+[English](../install.md) | Português (Brasil)
+
+# Instalação e controles
+
+> **Situação:** o APK deste fork foi verificado de forma estática (assinatura, manifesto, conteúdo) e executado em um celular (Poco X7 Pro, Mali-G720), onde um servidor (Dumont Station, motor 293.0.6) chegou ao lobby. A lista de verificação no fim desta página ainda não foi feita.
+
+Requisitos: Android 8 / API 26+, ARM64 ou x86-64, acesso à internet e espaço livre para motores e conteúdo. O espaço depende do servidor. [Limitações da plataforma](../compatibility.md) (em inglês).
+
+## Instalação
+
+1. Abra as [Releases](https://github.com/jknpj/SS14-Android/releases?q=android-host&expanded=true) e escolha o `android-host-*` mais recente.
+2. Baixe o `arm64-coreclr.apk` para ARM64 ou o `x64-coreclr.apk` para x86-64.
+3. Opcionalmente, confira a assinatura: `apksigner verify --print-certs` deve mostrar o certificado com SHA-256 `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`. Permita a instalação pelo navegador ou gerenciador de arquivos e instale o APK. Uma versão com a mesma assinatura se instala por cima da anterior. As versões de CibargStar/SS14-Android (0.12.0-dev e anteriores) são assinadas com outra chave, então o Android não as atualiza no lugar: desinstale o app antigo primeiro (isso apaga os dados dele).
+4. Abra o Space Station 14, entre na sua conta e escolha um servidor no hub ou digite um endereço.
+5. Aguarde o download do motor e do conteúdo. Não há motores dentro do APK; ao entrar de novo, só os pacotes que mudaram são baixados. Não é preciso um arquivo separado do jogo nem um servidor local.
+
+Se a versão do motor ainda não foi portada, informe o servidor e a versão pedida em uma [issue](https://github.com/jknpj/SS14-Android/issues/new/choose).
+
+## Atualizações
+
+O launcher verifica e baixa sozinho um APK novo. Toque em **"Установить обновление"** (Instalar atualização) e confirme a instalação no Android. **"Продолжить"** (Continuar) adia a atualização. Antes de cada conexão, o motor necessário é verificado e, se preciso, atualizado, inclusive correções da mesma versão. [Detalhes](../updates.md) (em inglês).
+
+Os textos entre aspas acima estão em russo no app, porque vêm do projeto original.
+
+## Controles
+
+- **Joystick:** disponível no jogo; escondido no lobby. Oito direções; ao soltar ou perder o foco, o movimento para. Em **UI** dá para mudar a escala e esconder o joystick.
+- **Câmera:** dois dedos no campo de jogo livre: pinça para aproximar de 1 a 4 vezes, giro para rotacionar. O joystick leva a rotação em conta, e a escolha de itens leva em conta a posição da câmera. A área de visão do servidor é mantida.
+- **Interface móvel:** a caixa **"Мобильный интерфейс игры"** (Interface móvel do jogo) no launcher ativa a [adaptação do chat, dos menus, do lobby, do editor de personagem e do guia](../mobile-ui.md) (em inglês). Desativar devolve a interface original do servidor na próxima vez que o jogo abrir.
+- **Tela cheia:** as barras do sistema ficam escondidas; depois de deslizar a partir da borda, o Android pode mostrá-las por um instante.
+
+O gesto da câmera começa fora de janelas, do HUD e de botões, desde que o primeiro dedo não tenha começado a segurar ou arrastar algo no jogo. Esconder o joystick não desativa os gestos. A escala da interface também está na seção "Экран и управление в игре" (Tela e controles no jogo) do launcher.
+
+## Debug
+
+Abra **UI → Debug**. O painel mostra FPS, tempo médio de quadro, CPU do processo do jogo, memória do processo (PSS), memória gerenciada do .NET e RAM livre/total. Ele atualiza uma vez por segundo, só enquanto estiver aberto.
+
+A CPU é normalizada pelo número de núcleos: um núcleo ocupado de oito é cerca de 12,5%. A memória do .NET já está incluída na memória do processo; não some com o PSS. O launcher roda em um processo separado.
+
+## Verificando uma versão nova
+
+1. O hub funciona em tela cheia; as barras do sistema ficam escondidas e as linhas de servidor têm uma linha só. Confira a conta e os favoritos.
+2. O jogo carrega. O joystick para o personagem ao soltar, inclusive com um segundo dedo apoiado.
+3. O Debug atualiza os valores, fecha e abre de novo.
+4. A câmera aproxima e gira; depois de girar, o movimento e a escolha de itens funcionam.
+5. O guia cabe na tela, fecha e rola. No lobby, o chat fica fixo na parte de baixo da coluna da direita, alinhado às bordas e sem se esconder; ações, informações e o personagem ficam em abas, e Credits e a faixa de música não são cortados. No editor, confira a escolha de seções, as cores, a rotação da pré-visualização, salvar e redefinir; o formulário não precisa de rolagem horizontal.
+6. O Late Join cabe na tela, os departamentos trocam, as funções e restrições aparecem. O chat da rodada alterna entre os modos escondido, mínimo e completo. O menu recolhe, os ícones ficam centralizados e os botões respondem no primeiro toque. Histórico, canais, filtros, envio e teclado funcionam.
+7. Depois de desativar a interface móvel e reiniciar o jogo, volta o layout original do servidor.
+8. Ao minimizar durante o movimento, o personagem para; ao voltar, a tela cheia é restaurada. O teclado abre e fecha.
+
+## Logs
+
+Um [relatório](https://github.com/jknpj/SS14-Android/issues/new/choose) precisa da versão do APK, do celular e do Android, do servidor, da versão do motor, dos passos e, opcionalmente, de um log. No launcher, abra Options e use "Open log directory": ele monta um zip e abre o menu de compartilhamento do Android; se o Android travar, registre o `adb logcat`. **O zip contém o nome da sua conta do SS14 e os endereços dos servidores (sem senha), e as issues são públicas:** só anexe se estiver tudo bem para você, e remova dados pessoais e endereços de servidores privados. Relatórios em português são bem-vindos.

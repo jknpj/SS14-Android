@@ -1,6 +1,8 @@
+English | [Português (Brasil)](pt-BR/install.md)
+
 # Installation and controls
 
-> **Status:** this fork's APK has been verified statically only (signature, manifest, contents). It has not been run on a phone or an emulator yet; the checklist at the end of this page is still to be done.
+> **Status:** this fork's APK has been verified statically (signature, manifest, contents) and run on one phone (Poco X7 Pro, Mali-G720), where one server (Dumont Station, engine 293.0.6) reached the lobby. The checklist at the end of this page is still to be done.
 
 Requirements: Android 8 / API 26+, ARM64 or x86-64, internet access and free space for engines and content. The amount depends on the server. [Platform limitations](compatibility.md).
 
@@ -12,7 +14,7 @@ Requirements: Android 8 / API 26+, ARM64 or x86-64, internet access and free spa
 4. Open Space Station 14, sign in to your account, choose a server from the hub or enter an address.
 5. Wait for the engine and content to download. There are no engines in the APK; on re-entry only changed packages are downloaded. A separate game archive and a local server are not needed.
 
-If the engine version has not been ported yet, state the server and the requested version in an [issue](https://github.com/jknpj/SS14-Android/issues).
+If the engine version has not been ported yet, state the server and the requested version in an [issue](https://github.com/jknpj/SS14-Android/issues/new/choose).
 
 ## Updates
 
@@ -46,4 +48,4 @@ CPU is normalised by core count: one busy core out of eight is about 12.5%. .NET
 
 ## Logs
 
-A [report](https://github.com/jknpj/SS14-Android/issues) needs the APK version, the device/Android, the server, the engine version, the steps and a log. Logs are available by opening the logs folder in the launcher; on an Android crash, record `adb logcat`. Before publishing, remove tokens, personal data and addresses of private servers.
+A [report](https://github.com/jknpj/SS14-Android/issues/new/choose) needs the APK version, the device/Android, the server, the engine version, the steps and, optionally, a log. In the launcher open Options and use "Open log directory": it builds a zip and opens the Android share sheet; on an Android crash, record `adb logcat`. **The zip contains your SS14 account name and the server addresses (no password), and issues are public:** attach it only if you are fine with that, and remove personal data and addresses of private servers. Reports in Portuguese are welcome; see [Portuguese version](pt-BR/install.md).

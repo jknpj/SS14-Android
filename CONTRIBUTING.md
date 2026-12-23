@@ -2,7 +2,7 @@
 
 ## Report a bug
 
-Use the [issue template](https://github.com/jknpj/SS14-Android/issues). State the APK version, the device and Android version, the server and engine, the steps, the expected result and the log. Check the bug on the current release; remove tokens and personal data from attachments.
+Use the [issue form](https://github.com/jknpj/SS14-Android/issues/new/choose). State the APK version, the device and Android version, the server and engine, the steps, the expected result and the log. Check the bug on the current release; remove tokens and personal data from attachments.
 
 ## Make a change
 

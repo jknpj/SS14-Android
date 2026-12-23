@@ -1,3 +1,5 @@
+English | [Português (Brasil)](README.pt-BR.md)
+
 > Maintained fork of [CibargStar/SS14-Android](https://github.com/CibargStar/SS14-Android) (MIT).
 
 # Space Station 14 – Android
@@ -11,7 +13,23 @@ An unofficial Android port of Space Station 14 based on the **original SS14.Laun
 
 **Maintainer:** [jknpj](https://github.com/jknpj). **Original author:** [CibargStar](https://github.com/CibargStar), who wrote the port up to 0.12.0-dev; the initial mobile adaptation is by SolomonNumb1 and Ixee24 (see [patches/README.md](patches/README.md) and the [licences](#licences)). This fork updates the supported engines, replaces the signing keys with its own, and builds the APK in Release mode. It has no affiliation with Space Wizards.
 
-**Experimental alpha.** The goal is to connect to any server. 11 engine versions are currently supported; support for all forks and a full game round have not been verified. **Nothing in this fork has been run on a physical device or emulator yet.** [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
+**Experimental alpha.** The goal is to connect to any server. 11 engine versions are currently supported; support for all forks and a full game round have not been verified. **Only one phone and one server have been tested so far** (see [Try it](#try-it-testers-wanted)). [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
+
+## Try it (testers wanted)
+
+This is a **pre-release** and it needs testers. So far it has been checked on one phone (a Poco X7 Pro with a Mali-G720 GPU) and one server (Dumont Station, Brazil), which reached the lobby with engine 293.0.6. Anything else is untested.
+
+1. **Uninstall the old CibargStar app first.** It is signed with a different key, so Android will not install this one over it (uninstalling removes its data).
+2. Download the APK from the [0.13.0 pre-release](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.13.0): `SS14-Android-0.13.0-arm64-coreclr.apk` for almost all phones, or `SS14-Android-0.13.0-x64-coreclr.apk` for emulators. Allow installing from your browser or file manager when Android asks. [Installation details](docs/install.md).
+3. Open the app, sign in and pick a server from the hub as usual.
+
+What to expect: the first connection downloads the engine for that server and then its content, which can take a while (servers based on Goob content are large). Later connections reuse them.
+
+Known issue: on some Mali GPUs, some custom shaders may render plainly.
+
+To report how it went, open a [device report](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (Portuguese is welcome). To attach a log, open Options in the app and use "Open log directory": it builds a zip and opens the share sheet. **The zip contains your SS14 account name and the server addresses (no password), and issues are public**, so attach it only if you are fine with that. Engine coverage and limits: [Compatibility](docs/compatibility.md).
+
+Portuguese version: [README.pt-BR.md](README.pt-BR.md).
 
 ## Download
 
@@ -39,7 +57,7 @@ Servers and players are from one hub snapshot (23 December 2026, 00:13 UTC), aft
 | 289.0.10 | Target of the official redirects 289.0.0 to 289.0.9 | 14 | 66 |
 | 284.0.10 | Used by a populated server | 2 | 55 |
 
-Together these resolve 99 of the 180 answering hub servers and 1,548 of 2,010 players (77%) in that snapshot. That is a count of requested engine versions, not a statement that those servers are playable: **nothing has been run on a device.** The biggest versions not ported yet are 270.1.12 and 270.1.11 (16 servers, 211 players) and 278.0.8 (2 servers, 69 players); their patches need manual conflict resolution. [Details](docs/compatibility.md).
+Together these resolve 99 of the 180 answering hub servers and 1,548 of 2,010 players (77%) in that snapshot. That is a count of requested engine versions, not a statement that those servers are playable: **only one server has been connected to so far.** The biggest versions not ported yet are 270.1.12 and 270.1.11 (16 servers, 211 players) and 278.0.8 (2 servers, 69 players); their patches need manual conflict resolution. [Details](docs/compatibility.md).
 
 **Servers on revoked builds are served through the official redirect.** Space Wizards mark 293.0.0 to 293.0.5 `insecure` and redirect them to 293.0.6, so a server that still reports one of those versions (for example 293.0.4) gets the 293.0.6 engine, as it does in the official launcher. The revoked binaries themselves are never built or published, and the launcher still checks the target against the official manifest ([revocation](docs/updates.md#revocation)). The same applies to 289.0.0 to 289.0.9 (to 289.0.10), 291.0.0 to 291.0.6 (to 291.0.7), 297.0.0 to 297.0.2 (to 297.0.3) and 299.1.0 (to 299.1.1). This assumes the server is compatible with the repaired build, which is the official behaviour; it has not been tested against any server.
 
@@ -74,6 +92,9 @@ This differs from the official launcher; read it before signing in with a main a
 | Publish a signed release | [Releasing](docs/releasing.md) |
 | Contribute changes | [CONTRIBUTING](CONTRIBUTING.md) |
 | See the next tasks | [ROADMAP](ROADMAP.md) |
+| Ler em português (Brasil) | [README.pt-BR.md](README.pt-BR.md), [instalação](docs/pt-BR/install.md) |
+
+English is the source of truth. The Portuguese files (`README.pt-BR.md`, `docs/pt-BR/`) must be updated in the same change as their English originals.
 
 ## Licences
 
