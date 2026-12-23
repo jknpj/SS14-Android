@@ -1,7 +1,7 @@
 {
     "applicationId":  "io.ss14.android",
-    "versionCode":  15,
-    "url":  "https://github.com/jknpj/SS14-Android/releases/download/android-host-0.13.0/SS14-Android-0.13.0-arm64-coreclr.apk",
-    "sha256":  "d45c452ab3efe2a0cd3dffdbf77fd2a27486a4ab5f2ecf649073fc1ae218b53e",
+    "versionCode":  30,
+    "url":  "https://github.com/jknpj/SS14-Android/releases/download/android-host-0.14.0/SS14-Android-0.14.0-arm64-coreclr.apk",
+    "sha256":  "bae21ac04c3b3773d6486fa373e8a29fa108d90324277f03677836e9bbc8c96b",
     "minSdk":  26
 }
