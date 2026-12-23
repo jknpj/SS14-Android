@@ -1,4 +1,4 @@
-English | [Português (Brasil)](pt-BR/share-logs.md)
+English | [Português (Brasil)](pt-BR/share-logs.md) | [Русский](ru/share-logs.md) | [Українська](uk/share-logs.md) | [Polski](pl/share-logs.md) | [Deutsch](de/share-logs.md) | [Español](es/share-logs.md) | [简体中文](zh-CN/share-logs.md) | [Français](fr/share-logs.md)
 
 # Share logs: what is in the zip
 

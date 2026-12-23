@@ -1,3 +1,5 @@
+[English](../share-logs.md) | [Português (Brasil)](../pt-BR/share-logs.md) | [Русский](../ru/share-logs.md) | [Українська](../uk/share-logs.md) | [Polski](../pl/share-logs.md) | [Deutsch](../de/share-logs.md) | Español | [简体中文](../zh-CN/share-logs.md) | [Français](../fr/share-logs.md)
+
 # Compartir registros: qué contiene el zip
 
 En el launcher, abre **Options** y toca **"Open log directory"**. En Android esto abre un diálogo **"Share logs"** (Compartir registros). No se crea nada hasta que pulsas **Share** (Compartir); entonces la app crea un zip y abre el menú de compartir de Android para que elijas adónde va. La propia app no sube nada.

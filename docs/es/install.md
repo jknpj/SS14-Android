@@ -1,3 +1,5 @@
+[English](../install.md) | [Português (Brasil)](../pt-BR/install.md) | [Русский](../ru/install.md) | [Українська](../uk/install.md) | [Polski](../pl/install.md) | [Deutsch](../de/install.md) | Español | [简体中文](../zh-CN/install.md) | [Français](../fr/install.md)
+
 # Instalación y controles
 
 > **Estado:** el APK de este fork se ha verificado de forma estática (firma, manifiesto, contenido). La lista de comprobación del final de esta página todavía está por hacer.

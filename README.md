@@ -1,4 +1,4 @@
-English | [Português (Brasil)](README.pt-BR.md)
+English | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Polski](README.pl.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [简体中文](README.zh-CN.md) | [Français](README.fr.md)
 
 > Maintained fork of [CibargStar/SS14-Android](https://github.com/CibargStar/SS14-Android) (MIT).
 
@@ -30,7 +30,7 @@ Known issue: on some Mali GPUs, some custom shaders may render plainly. A shader
 
 To report how it went, open a [device report](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (Portuguese is welcome). To attach a log, open Options in the app and use "Open log directory": it opens a "Share logs" dialog that lists the optional extras, builds a zip and opens the share sheet ([what is in the zip](docs/share-logs.md)). **The zip always contains your SS14 account name and the server addresses (no password), and issues are public**, so attach it only if you are fine with that. Engine coverage and limits: [Compatibility](docs/compatibility.md).
 
-Portuguese version: [README.pt-BR.md](README.pt-BR.md).
+Other languages are listed in the first line of this page.
 
 ## Download
 
@@ -98,9 +98,9 @@ This differs from the official launcher; read it before signing in with a main a
 | Publish a signed release | [Releasing](docs/releasing.md) |
 | Contribute changes | [CONTRIBUTING](CONTRIBUTING.md) |
 | See the next tasks | [ROADMAP](ROADMAP.md) |
-| Ler em português (Brasil) | [README.pt-BR.md](README.pt-BR.md), [instalação](docs/pt-BR/install.md), [jogos OpenDream](docs/pt-BR/opendream.md), [compartilhar logs](docs/pt-BR/share-logs.md) |
+| Read in another language | The first line of each page lists the translations: `README.<lang>.md` and `docs/<lang>/` for pt-BR, ru, uk, pl, de, es, zh-CN and fr |
 
-English is the source of truth. The Portuguese files (`README.pt-BR.md`, `docs/pt-BR/`) must be updated in the same change as their English originals.
+English is the source of truth. The translated files (`README.<lang>.md`, `docs/<lang>/`) must be updated in the same change as their English originals.
 
 ## Licences
 

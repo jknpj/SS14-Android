@@ -1,3 +1,5 @@
+[English](../install.md) | [Português (Brasil)](../pt-BR/install.md) | [Русский](../ru/install.md) | [Українська](../uk/install.md) | [Polski](../pl/install.md) | [Deutsch](../de/install.md) | [Español](../es/install.md) | 简体中文 | [Français](../fr/install.md)
+
 # 安装与操作
 
 > **状态：**本分支的 APK 已通过静态验证（签名、清单、内容）。本页末尾的检查清单仍有待完成。

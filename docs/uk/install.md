@@ -1,4 +1,4 @@
-[English](../install.md) | Українська
+[English](../install.md) | [Português (Brasil)](../pt-BR/install.md) | [Русский](../ru/install.md) | Українська | [Polski](../pl/install.md) | [Deutsch](../de/install.md) | [Español](../es/install.md) | [简体中文](../zh-CN/install.md) | [Français](../fr/install.md)
 
 # Встановлення та керування
 

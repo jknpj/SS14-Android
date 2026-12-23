@@ -1,4 +1,4 @@
-[English](../share-logs.md) | Русский
+[English](../share-logs.md) | [Português (Brasil)](../pt-BR/share-logs.md) | Русский | [Українська](../uk/share-logs.md) | [Polski](../pl/share-logs.md) | [Deutsch](../de/share-logs.md) | [Español](../es/share-logs.md) | [简体中文](../zh-CN/share-logs.md) | [Français](../fr/share-logs.md)
 
 # Поделиться логами: что входит в архив
 

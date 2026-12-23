@@ -1,3 +1,5 @@
+[English](../opendream.md) | [Português (Brasil)](../pt-BR/opendream.md) | [Русский](../ru/opendream.md) | [Українська](../uk/opendream.md) | [Polski](../pl/opendream.md) | [Deutsch](../de/opendream.md) | [Español](../es/opendream.md) | [简体中文](../zh-CN/opendream.md) | Français
+
 # Jouer aux jeux OpenDream
 
 Depuis la 0.14.0, l'application peut rejoindre des jeux BYOND qui tournent sur des serveurs [OpenDream](https://github.com/OpenDreamProject/OpenDream), par exemple vgstation13. Ceci n'est pas officiel et n'est affilié ni à OpenDream, ni à BYOND, ni à Space Wizards. OpenDream est encore en développement, donc certains jeux ou fonctions peuvent ne pas marcher.

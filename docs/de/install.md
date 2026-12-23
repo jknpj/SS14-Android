@@ -1,4 +1,4 @@
-[English](../install.md) | Deutsch
+[English](../install.md) | [Português (Brasil)](../pt-BR/install.md) | [Русский](../ru/install.md) | [Українська](../uk/install.md) | [Polski](../pl/install.md) | Deutsch | [Español](../es/install.md) | [简体中文](../zh-CN/install.md) | [Français](../fr/install.md)
 
 # Installation und Steuerung
 

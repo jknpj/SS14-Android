@@ -1,3 +1,5 @@
+[English](../share-logs.md) | [Português (Brasil)](../pt-BR/share-logs.md) | [Русский](../ru/share-logs.md) | [Українська](../uk/share-logs.md) | [Polski](../pl/share-logs.md) | [Deutsch](../de/share-logs.md) | [Español](../es/share-logs.md) | [简体中文](../zh-CN/share-logs.md) | Français
+
 # Partager les journaux : contenu du zip
 
 Dans le launcher, ouvrez **Options** et appuyez sur **« Open log directory »**. Sur Android, cela ouvre une boîte de dialogue **« Share logs »** (Partager les journaux). Rien n'est construit tant que vous n'avez pas appuyé sur **Share** (Partager) ; l'application construit alors un zip et ouvre la feuille de partage d'Android pour que vous choisissiez sa destination. L'application elle-même ne téléverse rien.

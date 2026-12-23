@@ -1,3 +1,5 @@
+[English](../opendream.md) | [Português (Brasil)](../pt-BR/opendream.md) | [Русский](../ru/opendream.md) | [Українська](../uk/opendream.md) | [Polski](../pl/opendream.md) | [Deutsch](../de/opendream.md) | [Español](../es/opendream.md) | 简体中文 | [Français](../fr/opendream.md)
+
 # 玩 OpenDream 游戏
 
 从 0.14.0 开始，应用可以加入运行在 [OpenDream](https://github.com/OpenDreamProject/OpenDream) 服务器上的 BYOND 游戏，例如 vgstation13。这是非官方功能，与 OpenDream、BYOND 或 Space Wizards 均无关联。OpenDream 本身仍在开发中，因此部分游戏或功能可能无法使用。

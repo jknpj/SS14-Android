@@ -1,4 +1,4 @@
-[English](../share-logs.md) | Polski
+[English](../share-logs.md) | [Português (Brasil)](../pt-BR/share-logs.md) | [Русский](../ru/share-logs.md) | [Українська](../uk/share-logs.md) | Polski | [Deutsch](../de/share-logs.md) | [Español](../es/share-logs.md) | [简体中文](../zh-CN/share-logs.md) | [Français](../fr/share-logs.md)
 
 # Udostępnianie logów: co zawiera archiwum
 

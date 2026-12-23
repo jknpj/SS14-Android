@@ -1,4 +1,4 @@
-English | [Português (Brasil)](pt-BR/opendream.md)
+English | [Português (Brasil)](pt-BR/opendream.md) | [Русский](ru/opendream.md) | [Українська](uk/opendream.md) | [Polski](pl/opendream.md) | [Deutsch](de/opendream.md) | [Español](es/opendream.md) | [简体中文](zh-CN/opendream.md) | [Français](fr/opendream.md)
 
 # Playing OpenDream games
 

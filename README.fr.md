@@ -1,3 +1,5 @@
+[English](README.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Polski](README.pl.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [简体中文](README.zh-CN.md) | Français
+
 > Fork maintenu de [CibargStar/SS14-Android](https://github.com/CibargStar/SS14-Android) (MIT).
 
 # Space Station 14 – Android

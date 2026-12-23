@@ -1,3 +1,5 @@
+[English](../install.md) | [Português (Brasil)](../pt-BR/install.md) | [Русский](../ru/install.md) | [Українська](../uk/install.md) | [Polski](../pl/install.md) | [Deutsch](../de/install.md) | [Español](../es/install.md) | [简体中文](../zh-CN/install.md) | Français
+
 # Installation et commandes
 
 > **État :** l'APK de ce fork a été vérifié de façon statique (signature, manifeste, contenu). La liste de contrôle à la fin de cette page reste à faire.

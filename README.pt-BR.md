@@ -1,4 +1,4 @@
-[English](README.md) | Português (Brasil)
+[English](README.md) | Português (Brasil) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Polski](README.pl.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [简体中文](README.zh-CN.md) | [Français](README.fr.md)
 
 > Fork mantido de [CibargStar/SS14-Android](https://github.com/CibargStar/SS14-Android) (MIT). O README em inglês é a fonte de referência; esta é a versão em português das partes voltadas a quem quer testar. A documentação técnica continua em inglês.
 

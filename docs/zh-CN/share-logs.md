@@ -1,3 +1,5 @@
+[English](../share-logs.md) | [Português (Brasil)](../pt-BR/share-logs.md) | [Русский](../ru/share-logs.md) | [Українська](../uk/share-logs.md) | [Polski](../pl/share-logs.md) | [Deutsch](../de/share-logs.md) | [Español](../es/share-logs.md) | 简体中文 | [Français](../fr/share-logs.md)
+
 # 分享日志：压缩包里有什么
 
 在启动器中打开 **Options** 并点按 **"Open log directory"**。在 Android 上，这会打开一个 **"Share logs"**（分享日志）对话框。在你按下 **Share**（分享）之前不会生成任何内容；之后应用会生成一个 zip 压缩包并打开 Android 的分享面板，让你选择发送到哪里。应用本身不会上传任何内容。

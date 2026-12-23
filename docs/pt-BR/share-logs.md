@@ -1,4 +1,4 @@
-[English](../share-logs.md) | Português (Brasil)
+[English](../share-logs.md) | Português (Brasil) | [Русский](../ru/share-logs.md) | [Українська](../uk/share-logs.md) | [Polski](../pl/share-logs.md) | [Deutsch](../de/share-logs.md) | [Español](../es/share-logs.md) | [简体中文](../zh-CN/share-logs.md) | [Français](../fr/share-logs.md)
 
 # Compartilhar logs: o que vai no zip
 
