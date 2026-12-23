@@ -31,6 +31,8 @@ parser.add_argument('--cert-sha256-file', type=pathlib.Path, default=pathlib.Pat
 parser.add_argument('--public-key', type=pathlib.Path, default=pathlib.Path('updates/android-engine-public.pub'))
 parser.add_argument('--engines', type=pathlib.Path, help='Directory with Robust.Client.Android-*.zip and .zip.sig')
 parser.add_argument('--catalog', type=pathlib.Path, help='engines.json to check')
+parser.add_argument('--modules', type=pathlib.Path, help='Directory with Robust.Client.WebView_*.zip and .zip.sig')
+parser.add_argument('--module-catalog', type=pathlib.Path, help='modules.json to check')
 parser.add_argument('--official', type=pathlib.Path, help='Official robust-builds manifest.json')
 parser.add_argument('--allow-version', action='append', default=[], help='Expected concrete engine version (repeatable)')
 args = parser.parse_args()
@@ -157,10 +159,24 @@ if args.apk:
         check(not any(n.startswith('assets/engines/') or 'Robust.Client.Android-' in n for n in names),
               'no bundled engine in the APK')
         sources = json.loads(archive.read('assets/update-sources.json'))
-        urls = [sources['engineManifest'], *sources['apkManifests'].values()]
+        check(bool(sources.get('moduleManifest')), 'update-sources.json has a moduleManifest')
+        urls = [sources['engineManifest'], sources.get('moduleManifest', ''), *sources['apkManifests'].values()]
         check(all(u.startswith('https://raw.githubusercontent.com/jknpj/SS14-Android/updates/') for u in urls),
               'update-sources.json points at jknpj/SS14-Android (updates branch)')
         scan_archive(archive, 'APK', True)
+        # A public APK has one launcher activity and none of the WebView spike's.
+        check(len(re.findall(r'^launchable-activity:', badging, re.MULTILINE)) == 1, 'exactly one launchable activity')
+        manifest = subprocess.run([tool('aapt2'), 'dump', 'xmltree', '--file', 'AndroidManifest.xml', str(args.apk)],
+                                  capture_output=True, text=True).stdout
+        check('WebViewSpike' not in manifest and 'android:name' in manifest,
+              'the manifest has no WebView spike activity')
+        spike = []
+        for info in archive.infolist():
+            if info.filename.endswith('.blob.so'):
+                for part in expand(archive.read(info.filename)):
+                    if b'WebViewSpikeActivity' in part or 'WebViewSpikeActivity'.encode('utf-16-le') in part:
+                        spike.append(info.filename)
+        check(not spike, 'no WebViewSpikeActivity type in the assemblies' + ('' if not spike else f' -> {spike}'))
         launcher_images, dev_hits = apkscan.scan_launcher(archive)
         check(launcher_images > 0, 'the launcher assembly was found in the APK')
         check(not dev_hits, 'launcher has no DEVELOPMENT-only strings (DEADBEEF, [DEV]): FullRelease build'
@@ -180,6 +196,40 @@ if args.engines:
             check(archive_path.name == f"Robust.Client.Android-{metadata['version']}.zip",
                   f"{archive_path.name}: metadata version {metadata['version']} (upstream {metadata['upstream'][:12]})")
             scan_archive(archive, archive_path.name, False)
+            client = archive.read('Robust.Client.dll')
+            has_shim = (b'OsWindowPosCommand' in client and b'TextInputGate' in client
+                        and 'ROBUST_ANDROID_SINGLE_WINDOW'.encode('utf-16-le') in client)
+            # The single-window shim belongs to 299.2.2 (the OpenDream engine) and to no other version.
+            check(has_shim == (metadata['version'] == '299.2.2'),
+                  f"{archive_path.name}: single-window shim {'present' if has_shim else 'absent'}"
+                  f" ({'expected' if has_shim == (metadata['version'] == '299.2.2') else 'UNEXPECTED'})")
+
+if args.modules:
+    module_catalog = json.loads(args.module_catalog.read_text()) if args.module_catalog else {}
+    for archive_path in sorted(args.modules.glob('Robust.Client.WebView*.zip')):
+        data = archive_path.read_bytes()
+        signature = pathlib.Path(str(archive_path) + '.sig').read_bytes()
+        try:
+            public.verify(signature, data)
+            ok = True
+        except Exception:
+            ok = False
+        check(ok, f'{archive_path.name}: Ed25519 signature verifies with {args.public_key.name}')
+        with zipfile.ZipFile(archive_path) as archive:
+            names = [n for n in archive.namelist() if not n.endswith('/')]
+            check(names == ['Robust.Client.WebView.dll'], f'{archive_path.name}: exactly one file, Robust.Client.WebView.dll')
+            scan_archive(archive, archive_path.name, False)
+        found = False
+        for module, info in module_catalog.get('modules', {}).items():
+            for version, entry in info.get('versions', {}).items():
+                for rid, platform in entry.get('platforms', {}).items():
+                    if platform.get('url', '').endswith('/' + archive_path.name):
+                        found = True
+                        check(platform['sha256'] == hashlib.sha256(data).hexdigest() and bytes.fromhex(platform['sig']) == signature,
+                              f'{module} {version}/{rid}: catalogue sha256 and signature equal the local package')
+                        check(platform['url'].startswith('https://'), f'{module} {version}/{rid}: HTTPS URL')
+        if args.module_catalog:
+            check(found, f'{archive_path.name}: listed in the module catalogue')
 
 if args.catalog:
     catalog = json.loads(args.catalog.read_text())
