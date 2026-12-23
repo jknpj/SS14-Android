@@ -1,0 +1,72 @@
+name: Device report (tester feedback)
+description: Tell us how the Android port behaves on your phone. Reports in Portuguese are welcome.
+title: "[Device report] "
+labels: ["device-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! One phone and one server have been checked so far, so every report helps, whether it worked or not.
+
+        Reports in Portuguese are welcome. / Relatórios em português são bem-vindos.
+
+        **Privacy warning about logs.** The log zip exported from the app contains your SS14 account name and the addresses of the servers you connected to (no password). This issue is public. Only attach the log if you are fine with that being public. Otherwise leave the log field empty and say in the issue that you can share it privately.
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model
+      placeholder: Poco X7 Pro
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: Android 15
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU (optional)
+      description: If you know it. You can find it in Settings, or with an app such as CPU-Z.
+      placeholder: ARM Mali-G720
+  - type: input
+    id: apk
+    attributes:
+      label: APK version
+      description: The release you installed and which file.
+      placeholder: 0.13.0, arm64-coreclr
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server name and engine version
+      description: Only if the app shows them. Do not post addresses of private servers.
+      placeholder: Dumont Station, 293.0.6
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Reached the lobby
+        - Played a round
+        - Crashed on the splash screen
+        - Crashed later
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and what happened
+      description: What you did, what you expected and what you saw. For "Other", describe it here.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (optional)
+      description: |
+        In the app, open Options and use "Open log directory". It builds a zip and opens the share sheet. Drag the zip here only if you accept that it contains your account name and server addresses and that this page is public.
