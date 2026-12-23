@@ -11,6 +11,14 @@ I keep the Android changes as patches against the official sources pinned by the
 | `engine-versions/{297.0.3,297.0.4,298.0.3,299.2.2,299.3.0}.patch` | `robust-android-platform.patch` rebased onto each exact tag with `git apply --3way` | `python3 scripts/prepare-engine-version.py VERSION` |
 | `engine-versions/{284.0.10,289.0.10,291.0.7,293.0.6,299.1.1,299.2.1}.patch` | The other six of the 11 supported versions: 289.0.10, 291.0.7 and 293.0.6 from `robust-android-platform.patch`, 299.1.1 and 299.2.1 from the 299.3.0 patch, 284.0.10 from the 283.1.5 family patch | `python3 scripts/prepare-engine-version.py VERSION` |
 
+Single-window shim (`engine-versions/299.2.2-single-window-shim.patch`): applied on top of the Android patch by `prepare-engine-version.py`
+for 299.2.2 only (`--no-shim` opts out). Contracts other code relies on, so do not rename them:
+
+- The cvar `mobile.ui_button_position` exists only in the shim engine; OpenDream's client detects a phone by that cvar.
+- The console command `oswindowpos <window id> <x> <y>` is registered only while the shim is active; OpenDream checks `AvailableCommands`.
+- The shim is active on Android only while an OpenDream game runs; `ROBUST_ANDROID_SINGLE_WINDOW=always|never` overrides that for development.
+- Rollback: pointing the catalogue back to a 299.2.2 package without the shim fails the shim check of `verify-release.py`; pass `--rollback`.
+
 Launcher: Avalonia single-view lifetime, Android windows/dialogs, storage, intents and updates on top of the original XAML, ViewModels and services.
 
 Engine: SDL/GLES, shaders, touch, scale and camera gestures. The loader, API/network, IL verifier, sandbox, lighting and FOV are preserved. JNI/Activity and native library packaging are in `src/SS14.Android` and `scripts/build-native-*.sh`.

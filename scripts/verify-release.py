@@ -34,6 +34,9 @@ parser.add_argument('--catalog', type=pathlib.Path, help='engines.json to check'
 parser.add_argument('--modules', type=pathlib.Path, help='Directory with Robust.Client.WebView_*.zip and .zip.sig')
 parser.add_argument('--module-catalog', type=pathlib.Path, help='modules.json to check')
 parser.add_argument('--official', type=pathlib.Path, help='Official robust-builds manifest.json')
+parser.add_argument('--updates-branch', default='updates',
+                    help='Branch the APK reads its catalogues from. Only a staging build uses another one.')
+parser.add_argument('--rollback', action='store_true', help='Accept a 299.2.2 package without the shim (rolling back to an older package)')
 parser.add_argument('--allow-version', action='append', default=[], help='Expected concrete engine version (repeatable)')
 args = parser.parse_args()
 failures = []
@@ -161,8 +164,9 @@ if args.apk:
         sources = json.loads(archive.read('assets/update-sources.json'))
         check(bool(sources.get('moduleManifest')), 'update-sources.json has a moduleManifest')
         urls = [sources['engineManifest'], sources.get('moduleManifest', ''), *sources['apkManifests'].values()]
-        check(all(u.startswith('https://raw.githubusercontent.com/jknpj/SS14-Android/updates/') for u in urls),
-              'update-sources.json points at jknpj/SS14-Android (updates branch)')
+        prefix = f'https://raw.githubusercontent.com/jknpj/SS14-Android/{args.updates_branch}/'
+        check(all(u.startswith(prefix) for u in urls),
+              f'update-sources.json points at jknpj/SS14-Android ({args.updates_branch} branch)')
         scan_archive(archive, 'APK', True)
         # A public APK has one launcher activity and none of the WebView spike's.
         check(len(re.findall(r'^launchable-activity:', badging, re.MULTILINE)) == 1, 'exactly one launchable activity')
@@ -200,9 +204,10 @@ if args.engines:
             has_shim = (b'OsWindowPosCommand' in client and b'TextInputGate' in client
                         and 'ROBUST_ANDROID_SINGLE_WINDOW'.encode('utf-16-le') in client)
             # The single-window shim belongs to 299.2.2 (the OpenDream engine) and to no other version.
-            check(has_shim == (metadata['version'] == '299.2.2'),
+            shim_expected = metadata['version'] == '299.2.2' and not args.rollback
+            check(has_shim == shim_expected or (args.rollback and not has_shim),
                   f"{archive_path.name}: single-window shim {'present' if has_shim else 'absent'}"
-                  f" ({'expected' if has_shim == (metadata['version'] == '299.2.2') else 'UNEXPECTED'})")
+                  f" ({'expected' if has_shim == shim_expected else 'UNEXPECTED'})")
 
 if args.modules:
     module_catalog = json.loads(args.module_catalog.read_text()) if args.module_catalog else {}
