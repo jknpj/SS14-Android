@@ -7,7 +7,7 @@ I am developing the port in three directions: server compatibility, Android clie
 - Play through and record a full round: joining, character, movement, inventory, interactions, chat, death/observing, reconnecting.
 - Check on devices the joystick, gestures, item selection, keyboard and full-screen restoration.
 - Close the ImageSharp vulnerability while keeping compatibility and licence terms.
-- Run 0.13.0 on a device or emulator: nothing from this fork has been started yet. Start with login, one server per supported engine, and the APK update through the system installer.
+- Run 0.13.0 on more devices and emulators. Start with login, one server per supported engine, and the APK update through the system installer.
 
 ## Compatibility
 

@@ -2,7 +2,7 @@ English | [Português (Brasil)](pt-BR/install.md)
 
 # Installation and controls
 
-> **Status:** this fork's APK has been verified statically (signature, manifest, contents) and run on one phone (Poco X7 Pro, Mali-G720), where one server (Dumont Station, engine 293.0.6) reached the lobby. The checklist at the end of this page is still to be done.
+> **Status:** this fork's APK has been verified statically (signature, manifest, contents). The checklist at the end of this page is still to be done.
 
 Requirements: Android 8 / API 26+, ARM64 or x86-64, internet access and free space for engines and content. The amount depends on the server. [Platform limitations](compatibility.md).
 
@@ -10,7 +10,7 @@ Requirements: Android 8 / API 26+, ARM64 or x86-64, internet access and free spa
 
 1. Open [Releases](https://github.com/jknpj/SS14-Android/releases?q=android-host&expanded=true) and choose the latest `android-host-*`.
 2. Download `arm64-coreclr.apk` for ARM64 or `x64-coreclr.apk` for x86-64.
-3. Optionally check the signature: `apksigner verify --print-certs` must report the certificate SHA-256 digest `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`. Allow installation from the browser/file manager and install the APK. A release with the same signature installs over the previous one. Builds from CibargStar/SS14-Android (0.12.0-dev and earlier) are signed with a different key, so Android will not update them in place: uninstall the old app first (this deletes its data).
+3. Optionally check the signature: `apksigner verify --print-certs` must report the certificate SHA-256 digest `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`. Allow installation from the browser/file manager and install the APK. A release with the same signature installs over the previous one. If Android reports a signature conflict with an older package, uninstall that package first (this deletes its data).
 4. Open Space Station 14, sign in to your account, choose a server from the hub or enter an address.
 5. Wait for the engine and content to download. There are no engines in the APK; on re-entry only changed packages are downloaded. A separate game archive and a local server are not needed.
 

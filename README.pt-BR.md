@@ -10,19 +10,18 @@ Um port **não oficial** de Space Station 14 para Android, baseado no **SS14.Lau
 
 **Mantenedor:** [jknpj](https://github.com/jknpj). **Autor original:** [CibargStar](https://github.com/CibargStar), que escreveu o port até a versão 0.12.0-dev; a adaptação móvel inicial é de SolomonNumb1 e Ixee24 (veja [patches/README.md](patches/README.md)). Este fork atualiza os motores suportados, troca as chaves de assinatura pelas suas próprias e compila o APK em modo Release. Não tem nenhuma ligação com a Space Wizards.
 
-**Alfa experimental.** O objetivo é conectar em qualquer servidor. Hoje há 11 versões de motor suportadas; o suporte a todos os forks e uma rodada completa de jogo não foram verificados. **Até agora só foram testados um celular e um servidor** (veja [Teste](#teste-procuramos-testadores)). [Compatibilidade](docs/compatibility.md) (em inglês).
+**Alfa experimental.** O objetivo é conectar em qualquer servidor. Hoje há 11 versões de motor suportadas; o suporte a todos os forks e uma rodada completa de jogo não foram verificados. Relatos de testadores são bem-vindos (veja [Teste](#teste-procuramos-testadores)). [Compatibilidade](docs/compatibility.md) (em inglês).
 
 ## Teste (procuramos testadores)
 
-Esta é uma **pré-versão** e precisa de testadores. Até agora ela foi verificada em um celular (um Poco X7 Pro com GPU Mali-G720) e em um servidor (Dumont Station, Brasil), que chegou ao lobby com o motor 293.0.6. O resto não foi testado.
+Esta é uma **pré-versão** e precisa de testadores.
 
-1. **Desinstale primeiro o app antigo do CibargStar.** Ele é assinado com outra chave, então o Android não instala este por cima (desinstalar apaga os dados dele).
-2. Baixe o APK da [pré-versão 0.13.0](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.13.0): `SS14-Android-0.13.0-arm64-coreclr.apk` para quase todos os celulares, ou `SS14-Android-0.13.0-x64-coreclr.apk` para emuladores. Permita a instalação pelo navegador ou gerenciador de arquivos quando o Android pedir. [Detalhes da instalação](docs/pt-BR/install.md).
-3. Abra o app, entre na sua conta e escolha um servidor no hub, como de costume.
+1. Baixe o APK da [pré-versão 0.13.0](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.13.0): `SS14-Android-0.13.0-arm64-coreclr.apk` para quase todos os celulares, ou `SS14-Android-0.13.0-x64-coreclr.apk` para emuladores. Permita a instalação pelo navegador ou gerenciador de arquivos quando o Android pedir. [Detalhes da instalação](docs/pt-BR/install.md).
+2. Abra o app, entre na sua conta e escolha um servidor no hub, como de costume.
 
 O que esperar: a primeira conexão baixa o motor do servidor e depois o conteúdo dele, o que pode demorar (servidores baseados em conteúdo Goob são grandes). As conexões seguintes reaproveitam o que já foi baixado.
 
-Problema conhecido: em algumas GPUs Mali, alguns shaders personalizados podem aparecer de forma simples.
+Problema conhecido: em algumas GPUs Mali, alguns shaders personalizados podem aparecer de forma simples. Um shader que não compila não encerra mais o jogo: o motor tenta de novo uma vez e, se falhar, desenha o shader como um sprite simples. Essa correção está nos 11 motores.
 
 Para contar como foi, abra um [relatório de dispositivo](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (pode escrever em português). Para anexar um log, abra Options no app e use "Open log directory": ele monta um zip e abre o menu de compartilhamento. **O zip contém o nome da sua conta do SS14 e os endereços dos servidores (sem senha), e as issues são públicas**; só anexe se estiver tudo bem para você. Se preferir, diga na issue que pode enviar o log em particular.
 

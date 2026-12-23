@@ -2,7 +2,7 @@
 
 # Instalação e controles
 
-> **Situação:** o APK deste fork foi verificado de forma estática (assinatura, manifesto, conteúdo) e executado em um celular (Poco X7 Pro, Mali-G720), onde um servidor (Dumont Station, motor 293.0.6) chegou ao lobby. A lista de verificação no fim desta página ainda não foi feita.
+> **Situação:** o APK deste fork foi verificado de forma estática (assinatura, manifesto, conteúdo). A lista de verificação no fim desta página ainda não foi feita.
 
 Requisitos: Android 8 / API 26+, ARM64 ou x86-64, acesso à internet e espaço livre para motores e conteúdo. O espaço depende do servidor. [Limitações da plataforma](../compatibility.md) (em inglês).
 
@@ -10,7 +10,7 @@ Requisitos: Android 8 / API 26+, ARM64 ou x86-64, acesso à internet e espaço l
 
 1. Abra as [Releases](https://github.com/jknpj/SS14-Android/releases?q=android-host&expanded=true) e escolha o `android-host-*` mais recente.
 2. Baixe o `arm64-coreclr.apk` para ARM64 ou o `x64-coreclr.apk` para x86-64.
-3. Opcionalmente, confira a assinatura: `apksigner verify --print-certs` deve mostrar o certificado com SHA-256 `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`. Permita a instalação pelo navegador ou gerenciador de arquivos e instale o APK. Uma versão com a mesma assinatura se instala por cima da anterior. As versões de CibargStar/SS14-Android (0.12.0-dev e anteriores) são assinadas com outra chave, então o Android não as atualiza no lugar: desinstale o app antigo primeiro (isso apaga os dados dele).
+3. Opcionalmente, confira a assinatura: `apksigner verify --print-certs` deve mostrar o certificado com SHA-256 `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`. Permita a instalação pelo navegador ou gerenciador de arquivos e instale o APK. Uma versão com a mesma assinatura se instala por cima da anterior. Se o Android informar um conflito de assinatura com um pacote mais antigo, desinstale esse pacote primeiro (isso apaga os dados dele).
 4. Abra o Space Station 14, entre na sua conta e escolha um servidor no hub ou digite um endereço.
 5. Aguarde o download do motor e do conteúdo. Não há motores dentro do APK; ao entrar de novo, só os pacotes que mudaram são baixados. Não é preciso um arquivo separado do jogo nem um servidor local.
 

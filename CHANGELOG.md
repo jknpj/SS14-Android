@@ -1,16 +1,23 @@
 # Changes
 
+## Engine hotfix 2: the shader fail-soft in the other 10 engines ([android-engines-20261223-3](https://github.com/jknpj/SS14-Android/releases/tag/android-engines-20261223-3))
+
+No APK change.
+
+- The same Android shader fail-soft as hotfix 1 (retry once with array constructor initialisers expanded, otherwise fall back to the default sprite shader; engine-internal shaders under `/Shaders/Internal/` never get the fallback) is now in the other 10 engines: 284.0.10, 289.0.10, 291.0.7, 297.0.3, 297.0.4, 298.0.3, 299.1.1, 299.2.1, 299.2.2 and 299.3.0. All 11 engines carry it now.
+- The packages are rebuilt from the exact official tags with the patches of commit `9883a24` and signed with the fork's key. The catalogue (`updates` commit `24aeb86`) points them at the new release. An installed engine is replaced on the next connect because its signature changed; 293.0.6 and the 27 redirects are unchanged.
+
 ## Engine hotfix 1: 293.0.6 rebuilt ([android-engines-20261223-2](https://github.com/jknpj/SS14-Android/releases/tag/android-engines-20261223-2))
 
-No APK change. Not run on a device.
+No APK change.
 
 - On Android, a content shader that does not compile on the phone's GPU no longer ends the game start. The engine logs the error, retries once with array constructor initialisers expanded into element assignments, and otherwise falls back to the default sprite shader, which renders as a plain sprite. The log names the shader and the path taken. The trigger was a Goobstation-derived shader rejected by an ARM Mali GLES driver.
 - Engine-internal shaders under `/Shaders/Internal/` (field of view, lighting, walls) are excluded: they never get the fallback and still fail loudly.
-- 293.0.6 is rebuilt and signed again, and its catalogue entry points at the new release. An installed 293.0.6 is replaced on the next connect because its signature changed. The other 10 engines are unchanged; the patch change is in all 11 per-version patches and in the base patch, and they will carry it at their next rebuild.
+- 293.0.6 is rebuilt and signed again, and its catalogue entry points at the new release. An installed 293.0.6 is replaced on the next connect because its signature changed. The other 10 engines were unchanged in this release (rolled out to the other 10 in hotfix 2 below); the patch change is in all 11 per-version patches and in the base patch.
 
 ## Engine catalogue update, 23 December 2026 ([android-engines-20261223-1](https://github.com/jknpj/SS14-Android/releases/tag/android-engines-20261223-1))
 
-No APK change: the 0.13.0 app reads the catalogue at run time. Not run on a device.
+No APK change: the 0.13.0 app reads the catalogue at run time.
 
 - Six more engines are published, signed with the fork's key: 284.0.10, 289.0.10, 291.0.7, 293.0.6, 299.1.1 and 299.2.1 (11 in total). In a hub snapshot they raise the resolved servers from 62 to 99 and the players from 1,237 to 1,548 of 2,010; see [compatibility](docs/compatibility.md).
 - The catalogue now has 27 official redirects. Servers on revoked builds such as 293.0.0 to 293.0.5 are served through the official redirect to 293.0.6; the revoked binaries are not built or published.
@@ -18,10 +25,10 @@ No APK change: the 0.13.0 app reads the catalogue at run time. Not run on a devi
 
 ## [0.13.0](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.13.0)
 
-First release of the jknpj fork. Not run on a device yet; see [validation](docs/current-validation.md).
+First release of the jknpj fork; see [validation](docs/current-validation.md).
 
 - Supported engines are now 297.0.3  297.0.4  298.0.3  299.2.2  299.3.0 (exact upstream tags with the Android patch rebased onto each). The 17 engines of 0.12.0-dev are revoked upstream and are no longer published.
-- New trust root: the engine channel Ed25519 key and the APK signing certificate were replaced by this fork's own (certificate SHA-256 `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`). Existing installs of CibargStar's builds cannot be updated in place; uninstall them first.
+- New trust root: the engine channel Ed25519 key and the APK signing certificate were replaced by this fork's own (certificate SHA-256 `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`). A package signed with a different key cannot be updated in place.
 - The launcher refuses an engine version that the official engine manifest marks `insecure` (redirects included) and fails closed: the last good copy of the official manifest is saved, used for up to 7 days when a fetch fails, and without a usable copy the engine does not start.
 - Update and catalogue URLs point at jknpj/SS14-Android (`updates` branch and Releases).
 - The APK is built in Release mode (`debuggable` is false), as a plain APK without profiled AOT, signed with the fork's keystore (v2/v3). Version code 15.

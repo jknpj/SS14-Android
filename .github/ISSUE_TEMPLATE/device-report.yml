@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing! One phone and one server have been checked so far, so every report helps, whether it worked or not.
+        Thanks for testing! Every report helps, whether it worked or not.
 
         Reports in Portuguese are welcome. / Relatórios em português são bem-vindos.
 
@@ -15,7 +15,7 @@ body:
     id: phone
     attributes:
       label: Phone model
-      placeholder: Poco X7 Pro
+      placeholder: Pixel 8
     validations:
       required: true
   - type: input
@@ -30,7 +30,7 @@ body:
     attributes:
       label: GPU (optional)
       description: If you know it. You can find it in Settings, or with an app such as CPU-Z.
-      placeholder: ARM Mali-G720
+      placeholder: Adreno 740
   - type: input
     id: apk
     attributes:
@@ -44,7 +44,7 @@ body:
     attributes:
       label: Server name and engine version
       description: Only if the app shows them. Do not post addresses of private servers.
-      placeholder: Dumont Station, 293.0.6
+      placeholder: Server name, 293.0.6
   - type: dropdown
     id: result
     attributes:

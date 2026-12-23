@@ -2,7 +2,7 @@
 
 ## 0.13.0, 22 December 2026 (this fork)
 
-**Device testing so far: one phone (Poco X7 Pro, Mali-G720) and one server (Dumont Station, Brazil), which reached the lobby with the hotfixed 293.0.6 engine.** Nothing else has been run on a device or an emulator. Everything in the table below is static or CI evidence.
+Everything in the table below is static or CI evidence. Reports from real devices are welcome (see the README).
 
 | Check | Result |
 | --- | --- |
