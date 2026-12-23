@@ -1,34 +1,45 @@
-name: Ошибка Android-порта
-description: Сбой, несовместимость сервера или проблема управления
+name: Bug report
+description: A bug in the launcher or the app (login, hub, downloads, settings, UI). To say how it runs on your phone or server, use the Device report form instead.
+title: "[Bug] "
+labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a bug in the launcher or the app: login, the hub, downloads, settings or the interface. If you only want to tell us whether the app works on your phone or on a server, please use the **Device report** form instead.
+
+        Reports in Portuguese are welcome. / Relatórios em português são bem-vindos.
+
+        **Privacy warning about logs.** The log zip exported from the app contains your SS14 account name and the addresses of the servers you connected to (no password). This issue is public. Only attach the log if you are fine with that being public. Otherwise leave the log field empty and say in the issue that you can share it privately.
   - type: input
     id: version
     attributes:
-      label: Версия APK
-      placeholder: 0.12.0-dev, arm64-coreclr
+      label: APK version
+      placeholder: 0.13.0, arm64-coreclr
     validations:
       required: true
   - type: input
     id: device
     attributes:
-      label: Устройство и Android
-      placeholder: Модель устройства, версия Android
+      label: Device and Android
+      placeholder: Phone model, Android version
     validations:
       required: true
   - type: input
     id: server
     attributes:
-      label: Сервер и версия движка
-      description: Для проблемы подключения; не публикуйте приватные адреса.
+      label: Server and engine version
+      description: If the problem happens when connecting. Do not post addresses of private servers.
   - type: textarea
     id: steps
     attributes:
-      label: Как воспроизвести
-      description: Шаги, ожидаемое поведение и фактический результат.
+      label: Steps to reproduce
+      description: The steps, the expected behaviour and what actually happened.
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Логи и снимки
-      description: Приложите файл лога без токенов и личных данных; для crash полезен adb logcat.
+      label: Logs and screenshots (optional)
+      description: |
+        In the app, open Options and use "Open log directory". It builds a zip and opens the share sheet. Drag the zip or screenshots here only if you accept that the zip contains your account name and server addresses and that this page is public. For a crash, `adb logcat` is also useful.
