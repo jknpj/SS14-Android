@@ -1,0 +1,4299 @@
+diff --git a/Robust.Client.IntegrationTests/UserInterface/MobileControlsTest.cs b/Robust.Client.IntegrationTests/UserInterface/MobileControlsTest.cs
+new file mode 100644
+index 0000000..4fe8944
+--- /dev/null
++++ b/Robust.Client.IntegrationTests/UserInterface/MobileControlsTest.cs
+@@ -0,0 +1,485 @@
++using System;
++using System.Linq;
++using System.Numerics;
++using NUnit.Framework;
++using Robust.Client.Input;
++using Robust.Client.UserInterface;
++using Robust.Client.UserInterface.Controls;
++using Robust.Client.UserInterface.Mobile;
++using Robust.Shared.Input;
++using Robust.Shared.IoC;
++using Robust.Shared.Map;
++using Robust.Shared.Maths;
++
++namespace Robust.UnitTesting.Client.UserInterface;
++
++/// <summary>The on-screen thumbstick keys and the draggable "UI" button.</summary>
++[TestFixture]
++[NonParallelizable]
++public sealed class MobileControlsTest : RobustUnitTest
++{
++    public override UnitTestProject Project => UnitTestProject.Client;
++
++    [OneTimeSetUp]
++    public void Setup()
++    {
++        IoCManager.Resolve<IUserInterfaceManagerInternal>().InitializeTesting();
++    }
++
++    private long _now;
++
++    [SetUp]
++    public void SetUp()
++    {
++        _now = 10_000;
++        VirtualThumbstick.Clock = () => _now;
++    }
++
++    [TearDown]
++    public void TearDown()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = null;
++        ThumbstickKeys.ResetForTests();
++        VirtualThumbstick.Clock = () => System.Environment.TickCount64;
++    }
++
++    // --- which keys
++
++    [Test]
++    public void SpaceStationStickUsesWasd()
++    {
++        var keys = ThumbstickKeys.For(false);
++
++        Assert.That(keys.Select(k => k.Key), Is.EquivalentTo(new[] { Keyboard.Key.W, Keyboard.Key.A, Keyboard.Key.S, Keyboard.Key.D }));
++    }
++
++    [Test]
++    public void OpenDreamStickUsesTheArrowKeysThatEverySkinMacroSetBinds()
++    {
++        var keys = ThumbstickKeys.For(true);
++
++        Assert.That(keys.Select(k => k.Key), Is.EquivalentTo(new[] { Keyboard.Key.Up, Keyboard.Key.Left, Keyboard.Key.Down, Keyboard.Key.Right }));
++        Assert.That(keys.Single(k => k.Key == Keyboard.Key.Up).Direction, Is.EqualTo(StickDirection.Up));
++        Assert.That(keys.Single(k => k.Key == Keyboard.Key.Left).Direction, Is.EqualTo(StickDirection.Left));
++        Assert.That(keys.Single(k => k.Key == Keyboard.Key.Down).Direction, Is.EqualTo(StickDirection.Down));
++        Assert.That(keys.Single(k => k.Key == Keyboard.Key.Right).Direction, Is.EqualTo(StickDirection.Right));
++    }
++
++    [Test]
++    public void TheOpenDreamClientAssemblyIsRecognisedOnlyWhenLoaded()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = null;
++
++        Assert.That(ThumbstickKeys.IsOpenDream(), Is.False, "this test process has no OpenDream client");
++
++        ThumbstickKeys.ForceOpenDreamForTests = true;
++        Assert.That(ThumbstickKeys.IsOpenDream(), Is.True);
++    }
++
++    private static VirtualThumbstick NewStick()
++    {
++        var stick = new VirtualThumbstick { Radius = 75, KnobRadius = 32, Deadzone = 10 };
++        stick.SetSize = new Vector2(170, 170);
++        return stick;
++    }
++
++    [Test]
++    public void OpenDreamStickPressesArrowKeysThroughTheKeyboardPath()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = true;
++        var stick = NewStick();
++
++        stick.PressForTests(new Vector2(60, 0)); // right
++
++        Assert.That(stick.ActiveKeys, Is.EquivalentTo(new[] { Keyboard.Key.Right }));
++
++        stick.ReleaseStick();
++        Assert.That(stick.ActiveKeys, Is.Empty);
++    }
++
++    [Test]
++    public void OpenDreamStickHoldsTwoArrowsForADiagonal()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = true;
++        var stick = NewStick();
++
++        stick.PressForTests(new Vector2(45, -45)); // up right
++
++        Assert.That(stick.ActiveKeys, Is.EquivalentTo(new[] { Keyboard.Key.Up, Keyboard.Key.Right }));
++        stick.ReleaseStick();
++    }
++
++    [Test]
++    public void SpaceStationStickStillPressesWasd()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = false;
++        var stick = NewStick();
++
++        stick.PressForTests(new Vector2(0, -60)); // up
++
++        Assert.That(stick.ActiveKeys, Is.EquivalentTo(new[] { Keyboard.Key.W }));
++        stick.ReleaseStick();
++    }
++
++    [Test]
++    public void SwitchingTheKeySetReleasesTheOldKeys()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = false;
++        var stick = NewStick();
++        stick.PressForTests(new Vector2(60, 0));
++        Assert.That(stick.ActiveKeys, Is.EquivalentTo(new[] { Keyboard.Key.D }));
++
++        ThumbstickKeys.ForceOpenDreamForTests = true;
++        stick.OnTouchMove(1, stick.Size / 2f + new Vector2(61, 0));
++
++        Assert.That(stick.ActiveKeys, Is.EquivalentTo(new[] { Keyboard.Key.Right }), "no W/A/S/D key is left held");
++        stick.ReleaseStick();
++    }
++
++    // --- moving the stick (long press, then drag)
++
++    [Test]
++    public void ARestingFingerPicksTheStickUpOnlyAfterTheHold()
++    {
++        var stick = NewStick();
++        stick.PressForTests(new Vector2(2, 1)); // inside the dead zone
++
++        _now += VirtualThumbstick.HoldToMoveMs - 1;
++        stick.TickForTests(_now);
++        Assert.That(stick.IsMoving, Is.False, "not yet");
++
++        _now += 1;
++        stick.TickForTests(_now);
++        Assert.That(stick.IsMoving, Is.True);
++        stick.ReleaseStick();
++    }
++
++    [Test]
++    public void SteeringNeverTurnsIntoAMoveEvenIfTheFingerThenRests()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = true;
++        var stick = NewStick();
++        stick.PressForTests(new Vector2(60, 0)); // steering right at once
++
++        _now += 5000;
++        stick.TickForTests(_now);
++        Assert.That(stick.IsMoving, Is.False);
++        Assert.That(stick.ActiveKeys, Is.EquivalentTo(new[] { Keyboard.Key.Right }), "still walking");
++
++        // Back to the centre and resting: this press already steered, so it stays a steering press.
++        stick.MoveForTests(Vector2.Zero);
++        _now += 5000;
++        stick.TickForTests(_now);
++        Assert.That(stick.IsMoving, Is.False);
++        stick.ReleaseStick();
++    }
++
++    [Test]
++    public void ALongPressThatMovesPastTheDeadZoneIsSteeringNotAMove()
++    {
++        var stick = NewStick();
++        stick.PressForTests(new Vector2(2, 0));
++        stick.MoveForTests(new Vector2(30, 0)); // a deliberate push before the hold is up
++
++        _now += 5000;
++        stick.TickForTests(_now);
++
++        Assert.That(stick.IsMoving, Is.False);
++        stick.ReleaseStick();
++    }
++
++    [Test]
++    public void WhileMovingTheFingerDragsTheStickAndSteersNothing()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = true;
++        var stick = NewStick();
++        var positions = new System.Collections.Generic.List<Vector2>();
++        var ended = 0;
++        stick.MoveDragged += p => positions.Add(p);
++        stick.MoveEnded += () => ended++;
++
++        stick.PressForTests(new Vector2(3, 2));
++        _now += VirtualThumbstick.HoldToMoveMs;
++        stick.TickForTests(_now);
++        stick.MoveForTests(new Vector2(53, 52)); // a long way, in what would be steering range
++
++        Assert.That(stick.ActiveKeys, Is.Empty, "no key is held while the stick is carried");
++        // The finger keeps its grab point: it moved by (50, 50), so the stick's top left moves by that much.
++        Assert.That(positions, Is.EqualTo(new[] { new Vector2(50, 50) }));
++        Assert.That(ended, Is.EqualTo(0));
++
++        stick.OnTouchUp(1);
++        Assert.That(ended, Is.EqualTo(1));
++        Assert.That(stick.IsMoving, Is.False);
++        Assert.That(stick.IsPressed, Is.False);
++    }
++
++    [Test]
++    public void AfterTheDropTheStickSteersAgain()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = true;
++        var stick = NewStick();
++        stick.PressForTests(Vector2.Zero);
++        _now += VirtualThumbstick.HoldToMoveMs;
++        stick.TickForTests(_now);
++        stick.OnTouchUp(1);
++
++        stick.PressForTests(new Vector2(60, 0));
++
++        Assert.That(stick.IsMoving, Is.False);
++        Assert.That(stick.ActiveKeys, Is.EquivalentTo(new[] { Keyboard.Key.Right }));
++        stick.ReleaseStick();
++    }
++
++    [Test]
++    public void AStickPositionIsSavedAsFractionsKeptOnScreenAndFallsBackWhenBad()
++    {
++        var size = new Vector2(170, 170);
++        var screen = new Vector2(1000, 500);
++        var fallback = new Vector2(35, 300);
++
++        var saved = UiButtonPlacement.Format(new Vector2(415, 165), screen, size);
++        Assert.That(StickPositionPlacement.Resolve(saved, screen, size, fallback).X, Is.EqualTo(415).Within(0.5f));
++        Assert.That(StickPositionPlacement.Resolve(saved, new Vector2(2000, 1000), size, fallback).X, Is.GreaterThan(415));
++        Assert.That(StickPositionPlacement.Resolve("", screen, size, fallback), Is.EqualTo(fallback));
++        Assert.That(StickPositionPlacement.Resolve("junk", screen, size, fallback), Is.EqualTo(fallback));
++        Assert.That(StickPositionPlacement.Resolve(null, screen, size, new Vector2(5000, 5000)), Is.EqualTo(new Vector2(830, 330)), "fallback too is kept on screen");
++        Assert.That(StickPositionPlacement.Resolve("9,9", screen, size, fallback), Is.EqualTo(new Vector2(830, 330)));
++    }
++
++    [Test]
++    public void OpenDreamAndOtherServersKeepTheirOwnStickPosition()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = true;
++        Assert.That(MobileControlsOverlay.StickCVar().Name, Is.EqualTo("mobile.joystick_position_opendream"));
++
++        ThumbstickKeys.ForceOpenDreamForTests = false;
++        Assert.That(MobileControlsOverlay.StickCVar().Name, Is.EqualTo("mobile.joystick_position"));
++    }
++
++    [Test]
++    public void TheResetButtonPutsEveryControlBack()
++    {
++        var cfg = IoCManager.Resolve<Robust.Shared.Configuration.IConfigurationManager>();
++        cfg.SetCVar(Robust.Shared.CVars.MobileUiButtonPosition, "0.5,0.5");
++        cfg.SetCVar(Robust.Shared.CVars.MobileJoystickPosition, "0.1,0.1");
++        cfg.SetCVar(Robust.Shared.CVars.MobileJoystickPositionOpenDream, "0.2,0.2");
++
++        MobileControlsOverlay.ResetControlPositions(cfg);
++
++        Assert.That(cfg.GetCVar(Robust.Shared.CVars.MobileUiButtonPosition), Is.Empty);
++        Assert.That(cfg.GetCVar(Robust.Shared.CVars.MobileJoystickPosition), Is.Empty);
++        Assert.That(cfg.GetCVar(Robust.Shared.CVars.MobileJoystickPositionOpenDream), Is.Empty);
++    }
++
++    // --- where the stick goes
++
++    [Test]
++    public void OpenDreamStickSitsOverTheBottomLeftOfTheMap()
++    {
++        var map = new UIBox2(440, 0, 1140, 700);
++        var size = new Vector2(170, 170);
++        var usual = new Vector2(35, 300);
++
++        var position = ThumbstickKeys.Placement(map, size, new Vector2(1568, 705), 12, usual);
++
++        Assert.That(position, Is.EqualTo(new Vector2(452, 700 - 170 - 12)));
++        Assert.That(position.X, Is.GreaterThan(map.Left), "not over the left pane");
++    }
++
++    [Test]
++    public void WithoutAMapTheStickKeepsItsUsualPlaceAndStaysOnScreen()
++    {
++        var size = new Vector2(170, 170);
++
++        Assert.That(ThumbstickKeys.Placement(null, size, new Vector2(1568, 705), 12, new Vector2(35, 300)), Is.EqualTo(new Vector2(35, 300)));
++        Assert.That(ThumbstickKeys.Placement(null, size, new Vector2(1568, 705), 12, new Vector2(5000, 5000)), Is.EqualTo(new Vector2(1568 - 170, 705 - 170)));
++    }
++
++    // --- finding OpenDream
++
++    [Test]
++    public void TheLoadedAssembliesAreEnumeratedOnceNotEveryFrame()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = null;
++        ThumbstickKeys.ResetForTests();
++        ThumbstickKeys.LoadedAssemblyNames = () => new string?[] { "System", "Content.Client" };
++
++        for (var i = 0; i < 10_000; i++)
++            ThumbstickKeys.IsOpenDream();
++
++        Assert.That(ThumbstickKeys.ScanCount, Is.EqualTo(1));
++        Assert.That(ThumbstickKeys.IsOpenDream(), Is.False);
++    }
++
++    [Test]
++    public void OpenDreamLoadedLaterIsStillNoticed()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = null;
++        ThumbstickKeys.ResetForTests();
++        ThumbstickKeys.LoadedAssemblyNames = () => new string?[] { "System", "Content.Client" };
++        Assert.That(ThumbstickKeys.IsOpenDream(), Is.False);
++
++        ThumbstickKeys.Note("SomethingElse");
++        Assert.That(ThumbstickKeys.IsOpenDream(), Is.False, "another assembly does not count");
++
++        ThumbstickKeys.Note("OpenDreamClient");
++        Assert.That(ThumbstickKeys.IsOpenDream(), Is.True);
++        Assert.That(ThumbstickKeys.ScanCount, Is.EqualTo(1), "and it did not need another scan");
++    }
++
++    [Test]
++    public void OpenDreamAlreadyLoadedAtTheFirstQuestionIsFound()
++    {
++        ThumbstickKeys.ForceOpenDreamForTests = null;
++        ThumbstickKeys.ResetForTests();
++        ThumbstickKeys.LoadedAssemblyNames = () => new string?[] { "System", "OpenDreamClient" };
++
++        Assert.That(ThumbstickKeys.IsOpenDream(), Is.True);
++    }
++
++    // --- the UI button
++
++    [Test]
++    public void ADefaultUiButtonIsAtTheMapTopLeftNotTheMapCentre()
++    {
++        var map = new UIBox2(440, 0, 1140, 700);
++        var size = DraggableUiButton.ButtonSize;
++        var screen = new Vector2(1568, 705);
++
++        var withMap = UiButtonPlacement.Resolve("", screen, size, map, 8);
++        var without = UiButtonPlacement.Resolve(null, screen, size, null, 8);
++
++        Assert.That(withMap, Is.EqualTo(new Vector2(448, 8)));
++        Assert.That(without, Is.EqualTo(new Vector2((1568 - 44) / 2f, 8)), "no map (SS14): where it has always been, the top centre");
++    }
++
++    [Test]
++    public void AnSs14PlayerWithNothingSavedKeepsTheTopCentreAfterTheUpdate()
++    {
++        // An existing config has no saved position (the cvar is new and empty). It must not be read as "corner".
++        var size = DraggableUiButton.ButtonSize;
++        var screen = new Vector2(2400, 1080);
++
++        var position = UiButtonPlacement.Resolve("", screen, size, null, 8);
++
++        Assert.That(position.X, Is.EqualTo((2400 - size.X) / 2f));
++        Assert.That(position.Y, Is.EqualTo(8));
++    }
++
++    [Test]
++    public void ASavedUiButtonPositionIsKeptAndScalesWithTheScreen()
++    {
++        var size = DraggableUiButton.ButtonSize;
++        var saved = UiButtonPlacement.Format(new Vector2(200, 100), new Vector2(1000, 500), size);
++
++        var sameScreen = UiButtonPlacement.Resolve(saved, new Vector2(1000, 500), size, null, 8);
++        var biggerScreen = UiButtonPlacement.Resolve(saved, new Vector2(2000, 1000), size, null, 8);
++
++        Assert.That(sameScreen.X, Is.EqualTo(200).Within(0.5f));
++        Assert.That(sameScreen.Y, Is.EqualTo(100).Within(0.5f));
++        Assert.That(biggerScreen.X, Is.GreaterThan(sameScreen.X));
++        Assert.That(biggerScreen.X + size.X, Is.LessThanOrEqualTo(2000));
++    }
++
++    [TestCase("")]
++    [TestCase("nonsense")]
++    [TestCase("1,2,3")]
++    [TestCase("NaN,0")]
++    [TestCase("a,b")]
++    public void ABadSavedValueFallsBackToTheDefault(string bad)
++    {
++        var size = DraggableUiButton.ButtonSize;
++        var screen = new Vector2(1000, 500);
++
++        Assert.That(UiButtonPlacement.Resolve(bad, screen, size, null, 8), Is.EqualTo(UiButtonPlacement.Resolve(null, screen, size, null, 8)));
++    }
++
++    [Test]
++    public void ADefaultUiButtonPositionIsClampedOnScreenToo()
++    {
++        var size = DraggableUiButton.ButtonSize;
++
++        // A map rectangle that starts beyond the screen must not put the button off it.
++        var position = UiButtonPlacement.Resolve(null, new Vector2(1000, 500), size, new UIBox2(5000, 4000, 6000, 5000), 8);
++
++        Assert.That(position, Is.EqualTo(new Vector2(1000 - 44, 500 - 36)));
++    }
++
++    [Test]
++    public void ASavedUiButtonPositionIsClampedOnScreen()
++    {
++        var size = DraggableUiButton.ButtonSize;
++        var screen = new Vector2(1000, 500);
++
++        var position = UiButtonPlacement.Resolve("5,-3", screen, size, null, 8);
++
++        Assert.That(position, Is.EqualTo(new Vector2(1000 - 44, 0)));
++    }
++
++    private static GUIBoundKeyEventArgs Down(Vector2 relative, BoundKeyFunction? function = null) =>
++        new(function ?? EngineKeyFunctions.UIClick, BoundKeyState.Down, default, true, relative, relative);
++
++    private static GUIMouseMoveEventArgs Move(Control source, Vector2 global) =>
++        new(Vector2.Zero, source, global, default, global, global);
++
++    [Test]
++    public void AShortTapPressesTheButtonAndDoesNotMoveIt()
++    {
++        var button = new DraggableUiButton();
++        var pressed = 0;
++        var dragged = 0;
++        button.Pressed += () => pressed++;
++        button.Dragged += _ => dragged++;
++
++        button.KeyBindDown(Down(new Vector2(10, 10)));
++        button.MouseMove(Move(button, new Vector2(13, 12))); // a wobble under the threshold
++        button.KeyBindUp(Down(new Vector2(10, 10)));
++
++        Assert.That(pressed, Is.EqualTo(1));
++        Assert.That(dragged, Is.EqualTo(0));
++    }
++
++    [Test]
++    public void DraggingMovesTheButtonAndDoesNotPressIt()
++    {
++        var button = new DraggableUiButton();
++        var pressed = 0;
++        var ended = 0;
++        Vector2? last = null;
++        button.Pressed += () => pressed++;
++        button.Dragged += position => last = position;
++        button.DragEnded += () => ended++;
++
++        button.KeyBindDown(Down(new Vector2(10, 10)));
++        button.MouseMove(Move(button, new Vector2(80, 60)));
++        button.MouseMove(Move(button, new Vector2(120, 90)));
++        button.KeyBindUp(Down(new Vector2(10, 10)));
++
++        Assert.That(pressed, Is.EqualTo(0));
++        Assert.That(ended, Is.EqualTo(1));
++        // The finger keeps its grab point on the button: top left = finger - where it was grabbed.
++        Assert.That(last, Is.EqualTo(new Vector2(110, 80)));
++        Assert.That(button.IsDragging, Is.False);
++    }
++
++    [Test]
++    public void OnlyThePrimaryClickDrivesTheButton()
++    {
++        var button = new DraggableUiButton();
++        var pressed = 0;
++        button.Pressed += () => pressed++;
++
++        button.KeyBindDown(Down(Vector2.One, EngineKeyFunctions.UIRightClick));
++        button.KeyBindUp(Down(Vector2.One, EngineKeyFunctions.UIRightClick));
++
++        Assert.That(pressed, Is.EqualTo(0));
++    }
++
++    [Test]
++    public void TheButtonKeepsItsNameForTheChatLayout()
++    {
++        // MobileServerUiAdapter finds it by this name to keep the chat dock clear of it.
++        Assert.That(new DraggableUiButton().Name, Is.EqualTo("MobileDisplayButton"));
++    }
++}
+diff --git a/Robust.Client.IntegrationTests/UserInterface/ShimActivationTest.cs b/Robust.Client.IntegrationTests/UserInterface/ShimActivationTest.cs
+new file mode 100644
+index 0000000..ae5b415
+--- /dev/null
++++ b/Robust.Client.IntegrationTests/UserInterface/ShimActivationTest.cs
+@@ -0,0 +1,124 @@
++using NUnit.Framework;
++using Robust.Client.Console;
++using Robust.Client.Graphics;
++using Robust.Client.UserInterface;
++using Robust.Client.UserInterface.Mobile;
++using Robust.Shared.Console;
++using Robust.Shared.IoC;
++
++namespace Robust.UnitTesting.Client.UserInterface;
++
++/// <summary>
++///     The single-window shim must change nothing for an SS14 server: on Android it is active only while an
++///     OpenDream game runs (or when the environment variable forces it).
++/// </summary>
++[TestFixture]
++[NonParallelizable]
++public sealed class ShimActivationTest : RobustUnitTest
++{
++    public override UnitTestProject Project => UnitTestProject.Client;
++
++    [TearDown]
++    public void TearDown()
++    {
++        SingleWindowPlatform.ForceForTests = null;
++        SingleWindowPlatform.ForceAndroidForTests = null;
++        SingleWindowPlatform.EnvironmentOverride = () => System.Environment.GetEnvironmentVariable("ROBUST_ANDROID_SINGLE_WINDOW");
++        ThumbstickKeys.ForceOpenDreamForTests = null;
++        ThumbstickKeys.ResetForTests();
++        TextInputGate.ForceAndroidForTests = null;
++    }
++
++    [TestCase(null, false, false)]
++    [TestCase(null, true, true)]
++    [TestCase("", false, false)]
++    [TestCase("auto", false, false)]
++    [TestCase("auto", true, true)]
++    [TestCase("nonsense", false, false)]
++    [TestCase("always", false, true)]
++    [TestCase("ALWAYS", false, true)]
++    [TestCase(" always ", false, true)]
++    [TestCase("never", true, false)]
++    [TestCase("Never", true, false)]
++    public void TheDecisionFollowsTheVariableAndOpenDream(string? env, bool openDream, bool expected)
++    {
++        Assert.That(SingleWindowPlatform.Decide(env, openDream), Is.EqualTo(expected));
++    }
++
++    private static void Android(bool openDream, string? env = null)
++    {
++        SingleWindowPlatform.ForceAndroidForTests = true;
++        SingleWindowPlatform.EnvironmentOverride = () => env;
++        ThumbstickKeys.ForceOpenDreamForTests = openDream;
++    }
++
++    [Test]
++    public void AnSs14ServerOnAndroidKeepsRealWindows()
++    {
++        Android(openDream: false);
++
++        Assert.That(SingleWindowPlatform.IsSingleWindow, Is.False);
++    }
++
++    [Test]
++    public void AnOpenDreamGameOnAndroidGetsThePanels()
++    {
++        Android(openDream: true);
++
++        Assert.That(SingleWindowPlatform.IsSingleWindow, Is.True);
++    }
++
++    [Test]
++    public void TheVariableForcesItBothWays()
++    {
++        Android(openDream: false, env: "always");
++        Assert.That(SingleWindowPlatform.IsSingleWindow, Is.True);
++
++        Android(openDream: true, env: "never");
++        Assert.That(SingleWindowPlatform.IsSingleWindow, Is.False);
++    }
++
++    [Test]
++    public void ADesktopNeverGetsItNotEvenWithOpenDreamOrTheVariable()
++    {
++        SingleWindowPlatform.ForceAndroidForTests = false;
++        SingleWindowPlatform.EnvironmentOverride = () => "always";
++        ThumbstickKeys.ForceOpenDreamForTests = true;
++
++        Assert.That(SingleWindowPlatform.IsSingleWindow, Is.False);
++
++        // And the real operating system of the test run (not Android) decides when nothing is forced.
++        SingleWindowPlatform.ForceAndroidForTests = null;
++        Assert.That(SingleWindowPlatform.IsSingleWindow, Is.EqualTo(System.OperatingSystem.IsAndroid()));
++    }
++
++    [Test]
++    public void TheKeyboardRuleOnlyAppliesWhileTheShimIsActive()
++    {
++        TextInputGate.ForceAndroidForTests = null;
++
++        Android(openDream: false);
++        Assert.That(TextInputGate.RequiresTouch, Is.False, "an SS14 server on Android keeps its keyboard behaviour");
++        Assert.That(TextInputGate.ShouldStartOnFocus, Is.True);
++
++        Android(openDream: true);
++        Assert.That(TextInputGate.RequiresTouch, Is.True);
++        Assert.That(TextInputGate.ShouldStartOnFocus, Is.False);
++    }
++
++    [Test]
++    public void TheWindowCommandAppearsOnceOpenDreamIsLoadedAndNeverOnSs14()
++    {
++        var host = (ClientConsoleHost) IoCManager.Resolve<IClientConsoleHost>();
++
++        // Start-up: the content is not loaded yet.
++        Android(openDream: false);
++        host.RegisterPlatformCommands();
++        Assert.That(host.AvailableCommands.ContainsKey("oswindowpos"), Is.False);
++
++        // The next refresh (a run level change) after OpenDream's assembly is loaded.
++        Android(openDream: true);
++        host.RegisterPlatformCommands();
++        Assert.That(host.AvailableCommands.ContainsKey("oswindowpos"), Is.True);
++    }
++}
+diff --git a/Robust.Client.IntegrationTests/UserInterface/TextInputGateTest.cs b/Robust.Client.IntegrationTests/UserInterface/TextInputGateTest.cs
+new file mode 100644
+index 0000000..20b246c
+--- /dev/null
++++ b/Robust.Client.IntegrationTests/UserInterface/TextInputGateTest.cs
+@@ -0,0 +1,243 @@
++using System.Numerics;
++using NUnit.Framework;
++using Robust.Client.UserInterface;
++using Robust.Client.UserInterface.Controls;
++using Robust.Shared.Input;
++using Robust.Shared.IoC;
++using Robust.Shared.Map;
++using Robust.Shared.Maths;
++
++namespace Robust.UnitTesting.Client.UserInterface;
++
++/// <summary>
++///     Android: a text control brings the soft keyboard up when the player touches it, not when the game gives it
++///     keyboard focus by itself (OpenDream does after every click). Other platforms are unchanged.
++/// </summary>
++[TestFixture]
++[NonParallelizable]
++public sealed class TextInputGateTest : RobustUnitTest
++{
++    public override UnitTestProject Project => UnitTestProject.Client;
++
++    private IUserInterfaceManagerInternal _ui = default!;
++
++    [OneTimeSetUp]
++    public void Setup()
++    {
++        _ui = IoCManager.Resolve<IUserInterfaceManagerInternal>();
++        _ui.InitializeTesting();
++    }
++
++    [SetUp]
++    public void SetUp()
++    {
++        TextInputGate.ForceAndroidForTests = null;
++        TextInputGate.StartCount = 0;
++    }
++
++    [TearDown]
++    public void TearDown()
++    {
++        TextInputGate.ForceAndroidForTests = null;
++        _ui.ReleaseKeyboardFocus();
++    }
++
++    private LineEdit NewLine(bool editable = true)
++    {
++        var edit = new LineEdit { Editable = editable, MinSize = new Vector2(200, 30) };
++        _ui.RootControl.AddChild(edit);
++        return edit;
++    }
++
++    private static GUIBoundKeyEventArgs Click(BoundKeyFunction function) =>
++        new(function, BoundKeyState.Down, default, true, new Vector2(5, 5), new Vector2(5, 5));
++
++    [Test]
++    public void DesktopFocusStillStartsTextInput()
++    {
++        TextInputGate.ForceAndroidForTests = false;
++        var edit = NewLine();
++        try
++        {
++            edit.GrabKeyboardFocus();
++
++            Assert.That(TextInputGate.StartCount, Is.EqualTo(1));
++        }
++        finally
++        {
++            edit.Orphan();
++        }
++    }
++
++    [Test]
++    public void AndroidFocusTheGameGivesByItselfDoesNotShowTheKeyboard()
++    {
++        TextInputGate.ForceAndroidForTests = true;
++        var edit = NewLine();
++        try
++        {
++            // What OpenDream's WaitForTyping does after a click on the map.
++            edit.GrabKeyboardFocus();
++
++            Assert.That(edit.HasKeyboardFocus(), Is.True, "the input bar still gets the keys");
++            Assert.That(TextInputGate.StartCount, Is.EqualTo(0));
++        }
++        finally
++        {
++            edit.Orphan();
++        }
++    }
++
++    [Test]
++    public void AndroidFocusFromATouchShowsTheKeyboard()
++    {
++        TextInputGate.ForceAndroidForTests = true;
++        var edit = NewLine();
++        try
++        {
++            TextInputGate.BeginTouchFocus();
++            try
++            {
++                edit.GrabKeyboardFocus();
++            }
++            finally
++            {
++                TextInputGate.EndTouchFocus();
++            }
++
++            Assert.That(TextInputGate.StartCount, Is.EqualTo(1));
++            Assert.That(TextInputGate.IsTouchFocus, Is.False, "the touch scope is closed again");
++        }
++        finally
++        {
++            edit.Orphan();
++        }
++    }
++
++    [Test]
++    public void AndroidATouchOnAControlThatAlreadyHasFocusShowsTheKeyboard()
++    {
++        TextInputGate.ForceAndroidForTests = true;
++        var edit = NewLine();
++        try
++        {
++            edit.GrabKeyboardFocus(); // the game's own focus: no keyboard
++            Assert.That(TextInputGate.StartCount, Is.EqualTo(0));
++
++            edit.KeyBindDown(Click(EngineKeyFunctions.UIClick));
++
++            Assert.That(TextInputGate.StartCount, Is.EqualTo(1));
++        }
++        finally
++        {
++            edit.Orphan();
++        }
++    }
++
++    [Test]
++    public void AndroidATouchOnAControlWithoutFocusDoesNotStartByItself()
++    {
++        // The focus comes from the UI manager's own click path; KeyBindDown alone must not start text input.
++        TextInputGate.ForceAndroidForTests = true;
++        var edit = NewLine();
++        try
++        {
++            edit.KeyBindDown(Click(EngineKeyFunctions.UIClick));
++
++            Assert.That(TextInputGate.StartCount, Is.EqualTo(0));
++        }
++        finally
++        {
++            edit.Orphan();
++        }
++    }
++
++    [Test]
++    public void AndroidOtherKeysOnAFocusedControlDoNotShowTheKeyboard()
++    {
++        TextInputGate.ForceAndroidForTests = true;
++        var edit = NewLine();
++        try
++        {
++            edit.GrabKeyboardFocus();
++
++            edit.KeyBindDown(Click(EngineKeyFunctions.TextBackspace));
++
++            Assert.That(TextInputGate.StartCount, Is.EqualTo(0));
++        }
++        finally
++        {
++            edit.Orphan();
++        }
++    }
++
++    [Test]
++    public void AReadOnlyControlNeverStartsTextInput()
++    {
++        foreach (var android in new[] { false, true })
++        {
++            TextInputGate.ForceAndroidForTests = android;
++            TextInputGate.StartCount = 0;
++            var edit = NewLine(editable: false);
++            try
++            {
++                TextInputGate.BeginTouchFocus();
++                edit.GrabKeyboardFocus();
++                TextInputGate.EndTouchFocus();
++                edit.KeyBindDown(Click(EngineKeyFunctions.UIClick));
++
++                Assert.That(TextInputGate.StartCount, Is.EqualTo(0), $"android={android}");
++            }
++            finally
++            {
++                edit.Orphan();
++            }
++        }
++    }
++
++    [Test]
++    public void AndroidATextEditFollowsTheSameRule()
++    {
++        TextInputGate.ForceAndroidForTests = true;
++        var edit = new TextEdit { MinSize = new Vector2(200, 60) };
++        _ui.RootControl.AddChild(edit);
++        try
++        {
++            edit.GrabKeyboardFocus();
++            Assert.That(TextInputGate.StartCount, Is.EqualTo(0));
++
++            edit.KeyBindDown(Click(EngineKeyFunctions.UIClick));
++            Assert.That(TextInputGate.StartCount, Is.EqualTo(1));
++        }
++        finally
++        {
++            edit.Orphan();
++        }
++    }
++
++    [Test]
++    public void TheUiManagerMarksAPlayerClickAsATouchFocus()
++    {
++        // The real click path: HandleCanFocusDown gives the control hit under the pointer its focus.
++        TextInputGate.ForceAndroidForTests = true;
++        var edit = NewLine();
++        try
++        {
++            _ui.RootControl.Arrange(new UIBox2(0, 0, 800, 600));
++            edit.Arrange(UIBox2.FromDimensions(new Vector2(100, 100), new Vector2(200, 30)));
++
++            var hit = _ui.HandleCanFocusDown(new ScreenCoordinates(new Vector2(150, 110), WindowId.Main), out var data);
++
++            Assert.That(hit, Is.True);
++            Assert.That(data!.Value.control, Is.SameAs(edit));
++            Assert.That(edit.HasKeyboardFocus(), Is.True);
++            Assert.That(TextInputGate.StartCount, Is.EqualTo(1), "a real click shows the keyboard");
++            Assert.That(TextInputGate.IsTouchFocus, Is.False);
++        }
++        finally
++        {
++            _ui.HandleCanFocusUp();
++            edit.Orphan();
++        }
++    }
++}
+diff --git a/Robust.Client.IntegrationTests/UserInterface/VirtualWindowUiTest.cs b/Robust.Client.IntegrationTests/UserInterface/VirtualWindowUiTest.cs
+new file mode 100644
+index 0000000..9a32b92
+--- /dev/null
++++ b/Robust.Client.IntegrationTests/UserInterface/VirtualWindowUiTest.cs
+@@ -0,0 +1,909 @@
++using System.Numerics;
++using NUnit.Framework;
++using Robust.Client.Graphics;
++using Robust.Client.UserInterface;
++using Robust.Client.UserInterface.Controls;
++using Robust.Client.UserInterface.XAML.Proxy;
++using Robust.Client.Console;
++using Robust.Client.Console.Commands;
++using Robust.Shared.Console;
++using Robust.Shared.Input;
++using Robust.Shared.IoC;
++using Robust.Shared.Maths;
++
++namespace Robust.UnitTesting.Client.UserInterface;
++
++/// <summary>
++///     The single-window shim (Android) end to end through the real UI manager, on the headless Clyde:
++///     an <see cref="OSWindow"/> becomes a panel in the main window instead of a second OS window.
++/// </summary>
++[TestFixture]
++[NonParallelizable]
++public sealed class VirtualWindowUiTest : RobustUnitTest
++{
++    public override UnitTestProject Project => UnitTestProject.Client;
++
++    private IUserInterfaceManagerInternal _ui = default!;
++
++    [OneTimeSetUp]
++    public void Setup()
++    {
++        _ui = IoCManager.Resolve<IUserInterfaceManagerInternal>();
++        _ui.InitializeTesting();
++        IoCManager.Resolve<IXamlProxyManager>().Initialize();
++    }
++
++    [SetUp]
++    public void SetUp() => SingleWindowPlatform.ForceForTests = true;
++
++    [TearDown]
++    public void TearDown() => SingleWindowPlatform.ForceForTests = null;
++
++    private static VirtualWindowFrame FrameOf(OSWindow window)
++    {
++        // OSWindow -> content area -> box -> frame
++        for (Control? c = window; c != null; c = c.Parent)
++        {
++            if (c is VirtualWindowFrame frame)
++                return frame;
++        }
++
++        throw new AssertionException("The window is not inside a virtual window frame.");
++    }
++
++    private static OSWindow NewWindow(string title = "Popup", int width = 300, int height = 200)
++    {
++        return new OSWindow { Title = title, SetWidth = width, SetHeight = height };
++    }
++
++    [Test]
++    public void ShowPutsThePanelInTheMainWindowLayerAndNotInASecondWindow()
++    {
++        var window = NewWindow();
++        window.Show();
++        try
++        {
++            Assert.That(window.ClydeWindow, Is.InstanceOf<VirtualClydeWindow>());
++
++            var frame = FrameOf(window);
++            Assert.That(frame.Parent, Is.SameAs(_ui.WindowRoot));
++            Assert.That(frame.Visible, Is.True);
++            // Rendering, input and focus are the main window's: the content is in the main root.
++            Assert.That(window.Root, Is.SameAs(_ui.RootControl));
++            Assert.That(window.IsInsideTree, Is.True);
++            // ... but asked about its own window, it says it's the virtual one.
++            Assert.That(window.Window, Is.SameAs(window.ClydeWindow));
++            Assert.That(_ui.GetWindowRoot(window.ClydeWindow!), Is.Not.Null.And.Not.SameAs(_ui.RootControl));
++            // No second root is drawn or laid out.
++            Assert.That(_ui.AllRoots, Does.Not.Contain(_ui.GetWindowRoot(window.ClydeWindow!)));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void ChildrenOfTheWindowAreLiveInTheMainRoot()
++    {
++        var window = NewWindow();
++        var child = new Control();
++        window.AddChild(child);
++        window.Show();
++        try
++        {
++            Assert.That(child.IsInsideTree, Is.True);
++            Assert.That(child.Root, Is.SameAs(_ui.RootControl));
++            Assert.That(child.VisibleInTree, Is.True);
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void ThePanelIsHiddenUntilTheWindowIsShown()
++    {
++        var window = NewWindow();
++        window.Create();
++        try
++        {
++            var frame = FrameOf(window);
++            Assert.That(frame.Visible, Is.False);
++            Assert.That(window.IsOpen, Is.False);
++
++            window.Show();
++
++            Assert.That(frame.Visible, Is.True);
++            Assert.That(window.IsOpen, Is.True);
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void TitleAndSizeFollowTheWindow()
++    {
++        var window = NewWindow("First", 300, 200);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            window.Title = "Second";
++            Assert.That(window.ClydeWindow!.Title, Is.EqualTo("Second"));
++
++            window.ClydeWindow!.Size = new Vector2i(420, 260);
++
++            // The content area is what the window asked for; the title bar is extra.
++            var expected = VirtualWindowFrame.FrameSizeFor(new Vector2i(420, 260), _ui.RootControl.UIScale, true);
++            Assert.That(frame.SetSize, Is.EqualTo(expected));
++            Assert.That(window.SetSize, Is.EqualTo(new Vector2(420, 260) / window.UIScale));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void ClosingRemovesThePanelAndTheStandInRoot()
++    {
++        var window = NewWindow();
++        window.Show();
++        var frame = FrameOf(window);
++        var clydeWindow = window.ClydeWindow!;
++        var closed = 0;
++        window.Closed += () => closed++;
++
++        window.Close();
++
++        Assert.That(closed, Is.EqualTo(1));
++        Assert.That(clydeWindow.IsDisposed, Is.True);
++        Assert.That(window.ClydeWindow, Is.Null);
++        Assert.That(window.Parent, Is.Null);
++        Assert.That(frame.Parent, Is.Null);
++        Assert.That(_ui.WindowRoot.Children, Does.Not.Contain(frame));
++        Assert.That(_ui.GetWindowRoot(clydeWindow), Is.Null);
++    }
++
++    [Test]
++    public void ACancelledCloseKeepsThePanel()
++    {
++        var window = NewWindow();
++        window.Show();
++        window.Closing += args => args.Cancel = true;
++        try
++        {
++            window.Close();
++
++            Assert.That(window.ClydeWindow, Is.Not.Null);
++            Assert.That(FrameOf(window).Parent, Is.SameAs(_ui.WindowRoot));
++        }
++        finally
++        {
++            ((VirtualClydeWindow) window.ClydeWindow!).Dispose();
++        }
++    }
++
++    [Test]
++    public void TheCloseButtonClosesTheWindowLikeAnOsCloseRequest()
++    {
++        var window = NewWindow();
++        window.Show();
++        var closed = 0;
++        window.Closed += () => closed++;
++
++        ((VirtualClydeWindow) window.ClydeWindow!).RequestClose();
++
++        Assert.That(closed, Is.EqualTo(1));
++        Assert.That(window.ClydeWindow, Is.Null);
++    }
++
++    [Test]
++    public void AttentionBringsTheWindowToTheFront()
++    {
++        var first = NewWindow("A");
++        var second = NewWindow("B");
++        first.Show();
++        second.Show();
++        try
++        {
++            var firstFrame = FrameOf(first);
++            var secondFrame = FrameOf(second);
++            Assert.That(_ui.WindowRoot.Children.OfType<VirtualWindowFrame>().Last(), Is.SameAs(secondFrame));
++
++            ((VirtualClydeWindow) first.ClydeWindow!).RequestAttention();
++
++            Assert.That(_ui.WindowRoot.Children.OfType<VirtualWindowFrame>().Last(), Is.SameAs(firstFrame));
++        }
++        finally
++        {
++            first.Close();
++            second.Close();
++        }
++    }
++
++    [Test]
++    public void AWindowWithoutATitleBarStillGetsAFrameBarWithMinimizeAndClose()
++    {
++        var window = NewWindow();
++        // BYOND titlebar=false: the engine style is NoTitleBar, and on a phone the bar is still the only handle.
++        window.WindowStyles = OSWindowStyles.NoTitleBar;
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            var expected = VirtualWindowFrame.FrameSizeFor(window.ClydeWindow!.Size, _ui.RootControl.UIScale, true);
++            Assert.That(frame.SetSize, Is.EqualTo(expected), "the bar is part of the frame");
++
++            var before = TabCount();
++            frame.Minimize();
++            Assert.That(TabCount(), Is.EqualTo(before + 1), "it can be moved aside");
++            frame.Restore();
++
++            ((VirtualClydeWindow) window.ClydeWindow!).RequestClose();
++            Assert.That(window.ClydeWindow, Is.Null, "and closed");
++        }
++        finally
++        {
++            if (window.ClydeWindow != null)
++                window.Close();
++        }
++    }
++
++    [Test]
++    public void ASecondWindowIsAnotherPanelNotAnError()
++    {
++        var a = NewWindow("A");
++        var b = NewWindow("B");
++        a.Show();
++        b.Show();
++        try
++        {
++            Assert.That(FrameOf(a), Is.Not.SameAs(FrameOf(b)));
++            Assert.That(a.ClydeWindow!.Id, Is.Not.EqualTo(b.ClydeWindow!.Id));
++        }
++        finally
++        {
++            a.Close();
++            b.Close();
++        }
++    }
++
++    [Test]
++    public void ARootCannotBeCreatedDirectlyForAVirtualWindow()
++    {
++        var clyde = IoCManager.Resolve<IClyde>();
++        var window = clyde.CreateWindow(new WindowCreateParameters { Visible = false });
++        try
++        {
++            Assert.That(window, Is.InstanceOf<VirtualClydeWindow>());
++            Assert.Throws<NotSupportedException>(() => _ui.CreateWindowRoot(window));
++        }
++        finally
++        {
++            window.Dispose();
++        }
++    }
++
++    private sealed class ThrowsOnEnter : Control
++    {
++        protected override void EnteredTree() => throw new InvalidOperationException("boom");
++    }
++
++    [Test]
++    public void AFailedMountLeavesNothingBehind()
++    {
++        var clyde = IoCManager.Resolve<IClyde>();
++        var window = (VirtualClydeWindow) clyde.CreateWindow(new WindowCreateParameters { Visible = false });
++        var panelsBefore = _ui.WindowRoot.ChildCount;
++        try
++        {
++            Assert.Throws<InvalidOperationException>(() => _ui.CreateVirtualWindowRoot(window, new ThrowsOnEnter()));
++
++            Assert.That(_ui.GetWindowRoot(window), Is.Null, "the stand-in root is unregistered again");
++            Assert.That(_ui.WindowRoot.ChildCount, Is.EqualTo(panelsBefore), "no half-mounted panel stays in the main window");
++
++            // A later destroy must not touch (or throw on) the rolled back window.
++            Assert.DoesNotThrow(window.Dispose);
++        }
++        finally
++        {
++            window.Dispose();
++        }
++    }
++
++    private VirtualWindowTabBar? TabBar() =>
++        _ui.WindowRoot.Children.OfType<VirtualWindowTabBar>().SingleOrDefault();
++
++    private int TabCount() => TabBar()?.TabCount ?? 0;
++
++    [Test]
++    public void MinimizeMovesThePanelAsideIntoATabEvenWhenTheWindowCannotBeClosed()
++    {
++        var window = NewWindow("Locked");
++        // can_close=0: the game refuses every close request.
++        window.Closing += args => args.Cancel = true;
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            var before = TabCount();
++
++            frame.Minimize();
++
++            Assert.That(frame.IsMinimized, Is.True);
++            Assert.That(frame.Visible, Is.False);
++            Assert.That(window.ClydeWindow!.IsVisible, Is.True, "the window itself is still open: only its panel is aside");
++            Assert.That(TabCount(), Is.EqualTo(before + 1));
++            Assert.That(TabBar()!.Titles, Does.Contain("Locked"));
++            Assert.That(TabBar()!.Visible, Is.True);
++
++            TabBar()!.Press(frame);
++
++            Assert.That(frame.IsMinimized, Is.False);
++            Assert.That(frame.Visible, Is.True);
++            Assert.That(TabCount(), Is.EqualTo(before));
++            Assert.That(_ui.WindowRoot.GetChild(_ui.WindowRoot.ChildCount - 1), Is.SameAs(frame).Or.InstanceOf<VirtualWindowTabBar>());
++        }
++        finally
++        {
++            ((VirtualClydeWindow) window.ClydeWindow!).Dispose();
++        }
++    }
++
++    [Test]
++    public void AMinimizedPanelThatIsClosedOrHiddenLeavesNoTab()
++    {
++        var window = NewWindow("Gone");
++        window.Show();
++        var frame = FrameOf(window);
++        var before = TabCount();
++        frame.Minimize();
++        Assert.That(TabCount(), Is.EqualTo(before + 1));
++
++        window.Close();
++
++        Assert.That(TabCount(), Is.EqualTo(before));
++
++        var hidden = NewWindow("Hidden");
++        hidden.Show();
++        var hiddenFrame = FrameOf(hidden);
++        hiddenFrame.Minimize();
++        ((VirtualClydeWindow) hidden.ClydeWindow!).IsVisible = false;
++        Assert.That(TabCount(), Is.EqualTo(before));
++        hidden.Close();
++    }
++
++    [Test]
++    public void AttentionRestoresAMinimizedPanel()
++    {
++        var window = NewWindow("Ping");
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            frame.Minimize();
++
++            ((VirtualClydeWindow) window.ClydeWindow!).RequestAttention();
++
++            Assert.That(frame.IsMinimized, Is.False);
++            Assert.That(frame.Visible, Is.True);
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void PressingAControlInsideAPanelRaisesThatPanelAndGivesItTheFocus()
++    {
++        var first = NewWindow("A");
++        var inner = new Control();
++        first.AddChild(inner);
++        var second = NewWindow("B");
++        first.Show();
++        second.Show();
++        try
++        {
++            var firstFrame = FrameOf(first);
++            var secondFrame = FrameOf(second);
++            Assert.That(secondFrame.HasFocus || !firstFrame.HasFocus, Is.True);
++
++            // The manager reports a press on whatever control was hit, also one that handled it itself.
++            VirtualWindowFrame.RaiseFrameOf(inner);
++
++            Assert.That(_ui.WindowRoot.GetChild(_ui.WindowRoot.ChildCount - 1), Is.SameAs(firstFrame).Or.InstanceOf<VirtualWindowTabBar>());
++            Assert.That(firstFrame.IsAtFront(), Is.True);
++            Assert.That(firstFrame.HasFocus, Is.True);
++            Assert.That(first.ClydeWindow!.IsFocused, Is.True);
++            Assert.That(second.ClydeWindow!.IsFocused, Is.False, "only one panel has the window focus");
++
++            VirtualWindowFrame.RaiseFrameOf(second);
++
++            Assert.That(secondFrame.IsAtFront(), Is.True);
++            Assert.That(secondFrame.HasFocus, Is.True);
++            Assert.That(first.ClydeWindow!.IsFocused, Is.False);
++        }
++        finally
++        {
++            first.Close();
++            second.Close();
++        }
++    }
++
++    [Test]
++    public void TheMainUiManagerRaisesAPanelOnAKeyPress()
++    {
++        var window = NewWindow("Hooked");
++        var other = NewWindow("Other");
++        var inner = new Control();
++        window.AddChild(inner);
++        window.Show();
++        other.Show();
++        try
++        {
++            Assert.That(FrameOf(other).IsAtFront(), Is.True);
++
++            // Raise the manager's OnKeyBindDown as a real press would (the event's backing field).
++            var field = _ui.GetType().GetField("OnKeyBindDown",
++                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
++            var handler = (Action<Control>?) field.GetValue(_ui);
++            Assert.That(handler, Is.Not.Null, "the manager listens to key presses once a virtual window exists");
++            handler!(inner);
++
++            Assert.That(FrameOf(window).IsAtFront(), Is.True);
++        }
++        finally
++        {
++            window.Close();
++            other.Close();
++        }
++    }
++
++    [Test]
++    public void APanelBiggerThanTheScreenIsKeptToNinetyPercentAndFullyOnScreen()
++    {
++        var layer = _ui.WindowRoot;
++        layer.Arrange(new UIBox2(0, 0, 400, 300));
++        var window = NewWindow("Huge", 4000, 3000);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            Assert.That(frame.SetSize.X, Is.LessThanOrEqualTo(400 * 0.9f + 0.01f));
++            Assert.That(frame.SetSize.Y, Is.LessThanOrEqualTo(300 * 0.9f + 0.01f));
++
++            // Dragged mostly off the screen, and stretched: it comes back.
++            LayoutContainer.SetPosition(frame, new Vector2(-500, -400));
++            frame.SetSize = new Vector2(2000, 2000);
++            frame.ClampToLayer();
++
++            Assert.That(frame.SetSize.X, Is.LessThanOrEqualTo(400 * 0.9f + 0.01f));
++            Assert.That(frame.SetSize.Y, Is.LessThanOrEqualTo(300 * 0.9f + 0.01f));
++            Assert.That(frame.Position.X, Is.GreaterThanOrEqualTo(0));
++            Assert.That(frame.Position.Y, Is.GreaterThanOrEqualTo(0));
++            Assert.That(frame.Position.X + frame.SetSize.X, Is.LessThanOrEqualTo(400 + 0.01f));
++            Assert.That(frame.Position.Y + frame.SetSize.Y, Is.LessThanOrEqualTo(300 + 0.01f));
++        }
++        finally
++        {
++            window.Close();
++            layer.InvalidateArrange();
++        }
++    }
++
++    [Test]
++    public void ATinyPanelGetsTheMinimumSize()
++    {
++        var layer = _ui.WindowRoot;
++        layer.Arrange(new UIBox2(0, 0, 1000, 800));
++        var window = NewWindow("Tiny", 10, 10);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            Assert.That(frame.SetSize.X, Is.GreaterThanOrEqualTo(VirtualWindowFrame.MinContentSize.X));
++            Assert.That(frame.SetSize.Y, Is.GreaterThanOrEqualTo(VirtualWindowFrame.MinContentSize.Y + VirtualWindowFrame.TitleBarHeight));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void EveryWindowIsLoggedWhenCreatedShownHiddenAndClosed()
++    {
++        var lines = new List<string>();
++        VirtualWindowFrame.LogHook = lines.Add;
++        try
++        {
++            var window = NewWindow("Chatty", 300, 200);
++            window.Show();
++            var id = window.ClydeWindow!.Id;
++            ((VirtualClydeWindow) window.ClydeWindow!).IsVisible = false;
++            window.Close();
++
++            Assert.That(lines, Has.Some.Matches<string>(l => l.Contains("created") && l.Contains($"id={id}") && l.Contains("'Chatty'") && l.Contains("300x200")));
++            Assert.That(lines, Has.Some.Matches<string>(l => l.Contains("shown") && l.Contains($"id={id}")));
++            Assert.That(lines, Has.Some.Matches<string>(l => l.Contains("hidden") && l.Contains($"id={id}")));
++            Assert.That(lines, Has.Some.Matches<string>(l => l.Contains("closed") && l.Contains($"id={id}") && l.Contains("'Chatty'")));
++        }
++        finally
++        {
++            VirtualWindowFrame.LogHook = null;
++        }
++    }
++
++    [Test]
++    public void MinimizeAndRestoreAreLogged()
++    {
++        var lines = new List<string>();
++        VirtualWindowFrame.LogHook = lines.Add;
++        var window = NewWindow("Aside");
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            frame.Minimize();
++            frame.Restore();
++
++            Assert.That(lines, Has.Some.Contains("minimized"));
++            Assert.That(lines, Has.Some.Contains("restored"));
++        }
++        finally
++        {
++            VirtualWindowFrame.LogHook = null;
++            window.Close();
++        }
++    }
++
++    private static Vector2 CenterOf(VirtualWindowFrame frame) => frame.Position + frame.SetSize / 2;
++
++    private void Arrange(float w, float h) => _ui.WindowRoot.Arrange(new UIBox2(0, 0, w, h));
++
++    [Test]
++    public void ASizeSetAfterTheWindowOpenedRecentersItInsteadOfLeavingItOffCentre()
++    {
++        Arrange(1000, 600);
++        var window = NewWindow("Late", 100, 100);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++
++            // browse(..., "size=700x400") arrives after the window exists.
++            window.ClydeWindow!.Size = new Vector2i(700, 400);
++            Arrange(1000, 600);
++
++            // Centered, give or take the cascade offset (at most 4 steps of 24).
++            var center = CenterOf(frame);
++            Assert.That(center.X - 500, Is.InRange(-1f, 97f));
++            Assert.That(center.Y - 300, Is.InRange(-1f, 97f));
++            Assert.That(frame.Position.X + frame.SetSize.X, Is.LessThanOrEqualTo(1000.01f));
++            Assert.That(frame.Position.Y + frame.SetSize.Y, Is.LessThanOrEqualTo(600.01f));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void ASizeSetLaterNeverLeavesThePanelRunningOffTheScreen()
++    {
++        Arrange(1000, 600);
++        var window = NewWindow("Grows", 100, 100);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++
++            window.ClydeWindow!.Size = new Vector2i(3000, 2000);
++            Arrange(1000, 600);
++
++            Assert.That(frame.SetSize.X, Is.LessThanOrEqualTo(900.01f));
++            Assert.That(frame.SetSize.Y, Is.LessThanOrEqualTo(540.01f));
++            Assert.That(frame.Position.X, Is.GreaterThanOrEqualTo(0));
++            Assert.That(frame.Position.Y, Is.GreaterThanOrEqualTo(0));
++            Assert.That(frame.Position.X + frame.SetSize.X, Is.LessThanOrEqualTo(1000.01f));
++            Assert.That(frame.Position.Y + frame.SetSize.Y, Is.LessThanOrEqualTo(600.01f));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void ThePerFrameCheckBringsAPanelBackOntoTheScreen()
++    {
++        Arrange(800, 600);
++        var window = NewWindow("Stray", 300, 200);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            LayoutContainer.SetPosition(frame, new Vector2(2000, 1500));
++
++            frame.EnsureOnScreen();
++            Arrange(800, 600);
++
++            Assert.That(frame.Position.X + frame.SetSize.X, Is.LessThanOrEqualTo(800.01f));
++            Assert.That(frame.Position.Y + frame.SetSize.Y, Is.LessThanOrEqualTo(600.01f));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void APanelWhoseSizeChangesOutsideTheContentPathIsStillRecentered()
++    {
++        Arrange(1000, 600);
++        var window = NewWindow("Resized", 200, 150);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++
++            frame.SetSize = new Vector2(500, 300);
++            frame.EnsureOnScreen();
++            Arrange(1000, 600);
++
++            var center = CenterOf(frame);
++            Assert.That(center.X - 500, Is.InRange(-1f, 97f));
++            Assert.That(center.Y - 300, Is.InRange(-1f, 97f));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void TheUiManagersFrameUpdateKeepsPanelsOnScreen()
++    {
++        // The headless main window is 1280x720: the layer already has that size, so the tick can't be masked by a resize.
++        Arrange(1280, 720);
++        var window = NewWindow("Ticked", 300, 200);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            LayoutContainer.SetPosition(frame, new Vector2(2000, 1500));
++
++            _ui.FrameUpdate(new Robust.Shared.Timing.FrameEventArgs(0.016f));
++
++            // Read the margins the tick set, before any layout pass could mask a missing tick.
++            var left = frame.GetValue<float>(LayoutContainer.MarginLeftProperty);
++            var top = frame.GetValue<float>(LayoutContainer.MarginTopProperty);
++            Assert.That(left + frame.SetSize.X, Is.LessThanOrEqualTo(1280.01f));
++            Assert.That(top + frame.SetSize.Y, Is.LessThanOrEqualTo(720.01f));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void WinsetPosMovesThePanelAndKeepsItOnScreen()
++    {
++        Arrange(1000, 600);
++        var window = NewWindow("Moved", 300, 200);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            var scale = frame.UIScale;
++
++            Assert.That(window.TrySetPosition(new Vector2i((int) (50 * scale), (int) (40 * scale))), Is.True);
++            Arrange(1000, 600);
++
++            Assert.That(frame.Position.X, Is.EqualTo(50).Within(1));
++            Assert.That(frame.Position.Y, Is.EqualTo(40).Within(1));
++
++            // A position far off screen is pulled back so the whole panel is visible.
++            window.TrySetPosition(new Vector2i(90000, 90000));
++            Arrange(1000, 600);
++            Assert.That(frame.Position.X + frame.SetSize.X, Is.LessThanOrEqualTo(1000.01f));
++            Assert.That(frame.Position.Y + frame.SetSize.Y, Is.LessThanOrEqualTo(600.01f));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void APanelTheGameMovedIsNotRecenteredWhenItsSizeChanges()
++    {
++        Arrange(1000, 600);
++        var window = NewWindow("Placed", 200, 150);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            var scale = frame.UIScale;
++            window.TrySetPosition(new Vector2i((int) (20 * scale), (int) (30 * scale)));
++            Arrange(1000, 600);
++
++            window.ClydeWindow!.Size = new Vector2i((int) (400 * scale), (int) (300 * scale));
++            frame.EnsureOnScreen();
++            Arrange(1000, 600);
++
++            Assert.That(frame.Position.X, Is.EqualTo(20).Within(1));
++            Assert.That(frame.Position.Y, Is.EqualTo(30).Within(1));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void APanelThePlayerGrabbedIsNotRecenteredEither()
++    {
++        Arrange(1000, 600);
++        var window = NewWindow("Dragged", 200, 150);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            LayoutContainer.SetPosition(frame, new Vector2(10, 10));
++            Arrange(1000, 600);
++
++            // A press on the title bar (the move zone).
++            frame.KeyBindDown(new GUIBoundKeyEventArgs(EngineKeyFunctions.UIClick, BoundKeyState.Down, default, true,
++                new Vector2(20, 10), new Vector2(20, 10)));
++            window.ClydeWindow!.Size = new Vector2i(500, 300);
++            frame.EnsureOnScreen();
++            Arrange(1000, 600);
++
++            Assert.That(frame.Position.X, Is.EqualTo(10).Within(1));
++            Assert.That(frame.Position.Y, Is.EqualTo(10).Within(1));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void TrySetPositionDoesNothingForARealWindow()
++    {
++        SingleWindowPlatform.ForceForTests = false;
++        var window = NewWindow();
++        window.Show();
++        var clydeWindow = window.ClydeWindow!;
++        try
++        {
++            Assert.That(window.TrySetPosition(new Vector2i(10, 10)), Is.False);
++        }
++        finally
++        {
++            window.Close();
++            _ui.DestroyWindowRoot(clydeWindow);
++        }
++    }
++
++    private static string[] Args(params object[] a) => System.Array.ConvertAll(a, x => x.ToString()!);
++
++    [Test]
++    public void TheOswindowposCommandMovesAVirtualWindowById()
++    {
++        Arrange(1000, 600);
++        var window = NewWindow("Cmd", 300, 200);
++        window.Show();
++        try
++        {
++            var frame = FrameOf(window);
++            var scale = frame.UIScale;
++            var id = (int) window.ClydeWindow!.Id;
++
++            var error = OsWindowPosCommand.Run(Args(id, (int) (60 * scale), (int) (45 * scale)));
++            Arrange(1000, 600);
++
++            Assert.That(error, Is.Null);
++            Assert.That(frame.Position.X, Is.EqualTo(60).Within(1));
++            Assert.That(frame.Position.Y, Is.EqualTo(45).Within(1));
++        }
++        finally
++        {
++            window.Close();
++        }
++    }
++
++    [TestCase("")]
++    [TestCase("1 2")]
++    [TestCase("1 2 3 4")]
++    [TestCase("x 2 3")]
++    [TestCase("1 x 3")]
++    [TestCase("1 2 y")]
++    [TestCase("1 2.5 3")]
++    public void TheOswindowposCommandRejectsBadArguments(string line)
++    {
++        var args = line.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
++        var error = OsWindowPosCommand.Run(args);
++        Assert.That(error, Is.Not.Null.And.Not.Empty);
++        // The right complaint, not a side effect of the next check.
++        Assert.That(error, Does.Not.Contain("No movable window"), error);
++    }
++
++    [Test]
++    public void TheOswindowposCommandRejectsAnUnknownOrClosedWindow()
++    {
++        Assert.That(OsWindowPosCommand.Run(Args(1, 10, 10)), Does.Contain("No movable window"), "id 1 is the main window");
++        Assert.That(OsWindowPosCommand.Run(Args(0x4fff_0000, 10, 10)), Does.Contain("No movable window"));
++
++        var window = NewWindow("Gone");
++        window.Show();
++        var id = (int) window.ClydeWindow!.Id;
++        window.Close();
++
++        Assert.That(OsWindowPosCommand.Run(Args(id, 10, 10)), Does.Contain("No movable window"));
++    }
++
++    [Test]
++    public void TheOswindowposCommandIsRegisteredOnAndroidOnly()
++    {
++        var host = (ClientConsoleHost) IoCManager.Resolve<IClientConsoleHost>();
++
++        SingleWindowPlatform.ForceForTests = false;
++        host.RegisterPlatformCommands();
++        Assert.That(host.AvailableCommands.ContainsKey("oswindowpos"), Is.False, "desktop does not advertise it");
++
++        SingleWindowPlatform.ForceForTests = true;
++        host.RegisterPlatformCommands();
++        Assert.That(host.AvailableCommands.ContainsKey("oswindowpos"), Is.True);
++    }
++
++    [Test]
++    public void MovesAreLogged()
++    {
++        var lines = new List<string>();
++        VirtualWindowFrame.LogHook = lines.Add;
++        var window = NewWindow("Logged");
++        window.Show();
++        try
++        {
++            window.TrySetPosition(new Vector2i(10, 10));
++
++            Assert.That(lines, Has.Some.Contains("moved"));
++        }
++        finally
++        {
++            VirtualWindowFrame.LogHook = null;
++            window.Close();
++        }
++    }
++
++    [Test]
++    public void DesktopBehaviourIsUnchanged()
++    {
++        SingleWindowPlatform.ForceForTests = false;
++        var window = NewWindow();
++        window.Show();
++        var clydeWindow = window.ClydeWindow!;
++        try
++        {
++            Assert.That(window.ClydeWindow, Is.Not.InstanceOf<VirtualClydeWindow>());
++            // Its own root, as before: the control sits directly under the window's root, not in a frame.
++            Assert.That(window.Parent, Is.InstanceOf<WindowRoot>());
++            Assert.That(window.Root, Is.Not.SameAs(_ui.RootControl));
++            Assert.That(window.Window, Is.SameAs(window.ClydeWindow));
++        }
++        finally
++        {
++            window.Close();
++            _ui.DestroyWindowRoot(clydeWindow); // the headless Clyde doesn't raise DestroyWindow
++        }
++    }
++}
+diff --git a/Robust.Client.Tests/Graphics/VirtualWindowTest.cs b/Robust.Client.Tests/Graphics/VirtualWindowTest.cs
+new file mode 100644
+index 0000000..c466cb7
+--- /dev/null
++++ b/Robust.Client.Tests/Graphics/VirtualWindowTest.cs
+@@ -0,0 +1,343 @@
++using System.Numerics;
++using NUnit.Framework;
++using Robust.Client.Graphics;
++using Robust.Client.Graphics.Clyde;
++using Robust.Client.UserInterface.Controls;
++using Robust.Shared.Maths;
++
++namespace Robust.Client.Tests.Graphics;
++
++// SingleWindowPlatform.ForceForTests is process-wide state, so these must not run in parallel with anything else.
++[TestFixture]
++[NonParallelizable]
++public sealed class VirtualWindowTest
++{
++    [SetUp]
++    public void SetUp() => SingleWindowPlatform.ForceForTests = null;
++
++    [TearDown]
++    public void TearDown() => SingleWindowPlatform.ForceForTests = null;
++
++    private static WindowCreateParameters Parameters(bool visible = false) => new()
++    {
++        Width = 400,
++        Height = 300,
++        Title = "Popup",
++        Visible = visible,
++    };
++
++    // --- CreateWindow on a simulated Android single-window platform
++
++    [Test]
++    public void CreateWindowReturnsVirtualWindowOnSingleWindowPlatform()
++    {
++        SingleWindowPlatform.ForceForTests = true;
++        var clyde = new ClydeHeadless();
++
++        var window = clyde.CreateWindow(Parameters());
++
++        Assert.That(window, Is.InstanceOf<VirtualClydeWindow>());
++        Assert.That(window, Is.Not.SameAs(clyde.MainWindow));
++        // It is not a real window: the windowing layer never hears of it.
++        Assert.That(clyde.AllWindows, Is.EquivalentTo(new[] { clyde.MainWindow }));
++    }
++
++    [Test]
++    public void CreateWindowReturnsRealWindowOnDesktop()
++    {
++        SingleWindowPlatform.ForceForTests = false;
++        var clyde = new ClydeHeadless();
++
++        var window = clyde.CreateWindow(Parameters());
++
++        Assert.That(window, Is.Not.InstanceOf<VirtualClydeWindow>());
++        Assert.That(clyde.AllWindows, Does.Contain(window));
++    }
++
++    [Test]
++    public void SingleWindowPlatformIsDecidedFromTheOperatingSystemByDefault()
++    {
++        Assert.That(SingleWindowPlatform.IsSingleWindow, Is.EqualTo(OperatingSystem.IsAndroid()));
++    }
++
++    // --- the virtual window as content sees it
++
++    [Test]
++    public void VirtualWindowCarriesTheCreationParameters()
++    {
++        SingleWindowPlatform.ForceForTests = true;
++        var clyde = new ClydeHeadless();
++
++        var window = (VirtualClydeWindow) clyde.CreateWindow(new WindowCreateParameters
++        {
++            Width = 640,
++            Height = 480,
++            Title = "Hello",
++            Visible = false,
++            Styles = OSWindowStyles.NoTitleBar,
++            StartupLocation = WindowStartupLocation.CenterOwner,
++        });
++
++        Assert.That(window.Size, Is.EqualTo(new Vector2i(640, 480)));
++        Assert.That(window.Title, Is.EqualTo("Hello"));
++        Assert.That(window.IsVisible, Is.False);
++        Assert.That(window.IsMinimized, Is.False);
++        Assert.That(window.IsFocused, Is.False);
++        Assert.That(window.Styles, Is.EqualTo(OSWindowStyles.NoTitleBar));
++        Assert.That(window.StartupLocation, Is.EqualTo(WindowStartupLocation.CenterOwner));
++        Assert.That(window.Host, Is.SameAs(clyde.MainWindow));
++        Assert.That(window.RenderTarget, Is.SameAs(clyde.MainWindow.RenderTarget));
++        Assert.That(window.ContentScale, Is.EqualTo(clyde.MainWindow.ContentScale));
++        Assert.That(window.WindowsHWnd, Is.Null);
++    }
++
++    [Test]
++    public void VirtualWindowIdsAreUniqueAndNeverCollideWithRealWindows()
++    {
++        SingleWindowPlatform.ForceForTests = true;
++        var clyde = new ClydeHeadless();
++
++        var a = clyde.CreateWindow(Parameters());
++        var b = clyde.CreateWindow(Parameters());
++
++        Assert.That(a.Id, Is.Not.EqualTo(b.Id));
++        Assert.That(a.Id, Is.Not.EqualTo(clyde.MainWindow.Id));
++        Assert.That(a.Id.GetHashCode(), Is.GreaterThanOrEqualTo(VirtualClydeWindow.FirstId));
++        Assert.That(b.Id.GetHashCode(), Is.GreaterThanOrEqualTo(VirtualClydeWindow.FirstId));
++    }
++
++    [Test]
++    public void TitleVisibilityAndSizeChangesAreReportedToTheFrame()
++    {
++        SingleWindowPlatform.ForceForTests = true;
++        var window = (VirtualClydeWindow) new ClydeHeadless().CreateWindow(Parameters());
++        var titles = 0;
++        var visibles = 0;
++        var contentSizes = 0;
++        var resized = new List<WindowResizedEventArgs>();
++        window.TitleChanged += () => titles++;
++        window.VisibleChanged += () => visibles++;
++        window.SizeSetByContent += () => contentSizes++;
++        window.Resized += resized.Add;
++
++        window.Title = "New";
++        window.Title = "New"; // no change, no event
++        window.IsVisible = true;
++        window.IsVisible = true;
++        window.Size = new Vector2i(500, 350);
++        window.Size = new Vector2i(500, 350);
++
++        Assert.That(window.Title, Is.EqualTo("New"));
++        Assert.That(window.IsVisible, Is.True);
++        Assert.That(titles, Is.EqualTo(1));
++        Assert.That(visibles, Is.EqualTo(1));
++        Assert.That(contentSizes, Is.EqualTo(1));
++        Assert.That(resized, Has.Count.EqualTo(1));
++        Assert.That(resized[0].OldSize, Is.EqualTo(new Vector2i(400, 300)));
++        Assert.That(resized[0].NewSize, Is.EqualTo(new Vector2i(500, 350)));
++        Assert.That(resized[0].Window, Is.SameAs(window));
++    }
++
++    [Test]
++    public void SizeIsNeverBelowOnePixel()
++    {
++        SingleWindowPlatform.ForceForTests = true;
++        var window = (VirtualClydeWindow) new ClydeHeadless().CreateWindow(Parameters());
++
++        window.Size = new Vector2i(0, -5);
++
++        Assert.That(window.Size, Is.EqualTo(new Vector2i(1, 1)));
++    }
++
++    [Test]
++    public void ResizingFromTheFrameRaisesResizedButDoesNotEchoBackToTheFrame()
++    {
++        SingleWindowPlatform.ForceForTests = true;
++        var window = (VirtualClydeWindow) new ClydeHeadless().CreateWindow(Parameters());
++        var echoes = 0;
++        var resized = 0;
++        window.SizeSetByContent += () => echoes++;
++        window.Resized += _ => resized++;
++
++        window.SetSizeFromFrame(new Vector2i(321, 123));
++
++        Assert.That(window.Size, Is.EqualTo(new Vector2i(321, 123)));
++        Assert.That(resized, Is.EqualTo(1));
++        Assert.That(echoes, Is.EqualTo(0));
++    }
++
++    [Test]
++    public void DisposeDestroysOnceAndReportsToTheClyde()
++    {
++        SingleWindowPlatform.ForceForTests = true;
++        var destroyedGlobal = 0;
++        var main = new ClydeHeadless().MainWindow;
++        var window = new VirtualClydeWindow(main, Parameters(), _ => destroyedGlobal++);
++        var destroyed = 0;
++        window.Destroyed += _ => destroyed++;
++
++        window.Dispose();
++        window.Dispose();
++
++        Assert.That(window.IsDisposed, Is.True);
++        Assert.That(destroyed, Is.EqualTo(1));
++        Assert.That(destroyedGlobal, Is.EqualTo(1));
++    }
++
++    [Test]
++    public void ClosingFromTheFrameAsksFirstAndOnlyDisposesIfToldTo()
++    {
++        SingleWindowPlatform.ForceForTests = true;
++        var window = (VirtualClydeWindow) new ClydeHeadless().CreateWindow(Parameters());
++        var requests = 0;
++        window.RequestClosed += _ => requests++;
++
++        window.RequestClose();
++
++        Assert.That(requests, Is.EqualTo(1));
++        Assert.That(window.IsDisposed, Is.False, "content decides whether to close (OSWindow.Close can be cancelled)");
++
++        window.DisposeOnClose = true;
++        window.RequestClose();
++
++        Assert.That(requests, Is.EqualTo(2));
++        Assert.That(window.IsDisposed, Is.True);
++
++        window.RequestClose();
++        Assert.That(requests, Is.EqualTo(2), "a destroyed window can't be asked to close");
++    }
++
++    [Test]
++    public void AttentionRequestsAreForwardedToTheFrame()
++    {
++        SingleWindowPlatform.ForceForTests = true;
++        var window = (VirtualClydeWindow) new ClydeHeadless().CreateWindow(Parameters());
++        var attention = 0;
++        window.AttentionRequested += () => attention++;
++
++        window.RequestAttention();
++
++        Assert.That(attention, Is.EqualTo(1));
++    }
++
++    // --- frame geometry (pure functions)
++
++    [TestCase(400, 300, 1f, true, 400f, 344f)]
++    [TestCase(400, 300, 2f, true, 200f, 194f)]
++    [TestCase(400, 300, 2f, false, 200f, 150f)]
++    [TestCase(10, 10, 1f, true, 160f, 144f)] // never smaller than the minimum content
++    [TestCase(400, 300, 0f, true, 400f, 344f)] // a bad scale falls back to 1
++    public void FrameSizeIsTheContentPlusTheTitleBar(int w, int h, float scale, bool title, float expectedW, float expectedH)
++    {
++        var frame = VirtualWindowFrame.FrameSizeFor(new Vector2i(w, h), scale, title);
++
++        Assert.That(frame, Is.EqualTo(new Vector2(expectedW, expectedH)));
++    }
++
++    [Test]
++    public void ContentSizeIsTheFrameMinusTheTitleBar()
++    {
++        Assert.That(VirtualWindowFrame.ContentSizeFor(new Vector2(400, 344), true), Is.EqualTo(new Vector2(400, 300)));
++        Assert.That(VirtualWindowFrame.ContentSizeFor(new Vector2(400, 300), false), Is.EqualTo(new Vector2(400, 300)));
++        Assert.That(VirtualWindowFrame.ContentSizeFor(new Vector2(10, 20), true), Is.EqualTo(VirtualWindowFrame.MinContentSize));
++    }
++
++    [TestCase(100f, 10f, "Move")]
++    [TestCase(300f, 10f, "None")] // the minimize button, not a drag handle
++    [TestCase(370f, 10f, "None")] // the close button, not a drag handle
++    [TestCase(280f, 10f, "Move")] // left of the two buttons (each 56 wide)
++    [TestCase(100f, 100f, "None")]
++    [TestCase(385f, 100f, "Right")]
++    [TestCase(370f, 100f, "None")] // just outside the 24 unit touch edge
++    [TestCase(100f, 330f, "Bottom")]
++    [TestCase(385f, 330f, "BottomRight")]
++    public void DragZonesOfTheFrame(float x, float y, string expectedName)
++    {
++        var zone = VirtualWindowFrame.ZoneForPosition(new Vector2(x, y), new Vector2(400, 344), hasTitleBar: true, resizable: true);
++
++        Assert.That(zone, Is.EqualTo(Enum.Parse<VirtualWindowFrame.Zone>(expectedName)));
++    }
++
++    [Test]
++    public void ANonResizableFrameOnlyMoves()
++    {
++        var size = new Vector2(400, 344);
++
++        Assert.That(VirtualWindowFrame.ZoneForPosition(new Vector2(395, 328), size, true, false), Is.EqualTo(VirtualWindowFrame.Zone.None));
++        Assert.That(VirtualWindowFrame.ZoneForPosition(new Vector2(100, 10), size, true, false), Is.EqualTo(VirtualWindowFrame.Zone.Move));
++    }
++
++    [Test]
++    public void AFrameWithoutATitleBarCannotBeMovedByItsTop()
++    {
++        Assert.That(
++            VirtualWindowFrame.ZoneForPosition(new Vector2(100, 10), new Vector2(400, 300), hasTitleBar: false, resizable: true),
++            Is.EqualTo(VirtualWindowFrame.Zone.None));
++    }
++
++    // --- touch sizes, clamping
++
++    [Test]
++    public void TouchHandlesAreBigEnoughForAFinger()
++    {
++        Assert.That(VirtualWindowFrame.TitleBarHeight, Is.GreaterThanOrEqualTo(44));
++        Assert.That(VirtualWindowFrame.CloseButtonWidth, Is.GreaterThanOrEqualTo(48));
++        Assert.That(VirtualWindowFrame.MinimizeButtonWidth, Is.GreaterThanOrEqualTo(48));
++        Assert.That(VirtualWindowFrame.ResizeEdge, Is.GreaterThanOrEqualTo(24));
++        Assert.That(VirtualWindowFrame.MinContentSize.X, Is.GreaterThanOrEqualTo(160));
++        Assert.That(VirtualWindowFrame.MinContentSize.Y, Is.GreaterThanOrEqualTo(100));
++    }
++
++    [Test]
++    public void AFrameIsKeptToNinetyPercentOfTheScreen()
++    {
++        var layer = new Vector2(800, 400);
++
++        var size = VirtualWindowFrame.ClampFrameSize(new Vector2(2000, 1000), layer, true);
++
++        Assert.That(size, Is.EqualTo(new Vector2(720, 360)));
++        // A frame that already fits is left alone.
++        Assert.That(VirtualWindowFrame.ClampFrameSize(new Vector2(300, 200), layer, true), Is.EqualTo(new Vector2(300, 200)));
++    }
++
++    [Test]
++    public void TheMinimumSizeGivesWayOnAScreenTooSmallForIt()
++    {
++        var layer = new Vector2(100, 100);
++
++        var size = VirtualWindowFrame.ClampFrameSize(new Vector2(5, 5), layer, true);
++
++        Assert.That(size, Is.EqualTo(new Vector2(90, 90)));
++    }
++
++    [Test]
++    public void AFrameBelowTheMinimumIsRaisedToIt()
++    {
++        var size = VirtualWindowFrame.ClampFrameSize(new Vector2(5, 5), new Vector2(1000, 800), true);
++
++        Assert.That(size, Is.EqualTo(new Vector2(VirtualWindowFrame.MinContentSize.X, VirtualWindowFrame.MinContentSize.Y + VirtualWindowFrame.TitleBarHeight)));
++    }
++
++    [Test]
++    public void AnUnknownScreenSizeLeavesTheFrameAlone()
++    {
++        Assert.That(VirtualWindowFrame.ClampFrameSize(new Vector2(2000, 1000), Vector2.Zero, true), Is.EqualTo(new Vector2(2000, 1000)));
++        Assert.That(VirtualWindowFrame.ClampPosition(new Vector2(-5, 900), new Vector2(10, 10), Vector2.Zero), Is.EqualTo(new Vector2(-5, 900)));
++    }
++
++    [TestCase(-50f, -50f, 0f, 0f)]
++    [TestCase(790f, 390f, 600f, 300f)]
++    [TestCase(100f, 50f, 100f, 50f)]
++    public void AFrameIsKeptFullyOnScreen(float x, float y, float expectedX, float expectedY)
++    {
++        var position = VirtualWindowFrame.ClampPosition(new Vector2(x, y), new Vector2(200, 100), new Vector2(800, 400));
++
++        Assert.That(position, Is.EqualTo(new Vector2(expectedX, expectedY)));
++    }
++
++    [Test]
++    public void AFrameBiggerThanTheScreenSitsAtTheTopLeft()
++    {
++        Assert.That(VirtualWindowFrame.ClampPosition(new Vector2(30, 30), new Vector2(900, 500), new Vector2(800, 400)), Is.EqualTo(Vector2.Zero));
++    }
++}
+diff --git a/Robust.Client/Console/ClientConsoleHost.cs b/Robust.Client/Console/ClientConsoleHost.cs
+index 706d023..41eca41 100644
+--- a/Robust.Client/Console/ClientConsoleHost.cs
++++ b/Robust.Client/Console/ClientConsoleHost.cs
+@@ -79,10 +79,28 @@ namespace Robust.Client.Console
+             _client.RunLevelChanged += OnLevelChanged;
+ 
+             LoadConsoleCommands();
++            RegisterPlatformCommands();
+             SendServerCommandRequest();
+             LogManager.RootSawmill.AddHandler(new DebugConsoleLogHandler(this));
+         }
+ 
++        /// <summary>
++        ///     Commands that exist only on a single-window platform (Android): <c>oswindowpos</c>, which lets game
++        ///     content that cannot use reflection move a virtual window. Desktop clients do not have them.
++        /// </summary>
++        internal void RegisterPlatformCommands() => UpdateAvailableCommands();
++
++        // Whether the shim is active is only known once the game's content is loaded, so this runs on every
++        // refresh of the available commands (at connect and on each run level change), not only at start-up.
++        private void AddPlatformCommands()
++        {
++            if (!Graphics.SingleWindowPlatform.IsSingleWindow ||
++                RegisteredCommands.ContainsKey(Commands.OsWindowPosCommand.Name))
++                return;
++
++            RegisteredCommands[Commands.OsWindowPosCommand.Name] = new Commands.OsWindowPosCommand();
++        }
++
+         private readonly Dictionary<string, IConsoleCommand> _availableCommands = new();
+         public override IReadOnlyDictionary<string, IConsoleCommand> AvailableCommands => _availableCommands;
+ 
+@@ -100,6 +118,7 @@ namespace Robust.Client.Console
+ 
+         protected override void UpdateAvailableCommands()
+         {
++            AddPlatformCommands();
+             _availableCommands.Clear();
+ 
+             foreach (var (name, cmd) in RegisteredCommands)
+diff --git a/Robust.Client/Console/Commands/OsWindowPosCommand.cs b/Robust.Client/Console/Commands/OsWindowPosCommand.cs
+new file mode 100644
+index 0000000..9d7021c
+--- /dev/null
++++ b/Robust.Client/Console/Commands/OsWindowPosCommand.cs
+@@ -0,0 +1,53 @@
++using System;
++using System.Globalization;
++using Robust.Client.Graphics;
++using Robust.Shared.Console;
++using Robust.Shared.Maths;
++using Robust.Shared.Reflection;
++
++namespace Robust.Client.Console.Commands;
++
++/// <summary>
++///     <c>oswindowpos &lt;window id&gt; &lt;x&gt; &lt;y&gt;</c>: moves a panel of the single-window shim (Android). The id is
++///     <see cref="IClydeWindow.Id"/> as an integer, x and y are pixels from the top left of the main window.
++///     It is registered by <see cref="ClientConsoleHost"/> only where <see cref="SingleWindowPlatform.IsSingleWindow"/>,
++///     so desktop clients do not have it. Game content that cannot call <c>OSWindow.TrySetPosition</c> (the client
++///     sandbox forbids reflection) runs this instead, after checking that it is in <c>AvailableCommands</c>.
++/// </summary>
++[Reflect(false)]
++internal sealed class OsWindowPosCommand : IConsoleCommand
++{
++    public const string Name = "oswindowpos";
++
++    public string Command => Name;
++    public string Description => "Moves a virtual window (single-window platforms only).";
++    public string Help => $"{Name} <window id> <x> <y>   (pixels from the top left of the main window)";
++
++    public void Execute(IConsoleShell shell, string argStr, string[] args)
++    {
++        var error = Run(args);
++        if (error != null)
++            shell.WriteError(error);
++    }
++
++    /// <summary>Does the move. Returns an error message, or null when the window was asked to move.</summary>
++    internal static string? Run(string[] args)
++    {
++        if (args.Length != 3)
++            return $"Usage: {Name} <window id> <x> <y>";
++
++        if (!int.TryParse(args[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var id))
++            return $"Not a window id: '{args[0]}'";
++
++        if (!int.TryParse(args[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var x) ||
++            !int.TryParse(args[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var y))
++            return $"Not a position: '{args[1]} {args[2]}'";
++
++        var window = VirtualClydeWindow.Find(id);
++        if (window == null)
++            return $"No movable window with id {id} (only virtual windows can be moved).";
++
++        window.SetPositionByContent(new Vector2i(x, y));
++        return null;
++    }
++}
+diff --git a/Robust.Client/Graphics/Clyde/Clyde.VirtualWindows.cs b/Robust.Client/Graphics/Clyde/Clyde.VirtualWindows.cs
+new file mode 100644
+index 0000000..a64e0cf
+--- /dev/null
++++ b/Robust.Client/Graphics/Clyde/Clyde.VirtualWindows.cs
+@@ -0,0 +1,16 @@
++using System;
++
++namespace Robust.Client.Graphics.Clyde
++{
++    internal sealed partial class Clyde
++    {
++        /// <summary>
++        ///     A window that only exists inside the main window (see <see cref="VirtualClydeWindow"/>).
++        ///     It is not in <see cref="_windows"/> and has no <c>WindowReg</c>: it has no GL context or swap chain.
++        /// </summary>
++        private IClydeWindow CreateVirtualWindow(WindowCreateParameters parameters)
++        {
++            return new VirtualClydeWindow(_mainWindow!.Handle, parameters, args => DestroyWindow?.Invoke(args));
++        }
++    }
++}
+diff --git a/Robust.Client/Graphics/Clyde/Clyde.Windowing.cs b/Robust.Client/Graphics/Clyde/Clyde.Windowing.cs
+index 5f0019a..c6d8f7d 100644
+--- a/Robust.Client/Graphics/Clyde/Clyde.Windowing.cs
++++ b/Robust.Client/Graphics/Clyde/Clyde.Windowing.cs
+@@ -314,6 +314,10 @@ namespace Robust.Client.Graphics.Clyde
+ 
+         public IClydeWindow CreateWindow(WindowCreateParameters parameters)
+         {
++            // Android shows one real window. Extra windows become panels inside it.
++            if (SingleWindowPlatform.IsSingleWindow && _mainWindow != null)
++                return CreateVirtualWindow(parameters);
++
+             DebugTools.AssertNotNull(_windowing);
+             DebugTools.AssertNotNull(_glContext);
+             DebugTools.AssertNotNull(_mainWindow);
+diff --git a/Robust.Client/Graphics/Clyde/ClydeHeadless.cs b/Robust.Client/Graphics/Clyde/ClydeHeadless.cs
+index 6d50471..c9d9543 100644
+--- a/Robust.Client/Graphics/Clyde/ClydeHeadless.cs
++++ b/Robust.Client/Graphics/Clyde/ClydeHeadless.cs
+@@ -270,6 +270,9 @@ namespace Robust.Client.Graphics.Clyde
+ 
+         public IClydeWindow CreateWindow(WindowCreateParameters parameters)
+         {
++            if (SingleWindowPlatform.IsSingleWindow)
++                return new VirtualClydeWindow(MainWindow, parameters, null);
++
+             var window = new DummyWindow(CreateRenderTarget((123, 123), default))
+             {
+                 Id = new WindowId(_nextWindowId++)
+diff --git a/Robust.Client/Graphics/VirtualClydeWindow.cs b/Robust.Client/Graphics/VirtualClydeWindow.cs
+new file mode 100644
+index 0000000..3f7d8cf
+--- /dev/null
++++ b/Robust.Client/Graphics/VirtualClydeWindow.cs
+@@ -0,0 +1,224 @@
++using System;
++using System.Numerics;
++using System.Threading;
++using Robust.Shared.Map;
++using Robust.Shared.Maths;
++
++namespace Robust.Client.Graphics
++{
++    /// <summary>
++    ///     Whether this platform can only show one real OS window (Android). On such a platform every extra window
++    ///     that content asks for becomes a <see cref="VirtualClydeWindow"/> shown inside the main window.
++    /// </summary>
++    internal static class SingleWindowPlatform
++    {
++        /// <summary>Test hook. <c>null</c> decides from the operating system and the running content.</summary>
++        internal static bool? ForceForTests;
++
++        /// <summary>Test hook: pretend to be (or not to be) Android. <c>null</c> asks the operating system.</summary>
++        internal static bool? ForceAndroidForTests;
++
++        /// <summary>Test hook for the <c>ROBUST_ANDROID_SINGLE_WINDOW</c> environment variable.</summary>
++        internal static Func<string?> EnvironmentOverride = () => Environment.GetEnvironmentVariable("ROBUST_ANDROID_SINGLE_WINDOW");
++
++        /// <summary>
++        ///     Whether extra windows are panels inside the main window. Only on Android, and by default only while an
++        ///     OpenDream game is running: an SS14 server keeps the behaviour it always had. The environment variable
++        ///     <c>ROBUST_ANDROID_SINGLE_WINDOW</c> forces it (<c>always</c> / <c>never</c>; anything else is automatic).
++        /// </summary>
++        public static bool IsSingleWindow =>
++            ForceForTests ?? ((ForceAndroidForTests ?? OperatingSystem.IsAndroid())
++                              && Decide(EnvironmentOverride(), UserInterface.Mobile.ThumbstickKeys.IsOpenDream()));
++
++        /// <summary>The decision, from the environment variable's value and whether OpenDream is running.</summary>
++        internal static bool Decide(string? environment, bool openDream)
++        {
++            return environment?.Trim().ToLowerInvariant() switch
++            {
++                "always" => true,
++                "never" => false,
++                _ => openDream,
++            };
++        }
++    }
++
++    /// <summary>
++    ///     An <see cref="IClydeWindow"/> that is not an operating system window. It is presented as a panel inside the
++    ///     main window (see <c>VirtualWindowFrame</c>). It only changes how a window is shown: it has no GL context, no
++    ///     swap chain and no input of its own; input, focus and rendering are the main window's.
++    /// </summary>
++    internal sealed class VirtualClydeWindow : IClydeWindowInternal
++    {
++        /// <summary>Ids start far above anything the windowing layer hands out, so they can't collide with real windows.</summary>
++        internal const int FirstId = 0x4000_0000;
++
++        private static int _nextId = FirstId - 1;
++
++        private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, VirtualClydeWindow> Live = new();
++
++        /// <summary>The live virtual window with this <see cref="Id"/>, or null (also for real windows).</summary>
++        internal static VirtualClydeWindow? Find(int id) => Live.TryGetValue(id, out var window) && !window.IsDisposed ? window : null;
++
++        private readonly Action<WindowDestroyedEventArgs>? _onDestroyed;
++        private string _title;
++        private Vector2i _size;
++        private bool _visible;
++        private bool _focused;
++
++        public VirtualClydeWindow(
++            IClydeWindow host,
++            WindowCreateParameters parameters,
++            Action<WindowDestroyedEventArgs>? onDestroyed)
++        {
++            Host = host;
++            Id = new WindowId(Interlocked.Increment(ref _nextId));
++            _title = parameters.Title;
++            _size = new Vector2i(Math.Max(1, parameters.Width), Math.Max(1, parameters.Height));
++            _visible = parameters.Visible;
++            Styles = parameters.Styles;
++            StartupLocation = parameters.StartupLocation;
++            _onDestroyed = onDestroyed;
++            Live[Id.Value] = this;
++        }
++
++        /// <summary>The real window this one is shown in.</summary>
++        public IClydeWindow Host { get; }
++
++        public OSWindowStyles Styles { get; }
++        public WindowStartupLocation StartupLocation { get; }
++
++        public bool IsDisposed { get; private set; }
++        public WindowId Id { get; }
++
++        // Anything drawn "to this window" lands on the main window's surface.
++        public IRenderTarget RenderTarget => Host.RenderTarget;
++
++        public string Title
++        {
++            get => _title;
++            set
++            {
++                if (_title == value)
++                    return;
++
++                _title = value;
++                TitleChanged?.Invoke();
++            }
++        }
++
++        /// <summary>The size of the window's content area, in pixels (the title bar is not part of it).</summary>
++        public Vector2i Size
++        {
++            get => _size;
++            set
++            {
++                value = new Vector2i(Math.Max(1, value.X), Math.Max(1, value.Y));
++                if (_size == value)
++                    return;
++
++                var old = _size;
++                _size = value;
++                SizeSetByContent?.Invoke();
++                Resized?.Invoke(new WindowResizedEventArgs(old, value, this));
++            }
++        }
++
++        public bool IsFocused => _focused;
++        public bool IsMinimized => false;
++
++        public bool IsVisible
++        {
++            get => _visible;
++            set
++            {
++                if (_visible == value)
++                    return;
++
++                _visible = value;
++                VisibleChanged?.Invoke();
++            }
++        }
++
++        public Vector2 ContentScale => Host.ContentScale;
++
++        public bool DisposeOnClose { get; set; }
++
++        public nint? WindowsHWnd => null;
++
++        public event Action<WindowRequestClosedEventArgs>? RequestClosed;
++        public event Action<WindowDestroyedEventArgs>? Destroyed;
++        public event Action<WindowResizedEventArgs>? Resized;
++
++        // Hooks for the frame that presents this window.
++        internal event Action? TitleChanged;
++        internal event Action? VisibleChanged;
++        internal event Action? SizeSetByContent;
++        internal event Action? AttentionRequested;
++        internal event Action<Vector2i>? PositionSetByContent;
++
++        /// <summary>The game moved the window (<c>winset pos</c>): pixels from the top left of the main window.</summary>
++        internal void SetPositionByContent(Vector2i pixels) => PositionSetByContent?.Invoke(pixels);
++
++        /// <summary>The user pressed the frame's close button. Same behaviour as a real window's close request.</summary>
++        internal void RequestClose()
++        {
++            if (IsDisposed)
++                return;
++
++            RequestClosed?.Invoke(new WindowRequestClosedEventArgs(this));
++
++            if (DisposeOnClose)
++                Dispose();
++        }
++
++        /// <summary>The user resized the frame. Raises <see cref="Resized"/> without echoing back to the frame.</summary>
++        internal void SetSizeFromFrame(Vector2i size)
++        {
++            size = new Vector2i(Math.Max(1, size.X), Math.Max(1, size.Y));
++            if (_size == size)
++                return;
++
++            var old = _size;
++            _size = size;
++            Resized?.Invoke(new WindowResizedEventArgs(old, size, this));
++        }
++
++        internal void SetFocusedFromFrame(bool focused) => _focused = focused;
++
++        internal void RequestAttention() => AttentionRequested?.Invoke();
++
++        public void SetRelativeMouseMode(bool enabled)
++        {
++            // Mouse capture belongs to the real window; a panel inside it has nothing to capture.
++        }
++
++        public void SetWindowProgress(WindowProgressState state, float value)
++        {
++            // No taskbar entry for a virtual window.
++        }
++
++        // Text input (the soft keyboard on Android) is the real window's.
++        public void TextInputSetRect(UIBox2i rect, int cursor) => Host.TextInputSetRect(rect, cursor);
++        public void TextInputStart() => Host.TextInputStart();
++        public void TextInputStop() => Host.TextInputStop();
++
++        public void Maximize()
++        {
++            // The panel is not maximizable; the main window is already full screen.
++        }
++
++        public void Dispose()
++        {
++            if (IsDisposed)
++                return;
++
++            IsDisposed = true;
++            _focused = false;
++            Live.TryRemove(Id.Value, out _);
++
++            var args = new WindowDestroyedEventArgs(this);
++            _onDestroyed?.Invoke(args);
++            Destroyed?.Invoke(args);
++        }
++    }
++}
+diff --git a/Robust.Client/UserInterface/Controls/LineEdit.cs b/Robust.Client/UserInterface/Controls/LineEdit.cs
+index 5bafdfc..37bf11c 100644
+--- a/Robust.Client/UserInterface/Controls/LineEdit.cs
++++ b/Robust.Client/UserInterface/Controls/LineEdit.cs
+@@ -405,6 +405,11 @@ namespace Robust.Client.UserInterface.Controls
+         {
+             base.KeyBindDown(args);
+ 
++            // Android: a touch on a text control that already has the focus (the game gave it, or the keyboard
++            // was dismissed) brings the soft keyboard up.
++            if (args.Function == EngineKeyFunctions.UIClick && Editable && TextInputGate.RequiresTouch && HasKeyboardFocus())
++                TextInputGate.Start(this);
++
+             if (args.Function != EngineKeyFunctions.UIClick && args.Function != EngineKeyFunctions.TextCursorSelect)
+             {
+                 if (!HasKeyboardFocus())
+@@ -880,9 +885,10 @@ namespace Robust.Client.UserInterface.Controls
+             _blink.Reset();
+             OnFocusEnter?.Invoke(new LineEditEventArgs(this, _text));
+ 
+-            if (Editable)
++            // Android: only a touch brings the soft keyboard up, not focus the game gave by itself.
++            if (Editable && TextInputGate.ShouldStartOnFocus)
+             {
+-                Root?.Window?.TextInputStart();
++                TextInputGate.Start(this);
+             }
+ 
+             _focusedOnFrame = _timing.CurFrame;
+diff --git a/Robust.Client/UserInterface/Controls/OSWindow.cs b/Robust.Client/UserInterface/Controls/OSWindow.cs
+index 2bf3a83..e804de7 100644
+--- a/Robust.Client/UserInterface/Controls/OSWindow.cs
++++ b/Robust.Client/UserInterface/Controls/OSWindow.cs
+@@ -25,6 +25,12 @@ namespace Robust.Client.UserInterface.Controls
+         /// </summary>
+         public IClydeWindow? ClydeWindow { get; private set; }
+ 
++        /// <summary>
++        ///     The window this control is in. For a virtual window (single-window platform) that is the virtual window,
++        ///     so that <c>GetWindowRoot(Window)</c> gives its own root, as it would for a real window.
++        /// </summary>
++        public override IClydeWindow? Window => ClydeWindow is VirtualClydeWindow ? ClydeWindow : base.Window;
++
+         /// <summary>
+         /// The window that will "own" this window.
+         /// Owned windows always appear on top of their owners and have some other misc behavior depending on the OS.
+@@ -134,20 +140,43 @@ namespace Robust.Client.UserInterface.Controls
+             ClydeWindow.Destroyed += OnWindowDestroyed;
+             ClydeWindow.Resized += OnWindowResized;
+ 
+-            _root = UserInterfaceManager.CreateWindowRoot(ClydeWindow);
+-            _root.CreateRootControls();
+-
+-            // Add ourselves *after* creating the root.
+-            // This way root controls are valid in EnteredTree().
+-            // We have to re-organize the controls after, of course.
+-            _root.AddChild(this);
+-            SetPositionFirst();
++            if (ClydeWindow is VirtualClydeWindow virtualWindow)
++            {
++                // Single-window platform (Android): this window is a panel inside the main window.
++                _root = ((IUserInterfaceManagerInternal) UserInterfaceManager).CreateVirtualWindowRoot(virtualWindow, this);
++            }
++            else
++            {
++                _root = UserInterfaceManager.CreateWindowRoot(ClydeWindow);
++                _root.CreateRootControls();
++
++                // Add ourselves *after* creating the root.
++                // This way root controls are valid in EnteredTree().
++                // We have to re-organize the controls after, of course.
++                _root.AddChild(this);
++                SetPositionFirst();
++            }
+ 
+             // Resize the window by our UIScale
+             ClydeWindow.Size = new((int)(parameters.Width * UIScale), (int)(parameters.Height * UIScale));
+             return ClydeWindow;
+         }
+ 
++        /// <summary>
++        /// Moves the window to a position given in pixels from the top left of the main window, where this platform
++        /// lets content place windows: on a single-window platform (Android) the window is a panel in the main window
++        /// and it moves there (kept on screen). Returns <c>false</c>, and does nothing, for a real OS window, which
++        /// the window manager places.
++        /// </summary>
++        public bool TrySetPosition(Vector2i position)
++        {
++            if (ClydeWindow is not VirtualClydeWindow virtualWindow)
++                return false;
++
++            virtualWindow.SetPositionByContent(position);
++            return true;
++        }
++
+         /// <summary>
+         /// Show the window to the user, creating it if necessary
+         /// </summary>
+diff --git a/Robust.Client/UserInterface/Controls/TextEdit.cs b/Robust.Client/UserInterface/Controls/TextEdit.cs
+index d432c59..7ee2ecc 100644
+--- a/Robust.Client/UserInterface/Controls/TextEdit.cs
++++ b/Robust.Client/UserInterface/Controls/TextEdit.cs
+@@ -264,6 +264,10 @@ public sealed partial class TextEdit : Control
+     {
+         base.KeyBindDown(args);
+ 
++        // Android: a touch on a text control that already has the focus brings the soft keyboard up.
++        if (args.Function == EngineKeyFunctions.UIClick && Editable && TextInputGate.RequiresTouch && HasKeyboardFocus())
++            TextInputGate.Start(this);
++
+         if (args.Handled)
+             return;
+ 
+@@ -1459,9 +1463,10 @@ public sealed partial class TextEdit : Control
+ 
+         _blink.Reset();
+ 
+-        if (Editable)
++        // Android: only a touch brings the soft keyboard up, not focus the game gave by itself.
++        if (Editable && TextInputGate.ShouldStartOnFocus)
+         {
+-            Root?.Window?.TextInputStart();
++            TextInputGate.Start(this);
+         }
+     }
+ 
+diff --git a/Robust.Client/UserInterface/Controls/VirtualWindowFrame.cs b/Robust.Client/UserInterface/Controls/VirtualWindowFrame.cs
+new file mode 100644
+index 0000000..b471212
+--- /dev/null
++++ b/Robust.Client/UserInterface/Controls/VirtualWindowFrame.cs
+@@ -0,0 +1,762 @@
++using System;
++using System.Collections.Generic;
++using System.Numerics;
++using Robust.Client.Graphics;
++using Robust.Client.UserInterface.CustomControls;
++using Robust.Shared.Input;
++using Robust.Shared.Log;
++using Robust.Shared.Maths;
++using Robust.Shared.Timing;
++
++namespace Robust.Client.UserInterface.Controls
++{
++    /// <summary>
++    ///     Presents a <see cref="VirtualClydeWindow"/> as a movable, resizable, closable, minimizable panel inside the
++    ///     main window's UI. The content of the window (an <see cref="OSWindow"/> and its children) lives in this
++    ///     control, so rendering, input routing, focus and UI scaling are exactly those of the main window.
++    /// </summary>
++    internal sealed class VirtualWindowFrame : BaseWindow
++    {
++        // Sizes are in UI units and picked for a finger, not a mouse.
++        internal const float TitleBarHeight = 44;
++        internal const float ResizeEdge = 24;
++        internal const float CloseButtonWidth = 56;
++        internal const float MinimizeButtonWidth = 56;
++        internal const float TabBarHeight = 44;
++        internal const float MaxScreenFraction = 0.9f;
++        internal static readonly Vector2 MinContentSize = new(160, 100);
++
++        internal const string TabBarName = "VirtualWindowTabBar";
++
++        private static int _cascade;
++        private static VirtualWindowFrame? _focused;
++        private static ISawmill? _sawmill;
++
++        /// <summary>Test hook: sees every line the shim logs.</summary>
++        internal static Action<string>? LogHook;
++
++        private readonly VirtualClydeWindow _window;
++        private readonly Label _titleLabel;
++        private readonly TitleBar _titleBar;
++        private readonly ContentArea _content;
++        private readonly bool _hasTitleBar;
++        private Control? _layer;
++        private bool _positioned;
++        private bool _updatingSize;
++        private bool _minimized;
++        private bool _userPlaced;
++        private int _cascadeIndex;
++        private Vector2 _lastPlacedSize;
++        private readonly bool _noTitleBarRequested;
++
++        public VirtualWindowFrame(VirtualClydeWindow window, WindowRoot standIn, Control contentChild)
++        {
++            _window = window;
++            StandInRoot = standIn;
++            // The frame always keeps its bar: on a phone it is the only way to move, minimize or close a window, also
++            // one the game asked to have no title bar (BYOND titlebar=false). It then has no caption of its own.
++            _noTitleBarRequested = (window.Styles & OSWindowStyles.NoTitleBar) != 0;
++            _hasTitleBar = true;
++            Resizable = true;
++            MouseFilter = MouseFilterMode.Stop;
++            Name = "VirtualWindow";
++
++            // A frame bigger than the rectangle its margins describe grows right and down from where it is placed,
++            // never up and left off the screen.
++            LayoutContainer.SetGrowHorizontal(this, LayoutContainer.GrowDirection.End);
++            LayoutContainer.SetGrowVertical(this, LayoutContainer.GrowDirection.End);
++
++            _titleLabel = new Label { Text = window.Title, ClipText = true, HorizontalExpand = true, VerticalAlignment = VAlignment.Center };
++            _titleBar = new TitleBar(this, _titleLabel) { Visible = _hasTitleBar };
++            _content = new ContentArea(standIn) { HorizontalExpand = true, VerticalExpand = true };
++            _content.AddChild(contentChild);
++
++            var box = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
++            box.AddChild(_titleBar);
++            box.AddChild(_content);
++            AddChild(box);
++            AddChild(new Grip());
++
++            window.TitleChanged += OnTitleChanged;
++            window.VisibleChanged += OnVisibleChanged;
++            window.SizeSetByContent += OnSizeSetByContent;
++            window.AttentionRequested += OnAttentionRequested;
++            window.Destroyed += OnWindowDestroyed;
++            window.PositionSetByContent += OnPositionSetByContent;
++            OnResized += OnFrameResized;
++
++            Visible = window.IsVisible;
++            ApplyContentSize();
++            Log($"created id={window.Id} title='{window.Title}' size={window.Size.X}x{window.Size.Y} " +
++                $"titlebar-requested={!_noTitleBarRequested} (frame bar kept) visible={window.IsVisible}");
++        }
++
++        /// <summary>
++        ///     Stands in for the window's root: <c>GetWindowRoot(window)</c> returns it, and its background colour
++        ///     is the colour the window's content area is painted with.
++        /// </summary>
++        internal WindowRoot StandInRoot { get; }
++
++        internal bool IsMinimized => _minimized;
++        internal string WindowTitle => _window.Title;
++        internal bool HasFocus => ReferenceEquals(_focused, this);
++
++        private static void Log(string message)
++        {
++            var line = "[vwin] " + message;
++            LogHook?.Invoke(line);
++
++            try
++            {
++                // No log manager exists in a bare unit test; logging must never be the reason a panel fails.
++                (_sawmill ??= Logger.GetSawmill("vwin")).Info(line);
++            }
++            catch (Exception)
++            {
++                // Nothing to log to.
++            }
++        }
++
++        /// <summary>The content area size a frame of this total size gives, in UI units.</summary>
++        internal static Vector2 ContentSizeFor(Vector2 frameSize, bool hasTitleBar)
++        {
++            return new Vector2(
++                Math.Max(frameSize.X, MinContentSize.X),
++                Math.Max(frameSize.Y - (hasTitleBar ? TitleBarHeight : 0), MinContentSize.Y));
++        }
++
++        /// <summary>The total frame size for a content area of the given pixel size at the given UI scale.</summary>
++        internal static Vector2 FrameSizeFor(Vector2i contentPixels, float uiScale, bool hasTitleBar)
++        {
++            if (uiScale <= 0)
++                uiScale = 1;
++
++            return new Vector2(
++                Math.Max(contentPixels.X / uiScale, MinContentSize.X),
++                Math.Max(contentPixels.Y / uiScale, MinContentSize.Y) + (hasTitleBar ? TitleBarHeight : 0));
++        }
++
++        /// <summary>
++        ///     Keeps a frame size to <see cref="MaxScreenFraction"/> of the layer it is in. The minimum size gives way
++        ///     when the layer is too small to hold it, so a panel is never bigger than the screen.
++        /// </summary>
++        internal static Vector2 ClampFrameSize(Vector2 size, Vector2 layerSize, bool hasTitleBar)
++        {
++            if (layerSize.X <= 0 || layerSize.Y <= 0)
++                return size;
++
++            var max = layerSize * MaxScreenFraction;
++            var min = new Vector2(MinContentSize.X, MinContentSize.Y + (hasTitleBar ? TitleBarHeight : 0));
++            min = Vector2.Min(min, max);
++            return Vector2.Max(Vector2.Min(size, max), min);
++        }
++
++        /// <summary>Moves a frame so that all of it is on screen.</summary>
++        internal static Vector2 ClampPosition(Vector2 position, Vector2 size, Vector2 layerSize)
++        {
++            if (layerSize.X <= 0 || layerSize.Y <= 0)
++                return position;
++
++            return Vector2.Clamp(position, Vector2.Zero, Vector2.Max(layerSize - size, Vector2.Zero));
++        }
++
++        internal enum Zone : byte { None, Move, Right, Bottom, BottomRight }
++
++        internal static Zone ZoneForPosition(Vector2 relative, Vector2 frameSize, bool hasTitleBar, bool resizable)
++        {
++            if (resizable)
++            {
++                var right = relative.X >= frameSize.X - ResizeEdge;
++                var bottom = relative.Y >= frameSize.Y - ResizeEdge;
++                if (right && bottom)
++                    return Zone.BottomRight;
++                if (right)
++                    return Zone.Right;
++                if (bottom)
++                    return Zone.Bottom;
++            }
++
++            if (hasTitleBar && relative.Y < TitleBarHeight &&
++                relative.X < frameSize.X - CloseButtonWidth - MinimizeButtonWidth)
++            {
++                return Zone.Move;
++            }
++
++            return Zone.None;
++        }
++
++        protected override DragMode GetDragModeFor(Vector2 relativeMousePos)
++        {
++            return ZoneForPosition(relativeMousePos, Size, _hasTitleBar, Resizable) switch
++            {
++                Zone.Move => DragMode.Move,
++                Zone.Right => DragMode.Right,
++                Zone.Bottom => DragMode.Bottom,
++                Zone.BottomRight => DragMode.Right | DragMode.Bottom,
++                _ => DragMode.None
++            };
++        }
++
++        /// <summary>Puts the frame in the main window's window layer, in front of everything else.</summary>
++        internal void MountIn(Control layer)
++        {
++            layer.AddChild(this);
++            _layer = layer;
++            layer.OnResized += OnLayerResized;
++            ApplyContentSize();
++            Measure(Vector2Helpers.Infinity);
++            PlaceFirstTime(layer);
++        }
++
++        private void PlaceFirstTime(Control layer)
++        {
++            if (_positioned)
++                return;
++
++            _positioned = true;
++            _cascadeIndex = _cascade++ % 5;
++            Recenter();
++        }
++
++        private void PlaceAt(Vector2 position, Vector2 size)
++        {
++            LayoutContainer.SetMarginLeft(this, position.X);
++            LayoutContainer.SetMarginTop(this, position.Y);
++            LayoutContainer.SetMarginRight(this, position.X + size.X);
++            LayoutContainer.SetMarginBottom(this, position.Y + size.Y);
++            Position = position;
++        }
++
++        private Vector2 SizeNow() => float.IsNaN(SetSize.X) || float.IsNaN(SetSize.Y) ? Size : SetSize;
++
++        /// <summary>
++        ///     Centers the panel on the main window, with a small cascade so that two windows don't hide each other.
++        ///     Runs when the panel opens and again whenever the window's size changes before the player has moved it
++        ///     (the game sets a browse() size or a winset size after the window exists).
++        /// </summary>
++        private void Recenter()
++        {
++            if (_layer == null)
++                return;
++
++            var layerSize = _layer.Size;
++            var size = SizeNow();
++            var offset = new Vector2(24, 24) * _cascadeIndex;
++            PlaceAt(ClampPosition((layerSize - size) / 2 + offset, size, layerSize), size);
++            _lastPlacedSize = size;
++        }
++
++        /// <summary>
++        ///     Keeps the panel on screen and re-centers it while it is still where the game opened it. Runs every
++        ///     frame, so a size or position the game changes later (winset, browse) is covered too.
++        /// </summary>
++        internal void EnsureOnScreen()
++        {
++            if (_layer == null || !Visible || !_positioned)
++                return;
++
++            if (!_userPlaced && SizeNow() != _lastPlacedSize)
++                Recenter();
++
++            ClampToLayer();
++        }
++
++        protected override void FrameUpdate(FrameEventArgs args)
++        {
++            base.FrameUpdate(args);
++            EnsureOnScreen();
++        }
++
++        /// <summary>
++        ///     The game moved the window (<c>winset pos</c>). The position is in pixels from the top left of the main
++        ///     window. From then on the panel is where the game put it, still kept on screen.
++        /// </summary>
++        internal void MoveTo(Vector2 uiPosition)
++        {
++            _userPlaced = true;
++            _positioned = true;
++            if (_layer == null)
++                return;
++
++            var size = SizeNow();
++            PlaceAt(ClampPosition(uiPosition, size, _layer.Size), size);
++            Log($"moved id={_window.Id} title='{_window.Title}' to={uiPosition.X:0},{uiPosition.Y:0}");
++        }
++
++        private void OnPositionSetByContent(Vector2i pixels)
++        {
++            var scale = UIScale <= 0 ? 1 : UIScale;
++            MoveTo(new Vector2(pixels.X, pixels.Y) / scale);
++        }
++
++        private void ApplyContentSize()
++        {
++            var scale = UIScale;
++            var frame = FrameSizeFor(_window.Size, scale, _hasTitleBar);
++            if (_layer != null)
++                frame = ClampFrameSize(frame, _layer.Size, _hasTitleBar);
++
++            _updatingSize = true;
++            try
++            {
++                SetSize = frame;
++            }
++            finally
++            {
++                _updatingSize = false;
++            }
++
++            if (_positioned && !_userPlaced)
++                Recenter();
++            else
++                ClampToLayer();
++        }
++
++        /// <summary>Brings a frame that has been dragged or resized back to at most 90% of, and fully on, the screen.</summary>
++        internal void ClampToLayer()
++        {
++            if (_layer == null)
++                return;
++
++            var layerSize = _layer.Size;
++            var wanted = float.IsNaN(SetSize.X) || float.IsNaN(SetSize.Y) ? Size : SetSize;
++            var size = ClampFrameSize(wanted, layerSize, _hasTitleBar);
++            if (size != wanted)
++                SetSize = size;
++
++            var position = ClampPosition(Position, size, layerSize);
++            if (position != Position || size != wanted)
++                PlaceAt(position, size);
++        }
++
++        private void OnLayerResized() => ClampToLayer();
++
++        private void OnFrameResized()
++        {
++            if (_updatingSize)
++                return;
++
++            // The user resized the frame: the window is now this big.
++            var content = ContentSizeFor(Size, _hasTitleBar);
++            _window.SetSizeFromFrame(new Vector2i((int)(content.X * UIScale), (int)(content.Y * UIScale)));
++        }
++
++        private void OnSizeSetByContent() => ApplyContentSize();
++
++        private void OnTitleChanged() => _titleLabel.Text = _window.Title;
++
++        private void OnVisibleChanged()
++        {
++            Log($"{(_window.IsVisible ? "shown" : "hidden")} id={_window.Id} title='{_window.Title}' " +
++                $"size={_window.Size.X}x{_window.Size.Y}");
++
++            if (!_window.IsVisible)
++            {
++                Visible = false;
++                TabBarFor(false)?.Remove(this);
++                return;
++            }
++
++            if (_minimized)
++            {
++                Restore();
++                return;
++            }
++
++            Visible = true;
++            if (Parent != null)
++                BringToFront();
++        }
++
++        private void OnAttentionRequested()
++        {
++            if (_minimized)
++                Restore();
++            else if (Parent != null)
++                BringToFront();
++        }
++
++        private void OnWindowDestroyed(WindowDestroyedEventArgs obj)
++        {
++            Log($"closed id={_window.Id} title='{_window.Title}' size={_window.Size.X}x{_window.Size.Y}");
++
++            _window.TitleChanged -= OnTitleChanged;
++            _window.VisibleChanged -= OnVisibleChanged;
++            _window.SizeSetByContent -= OnSizeSetByContent;
++            _window.AttentionRequested -= OnAttentionRequested;
++            _window.PositionSetByContent -= OnPositionSetByContent;
++            _window.Destroyed -= OnWindowDestroyed;
++            OnResized -= OnFrameResized;
++            if (_layer != null)
++                _layer.OnResized -= OnLayerResized;
++
++            TabBarFor(false)?.Remove(this);
++            if (ReferenceEquals(_focused, this))
++                _focused = null;
++
++            Orphan();
++        }
++
++        // --- minimize, z-order and focus
++
++        private VirtualWindowTabBar? TabBarFor(bool create)
++        {
++            var layer = _layer;
++            if (layer == null)
++                return null;
++
++            foreach (var child in layer.Children)
++            {
++                if (child is VirtualWindowTabBar existing)
++                    return existing;
++            }
++
++            if (!create)
++                return null;
++
++            var bar = new VirtualWindowTabBar { Name = TabBarName };
++            layer.AddChild(bar);
++            LayoutContainer.SetAnchorPreset(bar, LayoutContainer.LayoutPreset.BottomWide);
++            LayoutContainer.SetMarginTop(bar, -TabBarHeight);
++            return bar;
++        }
++
++        /// <summary>
++        ///     Moves the panel aside into the tab bar at the bottom of the screen, whatever the window allows: this
++        ///     works for a window that can't be closed (<c>can_close=0</c>) too.
++        /// </summary>
++        internal void Minimize()
++        {
++            if (_minimized || Parent == null)
++                return;
++
++            _minimized = true;
++            Visible = false;
++            if (ReferenceEquals(_focused, this))
++                _focused = null;
++
++            var bar = TabBarFor(true)!;
++            bar.Add(this);
++            bar.SetPositionLast();
++            Log($"minimized id={_window.Id} title='{_window.Title}'");
++        }
++
++        internal void Restore()
++        {
++            if (!_minimized)
++                return;
++
++            _minimized = false;
++            TabBarFor(false)?.Remove(this);
++            Visible = _window.IsVisible;
++            if (Parent != null)
++            {
++                ClampToLayer();
++                BringToFront();
++            }
++
++            Log($"restored id={_window.Id} title='{_window.Title}'");
++        }
++
++        /// <summary>Raises the panel above the other panels and gives it the window focus.</summary>
++        internal void BringToFront()
++        {
++            if (Parent == null)
++                return;
++
++            SetPositionLast();
++            TabBarFor(false)?.SetPositionLast();
++            Focus();
++        }
++
++        private void Focus()
++        {
++            if (ReferenceEquals(_focused, this))
++                return;
++
++            var previous = _focused;
++            _focused = this;
++            previous?._window.SetFocusedFromFrame(false);
++            _window.SetFocusedFromFrame(true);
++        }
++
++        /// <summary>
++        ///     A press landed on <paramref name="control"/>: if it is inside a panel, that panel comes to the front.
++        ///     The frame's own handler only sees presses that nothing inside it handled (a button does), so the
++        ///     manager reports every press here.
++        /// </summary>
++        internal static void RaiseFrameOf(Control? control)
++        {
++            for (var c = control; c != null; c = c.Parent)
++            {
++                if (c is VirtualWindowFrame frame)
++                {
++                    if (frame.Parent != null && !frame._minimized && !frame.IsAtFront())
++                        frame.BringToFront();
++                    else if (frame.Parent != null)
++                        frame.Focus();
++                    return;
++                }
++            }
++        }
++
++        protected internal override void KeyBindDown(GUIBoundKeyEventArgs args)
++        {
++            base.KeyBindDown(args);
++
++            if (args.Function == EngineKeyFunctions.UIClick)
++            {
++                Focus();
++
++                // Grabbing the title bar or an edge: the player is placing it now.
++                if (GetDragModeFor(args.RelativePosition) != DragMode.None)
++                    _userPlaced = true;
++            }
++        }
++
++        protected internal override void MouseMove(GUIMouseMoveEventArgs args)
++        {
++            base.MouseMove(args);
++            ClampToLayer();
++        }
++
++        protected internal override void KeyBindUp(GUIBoundKeyEventArgs args)
++        {
++            base.KeyBindUp(args);
++            ClampToLayer();
++        }
++
++        // --- parts
++
++        private sealed class TitleBar : Control
++        {
++            public TitleBar(VirtualWindowFrame frame, Label label)
++            {
++                MinHeight = TitleBarHeight;
++                MouseFilter = MouseFilterMode.Pass;
++
++                var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
++                label.Margin = new Thickness(8, 0, 4, 0);
++                row.AddChild(label);
++                row.AddChild(new GlyphButton(MinimizeButtonWidth, GlyphButton.Kind.Minimize, frame.Minimize));
++                row.AddChild(new GlyphButton(CloseButtonWidth, GlyphButton.Kind.Close, frame._window.RequestClose));
++                AddChild(row);
++            }
++
++            protected internal override void Draw(DrawingHandleScreen handle)
++            {
++                handle.DrawRect(PixelSizeBox, new Color(0.18f, 0.20f, 0.26f));
++            }
++        }
++
++        /// <summary>A title bar button: a close cross or a minimize bar.</summary>
++        private sealed class GlyphButton : Control
++        {
++            internal enum Kind : byte { Close, Minimize }
++
++            private readonly Kind _kind;
++            private readonly Action _action;
++            private bool _pressed;
++
++            public GlyphButton(float width, Kind kind, Action action)
++            {
++                _kind = kind;
++                _action = action;
++                MinWidth = width;
++                MouseFilter = MouseFilterMode.Stop;
++            }
++
++            protected internal override void KeyBindDown(GUIBoundKeyEventArgs args)
++            {
++                base.KeyBindDown(args);
++                if (args.Function != EngineKeyFunctions.UIClick)
++                    return;
++
++                _pressed = true;
++                args.Handle();
++            }
++
++            protected internal override void KeyBindUp(GUIBoundKeyEventArgs args)
++            {
++                base.KeyBindUp(args);
++                if (args.Function != EngineKeyFunctions.UIClick || !_pressed)
++                    return;
++
++                _pressed = false;
++                args.Handle();
++                if (args.RelativePosition.X >= 0 && args.RelativePosition.Y >= 0 &&
++                    args.RelativePosition.X <= Size.X && args.RelativePosition.Y <= Size.Y)
++                {
++                    _action();
++                }
++            }
++
++            protected internal override void Draw(DrawingHandleScreen handle)
++            {
++                var box = PixelSizeBox;
++                var c = box.Center;
++                var r = MathF.Min(box.Width, box.Height) * 0.2f;
++                if (_pressed)
++                    handle.DrawRect(box, new Color(1f, 1f, 1f, 0.15f));
++
++                var color = _pressed && _kind == Kind.Close ? new Color(1f, 0.5f, 0.5f) : Color.White;
++                if (_kind == Kind.Close)
++                {
++                    handle.DrawLine(c + new Vector2(-r, -r), c + new Vector2(r, r), color);
++                    handle.DrawLine(c + new Vector2(-r, r), c + new Vector2(r, -r), color);
++                }
++                else
++                {
++                    handle.DrawLine(c + new Vector2(-r, r * 0.6f), c + new Vector2(r, r * 0.6f), color);
++                }
++            }
++        }
++
++        /// <summary>The resize handle that shows in the bottom right corner. It only draws; the frame handles the touch.</summary>
++        private sealed class Grip : Control
++        {
++            public Grip()
++            {
++                HorizontalAlignment = HAlignment.Right;
++                VerticalAlignment = VAlignment.Bottom;
++                MinSize = new Vector2(ResizeEdge, ResizeEdge);
++                MouseFilter = MouseFilterMode.Ignore;
++            }
++
++            protected internal override void Draw(DrawingHandleScreen handle)
++            {
++                var box = PixelSizeBox;
++                var color = new Color(1f, 1f, 1f, 0.7f);
++                var step = box.Width / 5;
++                for (var i = 1; i <= 3; i++)
++                {
++                    var d = step * i * 1.4f;
++                    handle.DrawLine(new Vector2(box.Right - d, box.Bottom - 2), new Vector2(box.Right - 2, box.Bottom - d), color);
++                }
++            }
++        }
++
++        private sealed class ContentArea : Control
++        {
++            private readonly WindowRoot _standIn;
++
++            public ContentArea(WindowRoot standIn)
++            {
++                _standIn = standIn;
++                RectClipContent = true;
++                MouseFilter = MouseFilterMode.Pass;
++            }
++
++            protected internal override void Draw(DrawingHandleScreen handle)
++            {
++                // The colour content asked for through the window's root (winset background-color), white otherwise.
++                handle.DrawRect(PixelSizeBox, _standIn.BackgroundColor ?? new Color(0.94f, 0.94f, 0.94f));
++            }
++        }
++    }
++
++    /// <summary>
++    ///     The strip at the bottom of the screen with one tab per minimized panel. It lets the player move a panel
++    ///     aside (also one that can't be closed) and bring it back with a tap.
++    /// </summary>
++    internal sealed class VirtualWindowTabBar : Control
++    {
++        private readonly BoxContainer _row = new() { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
++        private readonly List<(VirtualWindowFrame Frame, Control Tab)> _tabs = new();
++
++        public VirtualWindowTabBar()
++        {
++            MouseFilter = MouseFilterMode.Ignore;
++            Visible = false;
++            AddChild(_row);
++        }
++
++        internal int TabCount => _tabs.Count;
++
++        internal IEnumerable<string> Titles
++        {
++            get
++            {
++                foreach (var (frame, _) in _tabs)
++                    yield return frame.WindowTitle;
++            }
++        }
++
++        internal void Add(VirtualWindowFrame frame)
++        {
++            foreach (var (existing, _) in _tabs)
++            {
++                if (ReferenceEquals(existing, frame))
++                    return;
++            }
++
++            var tab = new TabButton(frame);
++            _tabs.Add((frame, tab));
++            _row.AddChild(tab);
++            Visible = true;
++        }
++
++        internal void Remove(VirtualWindowFrame frame)
++        {
++            for (var i = 0; i < _tabs.Count; i++)
++            {
++                if (!ReferenceEquals(_tabs[i].Frame, frame))
++                    continue;
++
++                _row.RemoveChild(_tabs[i].Tab);
++                _tabs.RemoveAt(i);
++                break;
++            }
++
++            Visible = _tabs.Count > 0;
++        }
++
++        internal void Press(VirtualWindowFrame frame) => frame.Restore();
++
++        private sealed class TabButton : Control
++        {
++            private readonly VirtualWindowFrame _frame;
++            private bool _pressed;
++
++            public TabButton(VirtualWindowFrame frame)
++            {
++                _frame = frame;
++                MinSize = new Vector2(120, VirtualWindowFrame.TabBarHeight);
++                MouseFilter = MouseFilterMode.Stop;
++                AddChild(new Label
++                {
++                    Text = frame.WindowTitle,
++                    ClipText = true,
++                    Margin = new Thickness(10, 0, 10, 0),
++                    VerticalAlignment = VAlignment.Center,
++                });
++            }
++
++            protected internal override void KeyBindDown(GUIBoundKeyEventArgs args)
++            {
++                base.KeyBindDown(args);
++                if (args.Function != EngineKeyFunctions.UIClick)
++                    return;
++
++                _pressed = true;
++                args.Handle();
++            }
++
++            protected internal override void KeyBindUp(GUIBoundKeyEventArgs args)
++            {
++                base.KeyBindUp(args);
++                if (args.Function != EngineKeyFunctions.UIClick || !_pressed)
++                    return;
++
++                _pressed = false;
++                args.Handle();
++                _frame.Restore();
++            }
++
++            protected internal override void Draw(DrawingHandleScreen handle)
++            {
++                handle.DrawRect(PixelSizeBox, _pressed ? new Color(0.32f, 0.36f, 0.46f) : new Color(0.18f, 0.20f, 0.26f));
++            }
++        }
++    }
++}
+diff --git a/Robust.Client/UserInterface/IUserInterfaceManagerInternal.cs b/Robust.Client/UserInterface/IUserInterfaceManagerInternal.cs
+index 7d546ec..3c4855c 100644
+--- a/Robust.Client/UserInterface/IUserInterfaceManagerInternal.cs
++++ b/Robust.Client/UserInterface/IUserInterfaceManagerInternal.cs
+@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
+ using System.Numerics;
+ using Robust.Client.Graphics;
+ using Robust.Client.Input;
++using Robust.Client.UserInterface.Controls;
+ using Robust.Shared.Input;
+ using Robust.Shared.Map;
+ using Robust.Shared.Maths;
+@@ -13,6 +14,12 @@ namespace Robust.Client.UserInterface
+     {
+         void Initialize();
+ 
++        /// <summary>
++        ///     Presents <paramref name="content"/> as the contents of a virtual window, as a panel inside the main
++        ///     window. Returns the stand-in root that <see cref="IUserInterfaceManager.GetWindowRoot"/> reports for it.
++        /// </summary>
++        WindowRoot CreateVirtualWindowRoot(VirtualClydeWindow window, Control content);
++
+         void FrameUpdate(FrameEventArgs args);
+ 
+         /// <returns>True if a UI control was hit and the key event should not pass through past UI.</returns>
+diff --git a/Robust.Client/UserInterface/Mobile/DraggableUiButton.cs b/Robust.Client/UserInterface/Mobile/DraggableUiButton.cs
+new file mode 100644
+index 0000000..863fa43
+--- /dev/null
++++ b/Robust.Client/UserInterface/Mobile/DraggableUiButton.cs
+@@ -0,0 +1,164 @@
++using System;
++using System.Globalization;
++using System.Numerics;
++using Robust.Client.Graphics;
++using Robust.Client.UserInterface.Controls;
++using Robust.Shared.Input;
++using Robust.Shared.Maths;
++
++namespace Robust.Client.UserInterface.Mobile;
++
++/// <summary>
++///     The small "UI" button that opens the display settings. A short tap presses it; dragging it moves it (the
++///     game's own map and menus are under it, so the player has to be able to put it somewhere else).
++/// </summary>
++internal sealed class DraggableUiButton : Control
++{
++    /// <summary>How far the finger must travel, in UI units, before a touch is a drag and not a tap.</summary>
++    internal const float DragThreshold = 10;
++
++    internal static readonly Vector2 ButtonSize = new(44, 36);
++
++    private bool _down;
++    private bool _dragging;
++    private Vector2 _grab;
++    private Vector2 _downGlobal;
++
++    public DraggableUiButton()
++    {
++        Name = "MobileDisplayButton";
++        MinSize = ButtonSize;
++        MouseFilter = MouseFilterMode.Stop;
++        AddChild(new Label
++        {
++            Text = "UI",
++            HorizontalAlignment = HAlignment.Center,
++            VerticalAlignment = VAlignment.Center,
++        });
++    }
++
++    /// <summary>A tap (a touch that was not a drag).</summary>
++    public event Action? Pressed;
++
++    /// <summary>The finger is dragging: the global position the button's top left should have.</summary>
++    public event Action<Vector2>? Dragged;
++
++    /// <summary>A drag ended.</summary>
++    public event Action? DragEnded;
++
++    public bool IsDragging => _dragging;
++
++    protected internal override void KeyBindDown(GUIBoundKeyEventArgs args)
++    {
++        base.KeyBindDown(args);
++        if (args.Function != EngineKeyFunctions.UIClick)
++            return;
++
++        _down = true;
++        _dragging = false;
++        _grab = args.RelativePosition;
++        _downGlobal = GlobalPosition + args.RelativePosition;
++        args.Handle();
++    }
++
++    protected internal override void MouseMove(GUIMouseMoveEventArgs args)
++    {
++        base.MouseMove(args);
++        if (!_down)
++            return;
++
++        var global = args.GlobalPosition;
++        if (!_dragging && (global - _downGlobal).Length() > DragThreshold)
++            _dragging = true;
++
++        if (_dragging)
++            Dragged?.Invoke(global - _grab);
++    }
++
++    protected internal override void KeyBindUp(GUIBoundKeyEventArgs args)
++    {
++        base.KeyBindUp(args);
++        if (args.Function != EngineKeyFunctions.UIClick || !_down)
++            return;
++
++        var wasDragging = _dragging;
++        _down = false;
++        _dragging = false;
++        args.Handle();
++
++        if (wasDragging)
++            DragEnded?.Invoke();
++        else
++            Pressed?.Invoke();
++    }
++
++    protected internal override void Draw(DrawingHandleScreen handle)
++    {
++        var box = PixelSizeBox;
++        handle.DrawRect(box, _dragging ? new Color(0.30f, 0.34f, 0.46f, 0.95f) : new Color(0.18f, 0.20f, 0.26f, 0.85f));
++        handle.DrawRect(box, new Color(1f, 1f, 1f, 0.35f), false);
++    }
++}
++
++/// <summary>Where the on-screen stick sits, and how that is saved (the same "x,y" fractions as the UI button).</summary>
++internal static class StickPositionPlacement
++{
++    /// <summary>The saved position if there is a good one, else <paramref name="fallback"/>; always kept on screen.</summary>
++    public static Vector2 Resolve(string? saved, Vector2 screen, Vector2 size, Vector2 fallback)
++    {
++        var room = Vector2.Max(screen - size, Vector2.Zero);
++        var position = UiButtonPlacement.TryParse(saved, out var fraction) ? fraction * room : fallback;
++        return Vector2.Clamp(position, Vector2.Zero, room);
++    }
++}
++
++/// <summary>Where the "UI" button sits, and how that is saved.</summary>
++internal static class UiButtonPlacement
++{
++    /// <summary>
++    ///     The position (top left, in the overlay) for a saved value, or the default when nothing is saved: the top
++    ///     left of the game map when there is one (OpenDream), the top centre of the screen otherwise (where it has
++    ///     always been, so an SS14 server looks the same). Always kept on screen. Nothing is saved until the player
++    ///     drags the button, so an existing player is never moved from the default by an update.
++    /// </summary>
++    public static Vector2 Resolve(string? saved, Vector2 screen, Vector2 size, UIBox2? map, float margin)
++    {
++        var room = Vector2.Max(screen - size, Vector2.Zero);
++        Vector2 position;
++        if (TryParse(saved, out var fraction))
++            position = fraction * room;
++        else if (map is { } rect && rect.Width > 0 && rect.Height > 0)
++            position = new Vector2(rect.Left + margin, rect.Top + margin);
++        else
++            position = new Vector2(MathF.Max(0, (screen.X - size.X) / 2), margin);
++
++        return Vector2.Clamp(position, Vector2.Zero, room);
++    }
++
++    /// <summary>The value to save for a position: fractions of the room the button has, so it survives a resize.</summary>
++    public static string Format(Vector2 position, Vector2 screen, Vector2 size)
++    {
++        var room = Vector2.Max(screen - size, Vector2.One);
++        var fraction = Vector2.Clamp(position / room, Vector2.Zero, Vector2.One);
++        return string.Create(CultureInfo.InvariantCulture, $"{fraction.X:0.####},{fraction.Y:0.####}");
++    }
++
++    public static bool TryParse(string? text, out Vector2 fraction)
++    {
++        fraction = default;
++        if (string.IsNullOrWhiteSpace(text))
++            return false;
++
++        var parts = text.Split(',');
++        if (parts.Length != 2
++            || !float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
++            || !float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y)
++            || !float.IsFinite(x) || !float.IsFinite(y))
++        {
++            return false;
++        }
++
++        fraction = Vector2.Clamp(new Vector2(x, y), Vector2.Zero, Vector2.One);
++        return true;
++    }
++}
+diff --git a/Robust.Client/UserInterface/Mobile/MobileControlsOverlay.cs b/Robust.Client/UserInterface/Mobile/MobileControlsOverlay.cs
+index bfeba33..5c65e3e 100644
+--- a/Robust.Client/UserInterface/Mobile/MobileControlsOverlay.cs
++++ b/Robust.Client/UserInterface/Mobile/MobileControlsOverlay.cs
+@@ -22,7 +22,9 @@ public sealed class MobileControlsOverlay : Control
+     private readonly HashSet<long> _claimedTouches = new();
+     private MobileDisplaySettingsWindow? _settingsWindow;
+     private MobileDebugWindow? _debugWindow;
+-    private readonly Button _settingsButton;
++    private readonly DraggableUiButton _settingsButton;
++    private Vector2? _draggedButtonPosition;
++    private Vector2? _draggedStickPosition;
+     private bool _movementAvailable = true;
+ 
+     public bool BlocksWorldGestures => false;
+@@ -33,12 +35,63 @@ public sealed class MobileControlsOverlay : Control
+         MouseFilter = MouseFilterMode.Ignore;
+         _thumbstick = new VirtualThumbstick();
+         AddChild(_thumbstick);
+-        _settingsButton = new Button { Name = "MobileDisplayButton", Text = "UI", MinSize = new Vector2(44, 36) };
+-        _settingsButton.OnPressed += _ => OpenDisplaySettings();
++        // A tap opens the display settings; dragging moves the button, and where it was left is kept.
++        _settingsButton = new DraggableUiButton();
++        _settingsButton.Pressed += OpenDisplaySettings;
++        _settingsButton.Dragged += global =>
++        {
++            var size = _settingsButton.Size == Vector2.Zero ? DraggableUiButton.ButtonSize : _settingsButton.Size;
++            _draggedButtonPosition = Vector2.Clamp(global - GlobalPosition, Vector2.Zero, Vector2.Max(Vector2.Zero, Size - size));
++            InvalidateArrange();
++        };
++        _settingsButton.DragEnded += () =>
++        {
++            if (_draggedButtonPosition is { } dropped)
++            {
++                var size = _settingsButton.Size == Vector2.Zero ? DraggableUiButton.ButtonSize : _settingsButton.Size;
++                _cfg.SetCVar(CVars.MobileUiButtonPosition, UiButtonPlacement.Format(dropped, Size, size));
++                _cfg.SaveToFile(); // an Android process can be killed without a clean shutdown
++            }
++
++            _draggedButtonPosition = null;
++            InvalidateArrange();
++        };
+         AddChild(_settingsButton);
++        // Long press on the stick picks it up; where it is dropped is kept (one place per kind of server).
++        _thumbstick.MoveDragged += global =>
++        {
++            _draggedStickPosition = Vector2.Clamp(global - GlobalPosition, Vector2.Zero, Vector2.Max(Vector2.Zero, Size - _thumbstick.Size));
++            InvalidateArrange();
++        };
++        _thumbstick.MoveEnded += () =>
++        {
++            if (_draggedStickPosition is { } dropped)
++            {
++                _cfg.SetCVar(StickCVar(), UiButtonPlacement.Format(dropped, Size, _thumbstick.Size));
++                _cfg.SaveToFile();
++            }
++
++            _draggedStickPosition = null;
++            InvalidateArrange();
++        };
++        _cfg.OnValueChanged(CVars.MobileUiButtonPosition, _ => InvalidateArrange());
++        _cfg.OnValueChanged(CVars.MobileJoystickPosition, _ => InvalidateArrange());
++        _cfg.OnValueChanged(CVars.MobileJoystickPositionOpenDream, _ => InvalidateArrange());
+         _cfg.OnValueChanged(CVars.MobileControlsVisible, ControlsVisibilityChanged, true);
+     }
+ 
++    internal static CVarDef<string> StickCVar() =>
++        ThumbstickKeys.IsOpenDream() ? CVars.MobileJoystickPositionOpenDream : CVars.MobileJoystickPosition;
++
++    /// <summary>Puts the stick and the "UI" button back where they start (the display settings' reset button).</summary>
++    internal static void ResetControlPositions(IConfigurationManager cfg)
++    {
++        cfg.SetCVar(CVars.MobileUiButtonPosition, "");
++        cfg.SetCVar(CVars.MobileJoystickPosition, "");
++        cfg.SetCVar(CVars.MobileJoystickPositionOpenDream, "");
++        cfg.SaveToFile();
++    }
++
+     private void ControlsVisibilityChanged(bool visible)
+     {
+         _thumbstick.Visible = visible && _movementAvailable;
+@@ -84,6 +137,17 @@ public sealed class MobileControlsOverlay : Control
+     protected override void FrameUpdate(FrameEventArgs args)
+     {
+         base.FrameUpdate(args);
++        if (ThumbstickKeys.IsOpenDream())
++        {
++            // The map can move or resize without this overlay being laid out again.
++            var map = FindMapRect();
++            if (map != _lastMapRect)
++            {
++                _lastMapRect = map;
++                InvalidateArrange();
++            }
++        }
++
+         var movementAvailable = _uiMgr.ActiveScreen is not { } screen || !MobileServerUiAdapter.TypeIs(screen, "LobbyGui");
+         if (_movementAvailable != movementAvailable)
+         {
+@@ -113,6 +177,37 @@ public sealed class MobileControlsOverlay : Control
+         window.OpenCentered();
+     }
+ 
++    private Control? _mapControl;
++    private UIBox2? _lastMapRect;
++
++    /// <summary>The OpenDream game map (its viewport control) in this overlay's coordinates, if there is one.</summary>
++    private UIBox2? FindMapRect()
++    {
++        if (_mapControl is not { VisibleInTree: true })
++        {
++            _mapControl = null;
++            var stack = new Stack<Control>();
++            stack.Push(_uiMgr.RootControl);
++            while (stack.Count > 0)
++            {
++                var control = stack.Pop();
++                if (control.GetType().Name == "ScalingViewport" && control.VisibleInTree && control.Size.X > 0)
++                {
++                    _mapControl = control;
++                    break;
++                }
++
++                foreach (var child in control.Children)
++                    stack.Push(child);
++            }
++        }
++
++        if (_mapControl == null)
++            return null;
++
++        return UIBox2.FromDimensions(_mapControl.GlobalPosition - GlobalPosition, _mapControl.Size);
++    }
++
+     protected override Vector2 ArrangeOverride(Vector2 finalSize)
+     {
+         var scale = MobileDisplaySizing.ControlsScale(UIScale, finalSize.Y * UIScale, _cfg.GetCVar(CVars.MobileControlsScale));
+@@ -123,8 +218,18 @@ public sealed class MobileControlsOverlay : Control
+         var size = new Vector2(_thumbstick.Radius * 2 + 20);
+         var position = new Vector2(35 * scale, finalSize.Y * 0.66f - _thumbstick.Radius);
+         position = Vector2.Clamp(position, Vector2.Zero, Vector2.Max(Vector2.Zero, finalSize - size));
+-        _settingsButton.Measure(new Vector2(44, 36));
+-        _settingsButton.Arrange(UIBox2.FromDimensions(new Vector2(MathF.Max(0, (finalSize.X - 44) / 2), 8), new Vector2(44, 36)));
++        if (ThumbstickKeys.IsOpenDream())
++        {
++            // Over the bottom left of the game map, not over the skin's stat panel.
++            position = ThumbstickKeys.Placement(FindMapRect(), size, finalSize, 12 * scale, position);
++        }
++        position = _draggedStickPosition ?? StickPositionPlacement.Resolve(_cfg.GetCVar(StickCVar()), finalSize, size, position);
++        var buttonSize = DraggableUiButton.ButtonSize;
++        var buttonPosition = _draggedButtonPosition ?? UiButtonPlacement.Resolve(
++            _cfg.GetCVar(CVars.MobileUiButtonPosition), finalSize, buttonSize,
++            ThumbstickKeys.IsOpenDream() ? FindMapRect() : null, 8);
++        _settingsButton.Measure(buttonSize);
++        _settingsButton.Arrange(UIBox2.FromDimensions(buttonPosition, buttonSize));
+         _thumbstick.DefaultPosition = position;
+         if (_thumbstick.SetSize != size) _thumbstick.SetSize = size;
+         _thumbstick.Measure(size);
+diff --git a/Robust.Client/UserInterface/Mobile/MobileDisplaySettingsWindow.cs b/Robust.Client/UserInterface/Mobile/MobileDisplaySettingsWindow.cs
+index e342e41..90f48f7 100644
+--- a/Robust.Client/UserInterface/Mobile/MobileDisplaySettingsWindow.cs
++++ b/Robust.Client/UserInterface/Mobile/MobileDisplaySettingsWindow.cs
+@@ -49,6 +49,9 @@ public sealed partial class MobileDisplaySettingsWindow : DefaultWindow
+         var reset = new Button { Text = Loc.GetString("mobile-display-reset") };
+         reset.OnPressed += _ => { automatic.Pressed = true; slider.Value = 100; show.Pressed = true; UpdateLabel(); };
+         column.AddChild(reset);
++        var resetPositions = new Button { Text = "Reset joystick and UI button positions" };
++        resetPositions.OnPressed += _ => MobileControlsOverlay.ResetControlPositions(_cfg);
++        column.AddChild(resetPositions);
+         var apply = new Button { Text = Loc.GetString("mobile-display-apply") };
+         apply.OnPressed += _ =>
+         {
+diff --git a/Robust.Client/UserInterface/Mobile/ThumbstickKeys.cs b/Robust.Client/UserInterface/Mobile/ThumbstickKeys.cs
+new file mode 100644
+index 0000000..6162696
+--- /dev/null
++++ b/Robust.Client/UserInterface/Mobile/ThumbstickKeys.cs
+@@ -0,0 +1,125 @@
++using System;
++using System.Numerics;
++using Robust.Client.Input;
++using Robust.Shared.Maths;
++
++namespace Robust.Client.UserInterface.Mobile;
++
++/// <summary>
++///     Which keys the on-screen thumbstick presses, and where it sits.
++/// </summary>
++/// <remarks>
++///     SS14 content binds W/A/S/D to movement. An OpenDream (BYOND) game does not: its skin macros move on the
++///     arrow keys in every macro set, and on W/A/S/D only in "hotkey mode"; with hotkey mode off a W types a
++///     letter into the input bar. So with OpenDream the stick presses the arrow keys, through the same key path
++///     as a hardware keyboard, and the skin macros fire (two arrows held at once for a diagonal).
++/// </remarks>
++internal static class ThumbstickKeys
++{
++    /// <summary>Test hook. <c>null</c> looks for the OpenDream client assembly.</summary>
++    internal static bool? ForceOpenDreamForTests;
++
++    private static volatile bool _openDreamSeen;
++    private static bool _hooked;
++    private static readonly object HookLock = new();
++
++    /// <summary>How many times the loaded assemblies were enumerated. For tests: it must stay at one per process.</summary>
++    internal static int ScanCount;
++
++    /// <summary>
++    ///     Whether the running content is an OpenDream game (its client assembly is loaded). This is asked every frame
++    ///     and on every window or focus decision, and on an SS14 server the answer is always no: so the loaded
++    ///     assemblies are enumerated once, and a later load is noticed through <see cref="AppDomain.AssemblyLoad"/>.
++    /// </summary>
++    public static bool IsOpenDream()
++    {
++        if (ForceOpenDreamForTests is { } forced)
++            return forced;
++
++        if (_openDreamSeen)
++            return true;
++
++        if (!_hooked)
++            Hook();
++
++        return _openDreamSeen;
++    }
++
++    private static void Hook()
++    {
++        lock (HookLock)
++        {
++            if (_hooked)
++                return;
++
++            // Subscribe first, then enumerate: an assembly loaded in between is seen by one of the two.
++            AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoad;
++            ScanCount++;
++            foreach (var name in LoadedAssemblyNames())
++                Note(name);
++
++            _hooked = true;
++        }
++    }
++
++    private static void OnAssemblyLoad(object? sender, AssemblyLoadEventArgs args) => Note(args.LoadedAssembly);
++
++    private static void Note(System.Reflection.Assembly assembly) => Note(assembly.GetName().Name);
++
++    internal static void Note(string? assemblyName)
++    {
++        if (assemblyName == "OpenDreamClient")
++            _openDreamSeen = true;
++    }
++
++    /// <summary>The names of the assemblies loaded now. A test hook, so tests need not load a real one.</summary>
++    internal static Func<System.Collections.Generic.IEnumerable<string?>> LoadedAssemblyNames = DefaultAssemblyNames;
++
++    private static System.Collections.Generic.IEnumerable<string?> DefaultAssemblyNames()
++    {
++        var names = new System.Collections.Generic.List<string?>();
++        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
++            names.Add(assembly.GetName().Name);
++        return names;
++    }
++
++    /// <summary>Forget what was seen and start looking again. For tests.</summary>
++    internal static void ResetForTests()
++    {
++        lock (HookLock)
++        {
++            AppDomain.CurrentDomain.AssemblyLoad -= OnAssemblyLoad;
++            _hooked = false;
++            _openDreamSeen = false;
++            ScanCount = 0;
++            LoadedAssemblyNames = DefaultAssemblyNames;
++        }
++    }
++
++    private static readonly (Keyboard.Key Key, StickDirection Direction)[] Wasd =
++    [
++        (Keyboard.Key.W, StickDirection.Up), (Keyboard.Key.S, StickDirection.Down),
++        (Keyboard.Key.A, StickDirection.Left), (Keyboard.Key.D, StickDirection.Right),
++    ];
++
++    private static readonly (Keyboard.Key Key, StickDirection Direction)[] Arrows =
++    [
++        (Keyboard.Key.Up, StickDirection.Up), (Keyboard.Key.Down, StickDirection.Down),
++        (Keyboard.Key.Left, StickDirection.Left), (Keyboard.Key.Right, StickDirection.Right),
++    ];
++
++    public static (Keyboard.Key Key, StickDirection Direction)[] For(bool openDream) => openDream ? Arrows : Wasd;
++
++    /// <summary>
++    ///     Where the OpenDream stick goes: the bottom left corner of the map, so it doesn't cover the stat panel
++    ///     or the other skin panes. With no map known it is the usual place. The result stays on screen.
++    /// </summary>
++    public static Vector2 Placement(UIBox2? map, Vector2 stickSize, Vector2 screen, float margin, Vector2 usual)
++    {
++        var position = usual;
++        if (map is { } rect && rect.Width > 0 && rect.Height > 0)
++            position = new Vector2(rect.Left + margin, rect.Bottom - stickSize.Y - margin);
++
++        return Vector2.Clamp(position, Vector2.Zero, Vector2.Max(Vector2.Zero, screen - stickSize));
++    }
++}
+diff --git a/Robust.Client/UserInterface/Mobile/VirtualThumbstick.cs b/Robust.Client/UserInterface/Mobile/VirtualThumbstick.cs
+index 9c394ba..aad341e 100644
+--- a/Robust.Client/UserInterface/Mobile/VirtualThumbstick.cs
++++ b/Robust.Client/UserInterface/Mobile/VirtualThumbstick.cs
+@@ -28,17 +28,70 @@ public sealed partial class VirtualThumbstick : Control
+ 
+     public bool IsPressed => _isPressed;
+ 
++    /// <summary>How long a finger must rest on the stick, without steering, to pick the stick up and move it.</summary>
++    public const long HoldToMoveMs = 600;
++
++    /// <summary>Milliseconds. A test hook.</summary>
++    internal static Func<long> Clock = () => Environment.TickCount64;
++
++    /// <summary>The stick is picked up (long press) and follows the finger: the global position of its top left.</summary>
++    public event Action<Vector2>? MoveDragged;
++
++    /// <summary>The finger lifted: the stick was dropped.</summary>
++    public event Action? MoveEnded;
++
++    /// <summary>The long press happened: the stick is being moved, not steered.</summary>
++    public bool IsMoving => _moving;
++
++    private bool _moving;
++    private bool _steered;
++    private long _pressedAt;
++    private Vector2 _grab;
++    private Vector2 _lastLocal;
++
+     private readonly ThumbstickState _stick = new();
+     private float _lastCameraRotation;
+     private bool _isPressed => _stick.IsPressed;
+     private Vector2 _knobOffset => _stick.Offset;
+     private Vector2? _dragTouchOffset;
+     private readonly HashSet<Keyboard.Key> _activeKeys = new();
+-    private static readonly (Keyboard.Key Key, StickDirection Direction)[] MovementKeys =
+-    [
+-        (Keyboard.Key.W, StickDirection.Up), (Keyboard.Key.S, StickDirection.Down),
+-        (Keyboard.Key.A, StickDirection.Left), (Keyboard.Key.D, StickDirection.Right),
+-    ];
++    private (Keyboard.Key Key, StickDirection Direction)[]? _keySet;
++
++    /// <summary>The keys this stick is pressing now (the arrows for OpenDream, W/A/S/D otherwise). For tests.</summary>
++    internal IReadOnlyCollection<Keyboard.Key> ActiveKeys => _activeKeys;
++
++    /// <summary>Starts a press as a finger would, at an offset from the centre. For tests.</summary>
++    internal void PressForTests(Vector2 offsetFromCentre) => OnTouchDown(1, Size / 2f + offsetFromCentre);
++
++    /// <summary>Moves the finger of <see cref="PressForTests"/>, as an offset from the centre. For tests.</summary>
++    internal void MoveForTests(Vector2 offsetFromCentre) => OnTouchMove(1, Size / 2f + offsetFromCentre);
++
++    /// <summary>Runs the long-press check at a time. For tests.</summary>
++    internal void TickForTests(long now) => Tick(now);
++
++    private void Tick(long now)
++    {
++        if (_isPressed && !_moving && !_steered && !IsEditMode && now - _pressedAt >= HoldToMoveMs)
++        {
++            // Rested without steering: pick the stick up. Nothing is held (the finger never left the dead zone).
++            _moving = true;
++            _grab = _lastLocal;
++            ReleaseAllKeys();
++        }
++    }
++
++    private void Pressed(Vector2 local)
++    {
++        _pressedAt = Clock();
++        _steered = _stick.Direction != StickDirection.None;
++        _lastLocal = local;
++    }
++
++    private void DragStick(Vector2 local)
++    {
++        _lastLocal = local;
++        MoveDragged?.Invoke(GlobalPosition + local - _grab);
++    }
+ 
+     public VirtualThumbstick()
+     {
+@@ -74,7 +127,10 @@ public sealed partial class VirtualThumbstick : Control
+ 
+         var offset = localPos - (Size / 2f);
+         if (_stick.Press(fingerId, offset, Deadzone, MathF.Max(0, Radius - KnobRadius)))
++        {
++            Pressed(localPos);
+             ApplyMovement();
++        }
+     }
+ 
+     public void OnTouchMove(long fingerId, Vector2 localPos)
+@@ -82,6 +138,13 @@ public sealed partial class VirtualThumbstick : Control
+         if (IsEditMode || !_isPressed || _activeFingerId != fingerId)
+             return;
+ 
++        if (_moving)
++        {
++            DragStick(localPos);
++            return;
++        }
++
++        _lastLocal = localPos;
+         var offset = localPos - (Size / 2f);
+         UpdateStickOffset(offset);
+     }
+@@ -96,6 +159,12 @@ public sealed partial class VirtualThumbstick : Control
+ 
+     public void ReleaseStick()
+     {
++        if (_moving)
++        {
++            _moving = false;
++            MoveEnded?.Invoke();
++        }
++
+         _stick.Cancel();
+         ReleaseAllKeys();
+         if (UserInterfaceManager.ControlFocused == this)
+@@ -154,6 +223,7 @@ public sealed partial class VirtualThumbstick : Control
+         if (_stick.Press(null, offset, Deadzone, MathF.Max(0, Radius - KnobRadius)))
+         {
+             UserInterfaceManager.ControlFocused = this;
++            Pressed(args.RelativePosition);
+             ApplyMovement();
+         }
+         args.Handle();
+@@ -178,6 +248,13 @@ public sealed partial class VirtualThumbstick : Control
+         if (_activeFingerId != null || !_isPressed || IsEditMode)
+             return;
+ 
++        if (_moving)
++        {
++            DragStick(args.RelativePosition);
++            return;
++        }
++
++        _lastLocal = args.RelativePosition;
+         var offset = args.RelativePosition - (Size / 2f);
+         UpdateStickOffset(offset);
+     }
+@@ -225,20 +302,31 @@ public sealed partial class VirtualThumbstick : Control
+     private void ApplyMovement()
+     {
+         _lastCameraRotation = MobileCameraTransform.Rotation;
++        if (_stick.Direction != StickDirection.None)
++            _steered = true;
+         var movement = ThumbstickState.CameraRelative(_stick.Direction, _lastCameraRotation);
+         if (_stick.Direction != StickDirection.None) OnStickSteering?.Invoke();
++        // OpenDream moves on the arrow keys (W/A/S/D only in its hotkey mode), SS14 on W/A/S/D.
++        var keys = ThumbstickKeys.For(ThumbstickKeys.IsOpenDream());
++        if (!ReferenceEquals(keys, _keySet))
++        {
++            ReleaseAllKeys();
++            _keySet = keys;
++        }
++
+         // Release old directions before pressing new ones, including a direct
+         // reversal, so the original input stack never sees opposing keys held.
+-        foreach (var (key, direction) in MovementKeys)
++        foreach (var (key, direction) in keys)
+             if ((movement & direction) == 0) SetMovementKey(key, false);
+-        foreach (var (key, direction) in MovementKeys)
++        foreach (var (key, direction) in keys)
+             if ((movement & direction) != 0) SetMovementKey(key, true);
+     }
+ 
+     protected override void FrameUpdate(FrameEventArgs args)
+     {
+         base.FrameUpdate(args);
+-        if (_isPressed && _lastCameraRotation != MobileCameraTransform.Rotation) ApplyMovement();
++        Tick(Clock());
++        if (_isPressed && !_moving && _lastCameraRotation != MobileCameraTransform.Rotation) ApplyMovement();
+     }
+ 
+     private void SetMovementKey(Keyboard.Key key, bool down)
+@@ -267,7 +355,9 @@ public sealed partial class VirtualThumbstick : Control
+         var radius = Radius * scale;
+ 
+         handle.DrawCircle(center, radius, new Color(15, 15, 15, 150), true);
+-        var baseBorder = IsEditMode ? new Color(255, 215, 0, 240) : new Color(240, 240, 240, 200);
++        if (_moving)
++            handle.DrawCircle(center, radius, new Color(255, 215, 0, 70), true);
++        var baseBorder = IsEditMode || _moving ? new Color(255, 215, 0, 240) : new Color(240, 240, 240, 200);
+         handle.DrawCircle(center, radius, baseBorder, false);
+ 
+         handle.DrawCircle(center, radius * 0.55f, new Color(255, 255, 255, 25), false);
+@@ -315,7 +405,7 @@ public sealed partial class VirtualThumbstick : Control
+         handle.DrawCircle(knobCenter, KnobRadius * scale, knobBorder, false);
+         handle.DrawCircle(knobCenter, 6f * scale, new Color(30, 30, 30, 220), true);
+ 
+-        if (IsEditMode)
++        if (IsEditMode || _moving)
+         {
+             var box = UIBox2.FromDimensions(Vector2.Zero, PixelSize);
+             handle.DrawRect(box, new Color(255, 215, 0, 150), false);
+diff --git a/Robust.Client/UserInterface/TextInputGate.cs b/Robust.Client/UserInterface/TextInputGate.cs
+new file mode 100644
+index 0000000..7957f60
+--- /dev/null
++++ b/Robust.Client/UserInterface/TextInputGate.cs
+@@ -0,0 +1,62 @@
++using System;
++using Robust.Client.UserInterface.Controls;
++
++namespace Robust.Client.UserInterface;
++
++/// <summary>
++///     Decides when a text control may bring up the soft keyboard on Android.
++/// </summary>
++/// <remarks>
++///     <para>
++///         A game can give keyboard focus to its input bar by itself: OpenDream does after every click when the
++///         skin's hotkey mode is off, so that typing goes to the bar (BYOND behaviour). A hardware keyboard needs
++///         nothing more, but on a phone focus meant "show the keyboard", so every tap on the map popped it up.
++///     </para>
++///     <para>
++///         On Android a text control now starts text input (and so the keyboard) only when the player touches a
++///         text control, or when a touch focuses it. Focus the game takes by itself leaves the keyboard alone.
++///         Everywhere else nothing changes.
++///     </para>
++///     <para>
++///         A control that is not a <see cref="LineEdit"/> or <see cref="TextEdit"/> (an embedded web page, for
++///         example) should call <c>IClydeWindow.TextInputStart()</c> itself, and only when the player's touch put
++///         the caret in something editable, never from a plain focus change.
++///     </para>
++/// </remarks>
++public static class TextInputGate
++{
++    /// <summary>Test hook. <c>null</c> decides from the operating system.</summary>
++    internal static bool? ForceAndroidForTests;
++
++    /// <summary>Test hook: counts every time a text control really asked to start text input.</summary>
++    internal static int StartCount;
++
++    private static int _touchFocusDepth;
++
++    // The gate is part of the Android game mode (OpenDream); an SS14 server keeps the keyboard behaviour it had.
++    private static bool IsAndroid => ForceAndroidForTests ?? Graphics.SingleWindowPlatform.IsSingleWindow;
++
++    /// <summary>True while the UI is giving focus to the control the player just touched.</summary>
++    public static bool IsTouchFocus => _touchFocusDepth > 0;
++
++    /// <summary>Whether gaining keyboard focus should start text input: always off Android; on Android only for a touch.</summary>
++    public static bool ShouldStartOnFocus => !IsAndroid || IsTouchFocus;
++
++    /// <summary>Whether this platform only starts text input for a touch (Android).</summary>
++    public static bool RequiresTouch => IsAndroid;
++
++    /// <summary>Wraps the focus a touch gives a control.</summary>
++    internal static void BeginTouchFocus() => _touchFocusDepth++;
++
++    internal static void EndTouchFocus()
++    {
++        if (_touchFocusDepth > 0)
++            _touchFocusDepth--;
++    }
++
++    internal static void Start(Control control)
++    {
++        StartCount++;
++        control.Root?.Window?.TextInputStart();
++    }
++}
+diff --git a/Robust.Client/UserInterface/UserInterfaceManager.Input.cs b/Robust.Client/UserInterface/UserInterfaceManager.Input.cs
+index 0c75f4f..24d8689 100644
+--- a/Robust.Client/UserInterface/UserInterfaceManager.Input.cs
++++ b/Robust.Client/UserInterface/UserInterfaceManager.Input.cs
+@@ -515,7 +515,16 @@ internal partial class UserInterfaceManager
+ 
+         if (ControlFocused.CanKeyboardFocus && ControlFocused.KeyboardFocusOnClick)
+         {
+-            ControlFocused.GrabKeyboardFocus();
++            // The player touched this control: a text control may bring the Android soft keyboard up for it.
++            TextInputGate.BeginTouchFocus();
++            try
++            {
++                ControlFocused.GrabKeyboardFocus();
++            }
++            finally
++            {
++                TextInputGate.EndTouchFocus();
++            }
+         }
+ 
+         hitData = (control, (Vector2i) rel);
+diff --git a/Robust.Client/UserInterface/UserInterfaceManager.Roots.cs b/Robust.Client/UserInterface/UserInterfaceManager.Roots.cs
+index 9681089..e0c48f0 100644
+--- a/Robust.Client/UserInterface/UserInterfaceManager.Roots.cs
++++ b/Robust.Client/UserInterface/UserInterfaceManager.Roots.cs
+@@ -20,6 +20,12 @@ internal sealed partial class UserInterfaceManager
+ 
+     public WindowRoot CreateWindowRoot(IClydeWindow window)
+     {
++        if (window is VirtualClydeWindow)
++        {
++            throw new NotSupportedException(
++                "A virtual window (single-window platform) is presented by OSWindow; it has no root of its own to hand out.");
++        }
++
+         if (_windowsToRoot.ContainsKey(window.Id))
+         {
+             throw new ArgumentException("Window already has a UI root.");
+diff --git a/Robust.Client/UserInterface/UserInterfaceManager.VirtualWindows.cs b/Robust.Client/UserInterface/UserInterfaceManager.VirtualWindows.cs
+new file mode 100644
+index 0000000..22291c8
+--- /dev/null
++++ b/Robust.Client/UserInterface/UserInterfaceManager.VirtualWindows.cs
+@@ -0,0 +1,55 @@
++using Robust.Client.Graphics;
++using Robust.Client.UserInterface.Controls;
++
++namespace Robust.Client.UserInterface;
++
++//
++// Virtual windows: windows that content creates on a single-window platform (Android), shown inside the main window.
++//
++
++internal sealed partial class UserInterfaceManager
++{
++    private bool _virtualRaiseHooked;
++
++    public WindowRoot CreateVirtualWindowRoot(VirtualClydeWindow window, Control content)
++    {
++        // The window's content is in the main window's own tree, so its rendering, input, focus and UI scale are the
++        // main window's. This root only exists so that content that asks for "the root of this window" (to set the
++        // background colour, say) has something to talk to. It is not in _roots: nothing lays it out or draws it.
++        var standIn = new WindowRoot(window)
++        {
++            MouseFilter = Control.MouseFilterMode.Ignore,
++            HorizontalAlignment = Control.HAlignment.Stretch,
++            VerticalAlignment = Control.VAlignment.Stretch,
++        };
++        standIn.UIScaleSet = RootControl.UIScale;
++        standIn.CreateRootControls();
++
++        // Nothing is registered, and no handler attached, until the panel is really in the main window: content
++        // that is entering the tree already needs GetWindowRoot(window), so the stand-in is registered before the
++        // mount, and undone if the mount throws (so a failed Show leaves no half-built window behind).
++        if (!_virtualRaiseHooked)
++        {
++            // A press anywhere in a panel (a button inside it handles the press) brings that panel to the front.
++            _virtualRaiseHooked = true;
++            OnKeyBindDown += VirtualWindowFrame.RaiseFrameOf;
++        }
++
++        var frame = new VirtualWindowFrame(window, standIn, content);
++        _windowsToRoot.Add(window.Id, standIn);
++        try
++        {
++            frame.MountIn(WindowRoot);
++        }
++        catch
++        {
++            _windowsToRoot.Remove(window.Id);
++            if (frame.Parent != null)
++                frame.Orphan();
++            throw;
++        }
++
++        window.Destroyed += _ => DestroyWindowRoot(window);
++        return standIn;
++    }
++}
+diff --git a/Robust.Shared/CVars.cs b/Robust.Shared/CVars.cs
+index 3097f89..91892ef 100644
+--- a/Robust.Shared/CVars.cs
++++ b/Robust.Shared/CVars.cs
+@@ -1403,6 +1403,24 @@ namespace Robust.Shared
+         public static readonly CVarDef<string> MobileControlsLayout =
+             CVarDef.Create("mobile.controls_layout", "", CVar.CLIENTONLY | CVar.ARCHIVE);
+ 
++        /// <summary>
++        /// Where the on-screen "UI" button was dragged to, as "x,y" fractions (0 to 1) of the room it has on screen.
++        /// Empty: the default place (top left of the game map on OpenDream, top centre otherwise).
++        /// </summary>
++        public static readonly CVarDef<string> MobileUiButtonPosition =
++            CVarDef.Create("mobile.ui_button_position", "", CVar.CLIENTONLY | CVar.ARCHIVE);
++
++        /// <summary>
++        /// Where the on-screen stick was put (long press, then drag), as "x,y" fractions of the room it has on screen.
++        /// Empty: the default place. OpenDream servers have their own, as their default is over the game map.
++        /// </summary>
++        public static readonly CVarDef<string> MobileJoystickPosition =
++            CVarDef.Create("mobile.joystick_position", "", CVar.CLIENTONLY | CVar.ARCHIVE);
++
++        /// <summary>See <see cref="MobileJoystickPosition"/>; the one used while playing on an OpenDream server.</summary>
++        public static readonly CVarDef<string> MobileJoystickPositionOpenDream =
++            CVarDef.Create("mobile.joystick_position_opendream", "", CVar.CLIENTONLY | CVar.ARCHIVE);
++
+         /// <summary>
+         /// Additional scale multiplier specifically for the on-screen virtual thumbstick.
+         /// </summary>

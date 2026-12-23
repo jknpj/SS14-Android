@@ -30,6 +30,11 @@ archive = args.output / f'Robust.Client.Android-{args.version}.zip'
 files = [(p, p.name) for p in sorted((root / 'bin/Client').glob('*.dll'))]
 if not any(name == 'Robust.Client.dll' for _, name in files):
     raise SystemExit('Build the Android client before packaging it.')
+# A client built without -p:FullRelease=True (a later "dotnet test" or plain build overwrites bin/Client) mounts
+# "<data dir>/Resources/" and crashes at start on a phone, so refuse to package one.
+shared = (root / 'bin/Client/Robust.Shared.dll').read_bytes()
+if 'FULL_RELEASE'.encode('utf-16-le') not in shared and b'FULL_RELEASE' not in shared:
+    raise SystemExit('bin/Client was not built with -p:FullRelease=True; rebuild it before packaging.')
 files += [(p, p.relative_to(root).as_posix()) for p in sorted((root / 'Resources').rglob('*')) if p.is_file()]
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
     for path, name in files:

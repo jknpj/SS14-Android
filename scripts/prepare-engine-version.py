@@ -12,12 +12,19 @@ import subprocess
 
 parser = argparse.ArgumentParser()
 parser.add_argument('version')
+parser.add_argument('--no-shim', action='store_true',
+                    help='Do not apply the single-window shim (Android virtual windows), which is otherwise applied '
+                         'for the versions that have one. Prepared in its own directory (engine/versions/VERSION-noshim).')
+parser.add_argument('--with-shim', action='store_true', help=argparse.SUPPRESS)  # the default now; kept for old scripts
 args = parser.parse_args()
 if not re.fullmatch(r'[0-9]+(?:\.[0-9]+){2,3}(?:-[A-Za-z0-9._-]+)?', args.version):
     raise SystemExit('Expected an upstream engine version, not a path or arbitrary ref.')
 root = pathlib.Path(__file__).resolve().parent.parent
 repository = root / 'engine/RobustToolbox'
-destination = root / 'engine/versions' / args.version
+if args.no_shim and args.with_shim:
+    raise SystemExit('--no-shim and --with-shim contradict each other.')
+# The variant without the shim lives in its own directory so it can never be mistaken for the public tree.
+destination = root / 'engine/versions' / (args.version + ('-noshim' if args.no_shim else ''))
 patches = [root / 'patches/engine-versions' / (args.version + '.patch'),
            root / 'patches/robust-android-platform.patch',
            root / 'patches/engine-versions/288.1.2.patch',
@@ -25,6 +32,17 @@ patches = [root / 'patches/engine-versions' / (args.version + '.patch'),
            root / 'patches/engine-versions/275.2.5.patch',
            root / 'patches/engine-versions/264.0.15.patch']
 patches = [candidate for candidate in patches if candidate.exists()]
+# Single-window shim (Android virtual windows): a second patch on top of the Android one, for the exact versions
+# that have it (299.2.2, the OpenDream engine). It never replaces the Android patch and is not a candidate for it.
+# In the engine it only does something while an OpenDream game runs on Android (or when
+# ROBUST_ANDROID_SINGLE_WINDOW=always); an SS14 server keeps its behaviour.
+shim_patch = None
+if not args.no_shim:
+    candidate_shim = root / 'patches/engine-versions' / (args.version + '-single-window-shim.patch')
+    if candidate_shim.exists():
+        shim_patch = candidate_shim
+    elif args.with_shim:
+        raise SystemExit(f'There is no single-window shim patch for {args.version}.')
 
 def git(directory, *arguments, **options):
     return subprocess.run(['git', '-C', str(directory), *arguments], check=True, **options)
@@ -52,10 +70,29 @@ if patch is None:
 def state():
     diff = subprocess.check_output(['git', '-C', str(destination), 'diff', 'HEAD', '--binary'])
     commit = subprocess.check_output(['git', '-C', str(destination), 'rev-parse', 'HEAD'], text=True).strip()
-    return dict(commit=commit, patch=hashlib.sha256(patch.read_bytes()).hexdigest(),
-                changes=hashlib.sha256(diff).hexdigest())
+    result = dict(commit=commit, patch=hashlib.sha256(patch.read_bytes()).hexdigest(),
+                  changes=hashlib.sha256(diff).hexdigest())
+    if shim_patch:
+        result['shim'] = hashlib.sha256(shim_patch.read_bytes()).hexdigest()
+    return result
+
+def apply_shim():
+    """Apply the single-window shim (if this version has one) and make its new files visible to git diff."""
+    if shim_patch is None:
+        return
+    reverse = subprocess.run(['git', '-C', str(destination), 'apply', '--reverse', '--check', str(shim_patch)],
+                             capture_output=True).returncode == 0
+    if not reverse:
+        git(destination, 'apply', '--check', str(shim_patch))
+        git(destination, 'apply', str(shim_patch))
+    text = shim_patch.read_text(encoding='utf-8')
+    created = re.findall(r'^diff --git a/(\S+) b/\S+\nnew file mode', text, re.MULTILINE)
+    if created:
+        git(destination, 'add', '-N', '--', *created)
+
 if marker.exists():
-    if json.loads(marker.read_text()) != state():
+    recorded = json.loads(marker.read_text())
+    if recorded != state():
         raise SystemExit('Prepared engine changed; review it before applying a new patch.')
     print(destination)
     raise SystemExit(0)
@@ -78,5 +115,6 @@ if packages.exists():
     if patched != original: packages.write_text(patched)
 git(destination, 'add', '-N', '--', 'Robust.Client/Input/TouchFingerEventArgs.cs',
     'Robust.Client/UserInterface/Mobile')
+apply_shim()
 marker.write_text(json.dumps(state(), indent=2) + '\n')
 print(destination)
