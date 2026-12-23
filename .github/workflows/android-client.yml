@@ -18,7 +18,11 @@ on:
       version_code:
         description: Android package version code
         type: string
-        default: '15'
+        default: '18'
+      dev_build:
+        description: DEV test APK (DEVELOPMENT code compiled in). Never publish it.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,7 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SS14_ANDROID_ABI: ${{ inputs.rid == 'android-x64' && 'x86_64' || 'arm64-v8a' }}
-      SS14_APK_VERSION_CODE: ${{ inputs.version_code || '15' }}
+      SS14_APK_VERSION_CODE: ${{ inputs.version_code || '18' }}
+      # Public APKs are FullRelease builds; only an explicit dev_build input opts out.
+      SS14_DEV_BUILD: ${{ inputs.dev_build && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,6 +88,7 @@ jobs:
           python3 scripts/check-bootstrap-apk.py
           --apk src/SS14.Android/bin/Release/net10.0-android/${{ inputs.rid || 'android-arm64' }}/io.ss14.android-Signed.apk
           --abi "$SS14_ANDROID_ABI"
+          ${{ inputs.dev_build && '--allow-dev' || '' }}
       - name: Verify the APK is not debuggable
         run: |
           APK="src/SS14.Android/bin/Release/net10.0-android/${{ inputs.rid || 'android-arm64' }}/io.ss14.android-Signed.apk"

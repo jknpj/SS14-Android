@@ -15,6 +15,8 @@ import subprocess
 import sys
 import zipfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import apkscan  # noqa: E402
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -159,6 +161,10 @@ if args.apk:
         check(all(u.startswith('https://raw.githubusercontent.com/jknpj/SS14-Android/updates/') for u in urls),
               'update-sources.json points at jknpj/SS14-Android (updates branch)')
         scan_archive(archive, 'APK', True)
+        launcher_images, dev_hits = apkscan.scan_launcher(archive)
+        check(launcher_images > 0, 'the launcher assembly was found in the APK')
+        check(not dev_hits, 'launcher has no DEVELOPMENT-only strings (DEADBEEF, [DEV]): FullRelease build'
+              + ('' if not dev_hits else f' -> {dev_hits}'))
 
 if args.engines:
     for archive_path in sorted(args.engines.glob('Robust.Client.Android-*.zip')):
