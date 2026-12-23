@@ -51,7 +51,7 @@ Servers and players are from one hub snapshot (23 December 2026, 00:13 UTC), aft
 | 298.0.3 | Includes the most populated single server | 1 | 219 |
 | 297.0.4 | Widely used 297 release | 15 | 295 |
 | 297.0.3 | Target of the official redirects 297.0.0 to 297.0.2 | 34 | 181 |
-| 293.0.6 | Target of the official redirects 293.0.0 to 293.0.5; includes a Brazilian server | 9 | 59 |
+| 293.0.6 | Target of the official redirects 293.0.0 to 293.0.5 | 9 | 59 |
 | 291.0.7 | Target of the official redirects 291.0.0 to 291.0.6 | 4 | 36 |
 | 289.0.10 | Target of the official redirects 289.0.0 to 289.0.9 | 14 | 66 |
 | 284.0.10 | Used by a populated server | 2 | 55 |
