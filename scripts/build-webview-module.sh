@@ -6,12 +6,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 version="${1:?engine version}"
 out="$(realpath -m "${2:?output dir}")"
-# WITH_SHIM=1 builds against the single-window shim variant of the engine (engine/versions/<version>-shim).
-shim=()
-suffix=
-if [ "${WITH_SHIM:-0}" = "1" ]; then shim=(--with-shim); suffix=-shim; fi
-python3 scripts/prepare-engine-version.py "$version" "${shim[@]+"${shim[@]}"}"
-src="$(pwd)/engine/versions/$version$suffix"
+# prepare-engine-version.py applies the single-window shim by default for the versions that have one (299.2.2), so the
+# module is built against the same engine tree that is shipped.
+python3 scripts/prepare-engine-version.py "$version"
+src="$(pwd)/engine/versions/$version"
 dotnet build "$src/Robust.Client/Robust.Client.csproj" -c Release -p:FullRelease=True -p:TargetOS=Android -m:1 --nologo
 client=$(find "$src" -path '*/bin/*' -name Robust.Client.dll -print -quit)
 test -n "$client" || { echo 'Robust.Client.dll not found after the engine build' >&2; exit 1; }

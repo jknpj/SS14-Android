@@ -20,8 +20,10 @@ an off-screen `android.webkit.WebView` into a texture.
   like the engine build, builds the engine, and runs
   `tools/webview-module/build-module.py` with `ROBUST_WEBVIEW_SRC` (the
   engine's `Robust.Client.WebView` sources) and `ROBUST_ENGINE_DIR` (the
-  built assemblies it compiles against). Set `WITH_SHIM=1` for the shim engine. `tools/package-module.py` zips and signs it (Ed25519, the pinned
-  engine key; the key comes from an environment variable, never from disk).
+  built assemblies it compiles against). It builds against the engine tree that is shipped (the shim is applied by default). `tools/package-module.py` zips and signs it (Ed25519, the pinned
+  engine key; the key comes from an environment variable, never from disk). A release module is built from this recipe
+  (`scripts/build-webview-module.sh`, also run by the `build-webview-module.yml` workflow) and signed locally with the engine key,
+  the same way as the engine packages.
 
 ## How the module reaches users
 
