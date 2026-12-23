@@ -28,9 +28,9 @@
 
 已知问题：在部分 Mali GPU 上，一些自定义着色器可能只显示为简单效果。无法编译的着色器不再导致游戏中断：引擎会重试一次，否则将其绘制为普通精灵。该修复已包含在全部 11 个引擎中。
 
-要反馈使用情况，请提交[设备报告](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml)（欢迎使用葡萄牙语）。要附上日志，请在应用中打开 Options 并使用 "Open log directory"：它会打开一个 "Share logs"（分享日志）对话框，列出可选的附加内容，生成一个 zip 压缩包并打开分享面板（[压缩包里有什么](docs/zh-CN/share-logs.md)）。**压缩包始终包含你的 SS14 账号名和服务器地址（不含密码），而 issue 是公开的**，所以只有在你能接受这一点时才附上它。引擎覆盖范围和限制：[兼容性](docs/compatibility.md)。
+要反馈使用情况，请提交[设备报告](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml)（欢迎使用葡萄牙语）。要附上日志，请在应用中打开 设置 并使用 "打开日志文件夹"：它会打开一个 "Share logs"（分享日志）对话框，列出可选的附加内容，生成一个 zip 压缩包并打开分享面板（[压缩包里有什么](docs/zh-CN/share-logs.md)）。**压缩包始终包含你的 SS14 账号名和服务器地址（不含密码），而 issue 是公开的**，所以只有在你能接受这一点时才附上它。引擎覆盖范围和限制：[兼容性](docs/compatibility.md)。
 
-葡萄牙语版本：[README.pt-BR.md](README.pt-BR.md)。
+其他语言列在本页第一行。
 
 ## 下载
 
@@ -98,7 +98,7 @@ ARM64 设备请选择 `arm64-coreclr.apk`；x86-64 请选择 `x64-coreclr.apk`�
 | 发布已签名的版本 | [Releasing](docs/releasing.md)（英文） |
 | 参与贡献 | [CONTRIBUTING](CONTRIBUTING.md)（英文） |
 | 查看后续任务 | [ROADMAP](ROADMAP.md)（英文） |
-| 阅读葡萄牙语（巴西）版 | [README.pt-BR.md](README.pt-BR.md)、[instalação](docs/pt-BR/install.md)、[jogos OpenDream](docs/pt-BR/opendream.md)、[compartilhar logs](docs/pt-BR/share-logs.md) |
+| 阅读其他语言版本 | 每页第一行列出了翻译：`README.<lang>.md` 和 `docs/<lang>/`，包括 pt-BR、ru、uk、pl、de、es、zh-CN 和 fr |
 
 英文是权威来源。简体中文文件（`README.zh-CN.md`、`docs/zh-CN/`）必须与其英文原文在同一次改动中更新。
 

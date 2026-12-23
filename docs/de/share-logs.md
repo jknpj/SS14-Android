@@ -21,8 +21,8 @@ Der Dialog listet sie auf, jeweils mit eigenem Kontrollkästchen. **Alle drei si
 
 | Kontrollkästchen | Datei | Was es enthält |
 | --- | --- | --- |
-| Crash traces and exit reasons (a trace can hold snippets of memory) (Absturzspuren und Beendigungsgründe; eine Spur kann Speicherfragmente enthalten) | `client/exit-info.txt`, `client/exit-trace-N.bin` | Warum die Prozesse der App laut Android zuletzt beendet wurden (bis zu 8 Einträge, mit Speicherwerten) sowie die Absturz- bzw. ANR-Spur zu jedem, etwa bis zu 400 KB pro Spur. Eine Spur ist ein Binärabzug und **kann Speicherfragmente enthalten**. Nur unter Android 11 oder neuer. |
-| This app's phone log (logcat) (Telefon-Log dieser App, logcat) | `client/logcat.txt` | Die letzten 6000 Zeilen von Androids eigenem Log dieser App. Android zeigt einer App keine Einträge anderer Apps. |
+| Crash traces and exit reasons (a trace can hold snippets of memory) (Absturzspuren und Beendigungsgründe; eine Spur kann Speicherfragmente enthalten) | `client/exit-info.txt`, `client/exit-trace-N.bin` | Warum die Prozesse der App laut Android zuletzt beendet wurden (bis zu 8 Einträge, mit Speicherwerten) sowie die Absturz- bzw. ANR-Spur zu jedem, etwa bis zu 400 KB pro Spur. Eine Spur ist ein Binär-Dump und **kann Speicherfragmente enthalten**. Nur unter Android 11 oder neuer. |
+| This app's phone log (logcat) (Telefon-Log dieser App, logcat) | `client/logcat.txt` | Die letzten 6000 Zeilen des Android-Logs dieser App. Android zeigt einer App keine Einträge anderer Apps. |
 | Web page log (page addresses, titles, console output) (Log der Webseiten: Adressen, Titel, Konsolenausgabe) | `client/wvhost.log` | Für OpenDream-Spiele: Adressen und Titel der vom Spiel geöffneten Seiten und das, was diese Seiten in die JavaScript-Konsole geschrieben haben. Bis etwa 1 MiB. |
 
 ## Bevor du es veröffentlichst

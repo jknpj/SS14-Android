@@ -6,7 +6,7 @@ Depuis la 0.14.0, l'application peut rejoindre des jeux BYOND qui tournent sur d
 
 ## Ce qu'il vous faut
 
-- **L'application 0.14.0 ou plus récente.** Les anciennes versions s'arrêtent avec « This server requires additional functionality that is not yet supported on your current platform » (Ce serveur nécessite une fonctionnalité supplémentaire qui n'est pas encore prise en charge sur votre plateforme actuelle).
+- **L'application 0.14.0 ou plus récente.** Les anciennes versions s'arrêtent avec « Ce jeu nécessite des fonctionnalités supplémentaires qui ne sont pas prises en charge par votre platforme actuelle » (« platforme » est la graphie du launcher).
 - **Un téléphone ARM64.** Le module de pages web est compilé uniquement pour l'ARM64 ; les builds x86-64 (émulateurs) ne peuvent donc pas rejoindre des jeux OpenDream.
 - **Un serveur sur le moteur 299.2.2**, qui est le moteur épinglé par OpenDream. L'application le télécharge automatiquement. [Moteurs pris en charge](../compatibility.md) (en anglais).
 - Un accès à internet. La première connexion télécharge le moteur 299.2.2, puis le module de vue web, puis le contenu du jeu. Cela peut prendre du temps.
@@ -22,7 +22,7 @@ Depuis la 0.14.0, l'application peut rejoindre des jeux BYOND qui tournent sur d
 - **Une seule fenêtre.** Android affiche une seule fenêtre ; les fenêtres contextuelles du jeu (les fenêtres `browse()`, les panneaux propres au jeu, les fenêtres tgui) s'ouvrent donc comme des panneaux par-dessus le jeu. Un panneau peut être déplacé par sa barre de titre, redimensionné par ses bords, fermé ou **réduit** : un panneau réduit va dans une barre d'onglets en bas de l'écran, et toucher son onglet le fait revenir. Un panneau n'est jamais plus grand que 90 % de l'écran, même si le jeu en demande davantage. Un panneau garde toujours sa barre, même si le jeu a demandé une fenêtre sans barre de titre, car sur un téléphone la barre est le seul moyen de le déplacer, de le réduire ou de le fermer.
 - **Pages web.** Les pages HTML et tgui sont dessinées par le WebView d'Android, via un petit module que l'application télécharge et vérifie (voir [comment cela fonctionne](../webview-module.md), en anglais). Un doigt fait défiler, un appui clique. Au plus 8 pages sont ouvertes à la fois ; si Android reprend le moteur de rendu d'une page, la page est reconstruite (jusqu'à 3 fois).
 - **Clavier.** Le clavier virtuel ne s'ouvre que lorsque vous touchez un champ de texte (la barre de chat, un champ de formulaire sur une page). Lorsque le jeu déplace lui-même le focus du clavier, par exemple après un clic sur la carte, le clavier reste fermé.
-- **Joystick.** Le joystick appuie sur les **touches fléchées**, avec lesquelles se déplacent les jeux BYOND (W/A/S/D ne fonctionnent que dans leur « mode raccourcis clavier »). Son emplacement par défaut est le coin inférieur gauche de la carte. Deux flèches sont maintenues pour une diagonale.
+- **Joystick.** Le joystick appuie sur les **touches fléchées**, qui servent à se déplacer dans les jeux BYOND (W/A/S/D ne fonctionnent que dans leur « mode raccourcis clavier »). Son emplacement par défaut est le coin inférieur gauche de la carte. Deux flèches sont maintenues pour une diagonale.
 - **Vue 2.5D.** Sur les serveurs qui ont une vue 2.5D, le rendu est limité sur les téléphones pour que cela reste jouable ; voir le tableau ci-dessous.
 
 ## Modifications côté serveur
@@ -32,7 +32,7 @@ Beaucoup de choses dépendent du code **client** d'OpenDream que le serveur envo
 | Fonction | Sans les modifications du client | Avec elles |
 | --- | --- | --- |
 | Déplacer une fenêtre avec `winset pos` | Les fenêtres contextuelles s'ouvrent centrées et en cascade. Vous pouvez toujours déplacer un panneau par sa barre. | La position est appliquée (une commande du moteur Android), de sorte que le jeu peut placer les fenêtres. |
-| Faire glisser les fenêtres tgui par leur propre en-tête | Ne marche pas : `winget` continue de répondre la position du skin, donc tgui ne s'en écarte jamais. Utilisez la barre du panneau. | Fonctionne : `winget` renvoie la position enregistrée. |
+| Faire glisser les fenêtres tgui par leur propre en-tête | Ne marche pas : `winget` continue de renvoyer la position du skin, donc tgui ne s'en écarte jamais. Utilisez la barre du panneau. | Fonctionne : `winget` renvoie la position enregistrée. |
 | Option `titlebar` de `browse()` | Ignorée. Une fenêtre tgui avec sa propre barre de titre reçoit aussi la barre du panneau avec un intitulé. | La fenêtre est créée sans barre de titre ; le panneau garde sa barre fine, sans intitulé. |
 | Option `can_resize` de `browse()` | Ignorée. Chaque panneau peut être redimensionné. | Également ignorée : le moteur ne peut pas empêcher le redimensionnement d'une fenêtre, donc chaque panneau peut être redimensionné. |
 | `cef_to_byond` (la façon dont tgui envoie les appels) | tgui fonctionne toujours via des liens `byond://`, mais les appels qui arrivent en succession rapide peuvent se remplacer, et les très longs (2048 caractères ou plus) peuvent être tronqués, de sorte que certaines actions de l'interface peuvent être perdues. | Les appels sont envoyés l'un après l'autre, dans l'ordre, et aucun n'est perdu. |

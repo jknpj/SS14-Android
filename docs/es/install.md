@@ -18,9 +18,7 @@ Si la versión del motor aún no se ha portado, indica el servidor y la versión
 
 ## Actualizaciones
 
-El launcher busca y descarga automáticamente un APK nuevo. Pulsa **"Установить обновление"** (Instalar actualización) y confirma la instalación en Android. **"Продолжить"** (Continuar) permite posponer la actualización. Antes de cada conexión se comprueba el motor necesario y, si hace falta, se actualiza, incluidas las correcciones de la misma versión. [Detalles](../updates.md) (en inglés).
-
-Los textos entre comillas de arriba están en ruso en la app, porque proceden del proyecto original.
+El launcher busca y descarga automáticamente un APK nuevo. Pulsa **"Install update"** (Instalar actualización; este texto aparece en inglés en la app) y confirma la instalación en Android. **"Continue"** (Continuar) permite posponer la actualización. Antes de cada conexión se comprueba el motor necesario y, si hace falta, se actualiza, incluidas las correcciones de la misma versión. [Detalles](../updates.md) (en inglés).
 
 ## Controles
 
@@ -29,10 +27,10 @@ Los textos entre comillas de arriba están en ruso en la app, porque proceden de
 - **El botón UI (0.14.0; motor 299.2.2):** un toque abre los ajustes de pantalla; arrastrarlo mueve el botón, y su posición se conserva. De forma predeterminada está en el centro superior en los servidores de SS14 (donde siempre ha estado) y en la esquina superior izquierda del mapa en los juegos OpenDream.
 - **Restablecer posiciones (motor 299.2.2):** los ajustes de pantalla (el botón **UI**) tienen un botón "Reset joystick and UI button positions" (Restablecer las posiciones del joystick y del botón UI; en portugués, "Restaurar as posições do direcional e do botão UI") que devuelve ambos a sus posiciones predeterminadas.
 - **Cámara:** dos dedos sobre el campo de juego libre: pellizca para hacer zoom de 1 a 4×, gira para rotar. El joystick tiene en cuenta la rotación y la selección de objetos tiene en cuenta la posición de la cámara. Se conserva el área de visibilidad del servidor.
-- **Interfaz móvil:** la casilla **"Мобильный интерфейс игры"** (Interfaz móvil del juego) del launcher activa la [adaptación del chat, los menús, el lobby, el editor de personajes y la guía](../mobile-ui.md) (en inglés). Al desactivarla se restaura la interfaz original del servidor la próxima vez que se inicie el juego.
+- **Interfaz móvil:** la casilla **"Mobile game interface"** (Interfaz de juego móvil; en inglés en la app) del launcher activa la [adaptación del chat, los menús, el lobby, el editor de personajes y la guía](../mobile-ui.md) (en inglés). Al desactivarla se restaura la interfaz original del servidor la próxima vez que se inicie el juego.
 - **Pantalla completa:** las barras del sistema están ocultas; tras deslizar desde el borde, Android puede mostrarlas temporalmente.
 
-El gesto de la cámara empieza fuera de las ventanas, del HUD y de los botones, siempre que el primer dedo no haya iniciado una pulsación larga o un arrastre en el juego. Ocultar el joystick no desactiva los gestos. La escala de la interfaz también está disponible en la sección "Экран и управление в игре" (Pantalla y controles del juego) del launcher.
+El gesto de la cámara empieza fuera de las ventanas, del HUD y de los botones, siempre que el primer dedo no haya iniciado una pulsación larga o un arrastre en el juego. Ocultar el joystick no desactiva los gestos. La escala de la interfaz también está disponible en la sección "In-game display and controls" (Pantalla y controles en el juego; en inglés en la app) del launcher.
 
 ## Debug
 
@@ -53,4 +51,4 @@ La CPU se normaliza por el número de núcleos: un núcleo ocupado de ocho equiv
 
 ## Registros
 
-Un [informe](https://github.com/jknpj/SS14-Android/issues/new/choose) necesita la versión del APK, el dispositivo y la versión de Android, el servidor, la versión del motor, los pasos y, opcionalmente, un registro. En el launcher abre Options y usa "Open log directory". Desde la 0.14.0 esto abre un diálogo **"Share logs"** (Compartir registros) que lista los extras opcionales (trazas de fallos, el registro del teléfono, el registro de las páginas web) antes de crear nada; después crea un zip y abre el menú de compartir de Android. [Qué contiene el zip](share-logs.md). Si Android falla, `adb logcat` también es útil. **El zip siempre contiene el nombre de tu cuenta de SS14 y las direcciones de los servidores (sin contraseña), y las issues son públicas:** adjúntalo solo si te parece bien, y elimina los datos personales y las direcciones de servidores privados. Se aceptan informes en portugués; véase la [versión en portugués](../pt-BR/install.md).
+Un [informe](https://github.com/jknpj/SS14-Android/issues/new/choose) necesita la versión del APK, el dispositivo y la versión de Android, el servidor, la versión del motor, los pasos y, opcionalmente, un registro. En el launcher abre Opciones y usa "Abrir directorio de logs". Desde la 0.14.0 esto abre un diálogo **"Share logs"** (Compartir registros) que lista los extras opcionales (trazas de fallos, el registro del teléfono, el registro de las páginas web) antes de crear nada; después crea un zip y abre el menú de compartir de Android. [Qué contiene el zip](share-logs.md). Si Android falla, `adb logcat` también es útil. **El zip siempre contiene el nombre de tu cuenta de SS14 y las direcciones de los servidores (sin contraseña), y las issues son públicas:** adjúntalo solo si te parece bien, y elimina los datos personales y las direcciones de servidores privados. Se aceptan informes en portugués; véase la [versión en portugués](../pt-BR/install.md).

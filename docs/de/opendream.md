@@ -2,7 +2,7 @@
 
 # OpenDream-Spiele
 
-Ab Version 0.14.0 kann die App BYOND-Spielen beitreten, die auf [OpenDream](https://github.com/OpenDreamProject/OpenDream)-Servern laufen, zum Beispiel vgstation13. Das ist eine inoffizielle Funktion, die in keiner Verbindung zu OpenDream, BYOND oder Space Wizards steht. OpenDream selbst ist noch in Entwicklung, daher können manche Spiele oder Funktionen nicht funktionieren.
+Ab Version 0.14.0 kann die App BYOND-Spielen beitreten, die auf [OpenDream](https://github.com/OpenDreamProject/OpenDream)-Servern laufen, zum Beispiel vgstation13. Das ist eine inoffizielle Funktion, die in keiner Verbindung zu OpenDream, BYOND oder Space Wizards steht. OpenDream selbst ist noch in Entwicklung, daher funktionieren manche Spiele oder Features eventuell nicht.
 
 ## Was du brauchst
 
@@ -22,7 +22,7 @@ Ab Version 0.14.0 kann die App BYOND-Spielen beitreten, die auf [OpenDream](http
 - **Ein Fenster.** Android zeigt ein Fenster, daher öffnen sich die Popup-Fenster des Spiels (`browse()`-Fenster, eigene Panels des Spiels, tgui-Fenster) als Panels über dem Spiel. Ein Panel lässt sich an der Titelleiste verschieben, an den Rändern in der Größe ändern, schließen oder **minimieren**: Ein minimiertes Panel wandert in die Tab-Leiste am unteren Bildschirmrand, und ein Tippen auf den Tab holt es zurück. Ein Panel ist nie größer als 90 % des Bildschirms, auch wenn das Spiel mehr verlangt. Ein Panel behält immer seine Titelleiste, selbst wenn das Spiel ein Fenster ohne Titelleiste angefordert hat, weil sie auf dem Handy die einzige Möglichkeit ist, es zu verschieben, zu minimieren oder zu schließen.
 - **Webseiten.** HTML- und tgui-Seiten werden von Android WebView über ein kleines Modul gezeichnet, das die App herunterlädt und prüft (siehe [so funktioniert es](../webview-module.md), auf Englisch). Ein Finger scrollt, Tippen klickt. Es sind höchstens 8 Seiten gleichzeitig offen; entzieht Android einer Seite den Renderer, wird die Seite neu aufgebaut (bis zu 3-mal).
 - **Tastatur.** Die Bildschirmtastatur öffnet sich nur, wenn du ein Textfeld antippst (Chatzeile, Formularfeld auf einer Seite). Verschiebt das Spiel selbst den Tastaturfokus, zum Beispiel nach einem Klick auf die Karte, bleibt die Tastatur geschlossen.
-- **Stick.** Der Stick drückt die **Pfeiltasten**, mit denen sich BYOND-Spiele bewegen (W/A/S/D funktionieren nur in ihrem „Hotkey-Modus“). Standardmäßig sitzt er unten links auf der Karte. Für diagonale Bewegung werden zwei Pfeiltasten gehalten.
+- **Stick.** Der Stick drückt die **Pfeiltasten**, mit denen man sich in BYOND-Spielen bewegt (W/A/S/D funktionieren nur in ihrem „Hotkey-Modus“). Standardmäßig sitzt er unten links auf der Karte. Für diagonale Bewegung werden zwei Pfeiltasten gehalten.
 - **2.5D-Ansicht.** Auf Servern mit 2.5D-Ansicht ist das Zeichnen auf Handys begrenzt, damit es spielbar bleibt; siehe die Tabelle unten.
 
 ## Änderungen auf der Serverseite
@@ -35,7 +35,7 @@ Vieles davon hängt vom **Client**-Code von OpenDream ab, den der Server an die 
 | tgui-Fenster an der eigenen Kopfzeile ziehen | Funktioniert nicht: `winget` antwortet weiter mit der Position aus dem Skin, daher bewegt sich tgui nie davon weg. Nutze die Titelleiste des Panels. | Funktioniert: `winget` liefert die gespeicherte Position. |
 | Option `titlebar` bei `browse()` | Wird ignoriert. Ein tgui-Fenster mit eigener Titelleiste bekommt zusätzlich die Panel-Titelleiste mit Beschriftung. | Das Fenster wird ohne Titelleiste erstellt; das Panel behält trotzdem eine schmale Leiste ohne Beschriftung. |
 | Option `can_resize` bei `browse()` | Wird ignoriert. Jedes Panel lässt sich in der Größe ändern. | Wird ebenfalls ignoriert: Die Engine kann die Größenänderung eines Fensters nicht verbieten, daher lässt sich jedes Panel in der Größe ändern. |
-| `cef_to_byond` (wie tgui Aufrufe sendet) | tgui funktioniert weiter über `byond://`-Links, aber schnell aufeinanderfolgende Aufrufe können sich gegenseitig ersetzen und sehr lange (ab 2048 Zeichen) abgeschnitten werden, sodass manche Oberflächenaktionen verloren gehen können. | Aufrufe werden nacheinander in der richtigen Reihenfolge gesendet, keiner geht verloren. |
+| `cef_to_byond` (wie tgui Aufrufe sendet) | tgui funktioniert weiter über `byond://`-Links, aber schnell aufeinanderfolgende Aufrufe können sich gegenseitig ersetzen, und sehr lange Aufrufe (ab 2048 Zeichen) können abgeschnitten werden, sodass manche Oberflächenaktionen verloren gehen können. | Aufrufe werden nacheinander in der richtigen Reihenfolge gesendet, keiner geht verloren. |
 | Warndialoge | Sie erscheinen, können aber beengt sein (Text am Rand abgeschnitten) oder in einem dunklen Skin schwer lesbar sein. | Sie werden mit der Schrift des Skins vermessen und auf dem Hintergrund des Skins gezeichnet. |
 | Seitentitel von `browse()`-Fenstern | Die Titelleiste des Panels zeigt keinen Seitentitel. | Die Titelleiste zeigt den Seitentitel (ein Titel aus dem Skin oder aus `winset` hat weiterhin Vorrang). |
 | Qualitätsgrenze der 2.5D-Ansicht | Die 2.5D-Ansicht wird in voller Skalierung gezeichnet, was auf einem Handy zu langsam sein kann. | Auf Handys wird sie mit höchstens 1 Pixel pro Icon-Pixel gezeichnet. Die Einstellung heißt `opendream.view3d_max_scale`; 0 bedeutet keine Begrenzung. |

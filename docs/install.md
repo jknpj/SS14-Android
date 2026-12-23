@@ -18,7 +18,7 @@ If the engine version has not been ported yet, state the server and the requeste
 
 ## Updates
 
-The launcher automatically checks for and downloads a new APK. Press **"Установить обновление"** (Install update) and confirm the installation in Android. **"Продолжить"** (Continue) lets you postpone the update. Before every connection the required engine is checked and, if necessary, updated, including fixes to the same version. [Details](updates.md).
+The launcher automatically checks for and downloads a new APK. Press **"Install update"** and confirm the installation in Android. **"Continue"** lets you postpone the update. Before every connection the required engine is checked and, if necessary, updated, including fixes to the same version. [Details](updates.md).
 
 ## Controls
 
@@ -27,10 +27,10 @@ The launcher automatically checks for and downloads a new APK. Press **"Уста
 - **The UI button (0.14.0; engine 299.2.2):** a tap opens the display settings; dragging moves the button, and its place is kept. By default it is at the top centre on SS14 servers (where it has always been) and at the top left of the map in OpenDream games.
 - **Reset positions (engine 299.2.2):** the display settings (the **UI** button) have a **"Reset joystick and UI button positions"** button (in Portuguese, "Restaurar as posições do direcional e do botão UI") that puts both back to their default places.
 - **Camera:** two fingers on the free game field: pinch to zoom 1–4×, twist to rotate. The joystick accounts for the rotation, item selection accounts for the camera position. The server's visibility area is preserved.
-- **Mobile interface:** the **"Мобильный интерфейс игры"** (Mobile game interface) checkbox in the launcher enables the [adaptation of the chat, menus, lobby, character editor and guidebook](mobile-ui.md). Turning it off restores the server's original UI the next time the game starts.
+- **Mobile interface:** the **"Mobile game interface"** checkbox in the launcher enables the [adaptation of the chat, menus, lobby, character editor and guidebook](mobile-ui.md). Turning it off restores the server's original UI the next time the game starts.
 - **Full screen:** the system bars are hidden; after a swipe from the edge Android may show them temporarily.
 
-The camera gesture starts outside windows, the HUD and buttons, as long as the first finger has not begun a game hold or drag. Hiding the joystick does not disable the gestures. The interface scale is also available in the launcher's section "Экран и управление в игре" (Screen and in-game controls).
+The camera gesture starts outside windows, the HUD and buttons, as long as the first finger has not begun a game hold or drag. Hiding the joystick does not disable the gestures. The interface scale is also available in the launcher's section "In-game display and controls".
 
 ## Debug
 

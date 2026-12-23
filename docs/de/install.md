@@ -10,7 +10,7 @@ Voraussetzungen: Android 8 / API 26+, ARM64 oder x86-64, Internetzugang und frei
 
 1. Öffne die [Releases](https://github.com/jknpj/SS14-Android/releases?q=android-host&expanded=true) und wähle das neueste `android-host-*`.
 2. Lade `arm64-coreclr.apk` für ARM64 oder `x64-coreclr.apk` für x86-64 herunter.
-3. Prüfe optional die Signatur: `apksigner verify --print-certs` muss den SHA-256-Fingerabdruck des Zertifikats `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e` anzeigen. Erlaube die Installation aus dem Browser bzw. Dateimanager und installiere das APK. Ein Release mit derselben Signatur wird über das vorherige installiert. Meldet Android einen Signaturkonflikt mit einem älteren Paket, entferne zuerst dieses Paket (dabei werden seine Daten gelöscht).
+3. Prüfe optional die Signatur: `apksigner verify --print-certs` muss den SHA-256-Fingerabdruck des Zertifikats `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e` anzeigen. Erlaube die Installation aus dem Browser bzw. Dateimanager und installiere das APK. Ein Release mit derselben Signatur lässt sich über das vorherige installieren. Meldet Android einen Signaturkonflikt mit einem älteren Paket, entferne zuerst dieses Paket (dabei werden seine Daten gelöscht).
 4. Öffne Space Station 14, melde dich an, wähle einen Server im Hub oder gib eine Adresse ein.
 5. Warte, bis Engine und Inhalt geladen sind. Im APK sind keine Engines enthalten; beim erneuten Beitreten werden nur geänderte Pakete geladen. Ein separates Spielarchiv oder ein lokaler Server sind nicht nötig.
 

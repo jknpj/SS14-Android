@@ -2,7 +2,7 @@
 
 # Udostępnianie logów: co zawiera archiwum
 
-W launcherze otwórz **„Opcje”** i dotknij **„Otwórz folder dzienników”**. Na Androidzie otwiera to okno **"Share logs"** („Udostępnij logi”, napis po angielsku). Dopóki nie naciśniesz **Share**, nic nie jest budowane; potem aplikacja buduje jedno archiwum i otwiera menu udostępniania Androida, abyś sam wybrał, dokąd je wysłać. Sama aplikacja niczego nie wysyła.
+W launcherze otwórz **„Opcje”** i dotknij **„Otwórz folder dzienników”**. Na Androidzie otwiera to okno **"Share logs"** („Udostępnij logi”, napis po angielsku). Dopóki nie naciśniesz **Share**, nic nie jest budowane; potem aplikacja buduje jedno archiwum i otwiera menu udostępniania Androida, w którym wybierasz, dokąd je wysłać. Sama aplikacja niczego nie wysyła.
 
 **Issues na GitHubie są publiczne.** Przeczytaj tę stronę, zanim dołączysz log do któregoś z nich.
 
@@ -27,7 +27,7 @@ Okno wymienia je z osobnym polem wyboru przy każdym. **Wszystkie trzy są domy�
 
 ## Zanim to opublikujesz
 
-- Załóż, że archiwum zdradza serwery, na których grałeś, i Twoje konto.
+- Załóż, że archiwum zdradza serwery, na których toczyła się Twoja gra, i Twoje konto.
 - Jeśli nie odpowiada Ci, że to będzie publiczne, nie dołączaj go. Napisz w issue, że możesz przesłać je prywatnie.
 - Odznacz ślady awarii, jeśli nie chcesz, by jakiekolwiek fragmenty pamięci opuściły Twój telefon.
 - Możesz najpierw otworzyć archiwum na komputerze i sprawdzić jego zawartość.

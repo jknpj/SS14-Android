@@ -2,7 +2,7 @@
 
 # Compartilhar logs: o que vai no zip
 
-No launcher, abra **Options** e toque em **"Open log directory"**. No Android isso abre uma janela **"Compartilhar logs"** ("Share logs", em inglês). Nada é montado até você apertar **Share**; aí o app monta um zip e abre o menu de compartilhamento do Android para você escolher para onde ele vai. O próprio app não envia nada.
+No launcher, abra **Opções** e toque em **"Abrir pasta de log"**. No Android isso abre uma janela **"Compartilhar logs"** ("Share logs", em inglês). Nada é montado até você apertar **Share**; aí o app monta um zip e abre o menu de compartilhamento do Android para você escolher para onde ele vai. O próprio app não envia nada.
 
 **As issues no GitHub são públicas.** Leia esta página antes de anexar um log a uma delas.
 

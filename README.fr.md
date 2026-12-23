@@ -28,9 +28,9 @@ Ceci est une **préversion** et elle a besoin de testeurs.
 
 Problème connu : sur certains GPU Mali, certains shaders personnalisés peuvent s'afficher de façon simplifiée. Un shader qui ne compile pas n'arrête plus le jeu : le moteur le réessaie une fois, sinon il le dessine comme un simple sprite. Ce correctif est présent dans les 11 moteurs.
 
-Pour raconter comment cela s'est passé, ouvrez un [rapport d'appareil](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (le portugais est bienvenu). Pour joindre un journal, ouvrez Options dans l'application et utilisez « Open log directory » : cela ouvre une boîte de dialogue « Share logs » (Partager les journaux) qui liste les extras facultatifs, construit un zip et ouvre la feuille de partage ([contenu du zip](docs/fr/share-logs.md)). **Le zip contient toujours le nom de votre compte SS14 et les adresses des serveurs (pas de mot de passe), et les issues sont publiques** ; ne le joignez que si cela vous convient. Couverture des moteurs et limites : [Compatibilité](docs/compatibility.md).
+Pour raconter comment cela s'est passé, ouvrez un [rapport d'appareil](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (le portugais est bienvenu). Pour joindre un journal, ouvrez Options dans l'application et utilisez « Ouvrir l'historique d'activité (log directory) » : cela ouvre une boîte de dialogue « Share logs » (Partager les journaux) qui liste les extras facultatifs, construit un zip et ouvre la feuille de partage ([contenu du zip](docs/fr/share-logs.md)). **Le zip contient toujours le nom de votre compte SS14 et les adresses des serveurs (pas de mot de passe), et les issues sont publiques** ; ne le joignez que si cela vous convient. Couverture des moteurs et limites : [Compatibilité](docs/compatibility.md).
 
-Version portugaise : [README.pt-BR.md](README.pt-BR.md).
+Les autres langues sont listées sur la première ligne de cette page.
 
 ## Téléchargement
 
@@ -50,13 +50,13 @@ Les serveurs et les joueurs proviennent d'un instantané du hub (23 décembre 20
 | 299.2.2 | Avant-dernière version | 10 | 471 |
 | 299.2.1 | Version corrective précédente | 3 | 42 |
 | 299.1.1 | Cible de la redirection officielle depuis la 299.1.0 | 5 | 53 |
-| 298.0.3 | Inclut le serveur isolé le plus peuplé | 1 | 219 |
+| 298.0.3 | Inclut le serveur le plus peuplé à lui seul | 1 | 219 |
 | 297.0.4 | Version 297 très répandue | 15 | 295 |
 | 297.0.3 | Cible des redirections officielles de la 297.0.0 à la 297.0.2 | 34 | 181 |
 | 293.0.6 | Cible des redirections officielles de la 293.0.0 à la 293.0.5 | 9 | 59 |
 | 291.0.7 | Cible des redirections officielles de la 291.0.0 à la 291.0.6 | 4 | 36 |
 | 289.0.10 | Cible des redirections officielles de la 289.0.0 à la 289.0.9 | 14 | 66 |
-| 284.0.10 | Utilisée par un serveur très peuplé | 2 | 55 |
+| 284.0.10 | Utilisée par un serveur fréquenté | 2 | 55 |
 
 Ensemble, elles couvrent 99 des 180 serveurs du hub qui répondaient et 1 548 des 2 010 joueurs (77 %) dans cet instantané. Il s'agit d'un décompte des versions de moteur demandées, pas d'une affirmation que ces serveurs sont jouables. Les plus grosses versions pas encore portées sont la 270.1.12 et la 270.1.11 (16 serveurs, 211 joueurs) et la 278.0.8 (2 serveurs, 69 joueurs) ; leurs patches nécessitent une résolution manuelle des conflits. [Détails](docs/compatibility.md).
 
@@ -68,7 +68,7 @@ Ceci diffère du launcher officiel ; lisez-le avant de vous connecter avec un co
 
 - **Le moteur est signé par ce fork, pas par Space Wizards.** Les builds officielles du moteur ciblent les plateformes de bureau ; ce portage utilise donc ses propres builds Android de RobustToolbox. Le chargeur vérifie chaque paquet de moteur avec une clé publique Ed25519 épinglée dans l'APK ([updates/android-engine-public.pub](updates/android-engine-public.pub), SHA-256 de la clé brute de 32 octets `c05185a369510ff5df015fbecd4fa8c6bb7e1b556424405beaf8194390392f96`), et non avec la clé officielle de SS14. Quiconque détient la clé privée correspondante et peut publier le catalogue peut livrer du code de moteur à toutes les installations sans mise à jour de l'APK ni invite. Le moteur lui-même est du code de confiance et n'est pas isolé ; le vérificateur et le bac à sable pour le *contenu des serveurs* (`AssemblyTypeChecker`) restent activés.
 - **Où sont les clés.** Le keystore de l'APK et la clé de signature du moteur sont générés localement et conservés uniquement sous forme chiffrée, en dehors de ce dépôt et de GitHub (aucun secret de dépôt). La CI compile des artefacts de développement signés avec des clés jetables ; le mainteneur les vérifie et les signe localement. Seules la clé publique et l'empreinte du certificat sont versionnées.
-- **Les révocations officielles sont respectées, et la vérification échoue en mode fermé.** Avant de démarrer un moteur, le launcher récupère le manifeste officiel des moteurs et refuse une version que Space Wizards marque `insecure`, directement ou via les redirections du manifeste, même si le catalogue du fork la liste encore. La dernière bonne copie est enregistrée (avec son heure de récupération) dans le stockage privé de l'application. Si la récupération échoue pour une raison quelconque, la copie enregistrée est utilisée si elle a au plus 7 jours ; sinon le moteur n'est pas démarré et le launcher indique qu'il n'a pas pu vérifier le moteur par rapport à la liste officielle de révocation et vous invite à vous connecter à internet et à réessayer. Le générateur de catalogue refuse aussi de publier une version révoquée. [Détails](docs/updates.md#revocation).
+- **Les révocations officielles sont respectées, et, si la vérification échoue, le moteur est bloqué (fail closed).** Avant de démarrer un moteur, le launcher récupère le manifeste officiel des moteurs et refuse une version que Space Wizards marque `insecure`, directement ou via les redirections du manifeste, même si le catalogue du fork la liste encore. La dernière bonne copie est enregistrée (avec son heure de récupération) dans le stockage privé de l'application. Si la récupération échoue pour une raison quelconque, la copie enregistrée est utilisée si elle a au plus 7 jours ; sinon le moteur n'est pas démarré et le launcher indique qu'il n'a pas pu vérifier le moteur par rapport à la liste officielle de révocation et vous invite à vous connecter à internet et à réessayer. Le générateur de catalogue refuse aussi de publier une version révoquée. [Détails](docs/updates.md#revocation).
 - **Build Release.** L'APK est compilé en mode Release, n'est pas débogable et est signé avec le keystore de ce fork (v2/v3). La clé est nouvelle : les builds de CibargStar signées avec la clé de débogage ne sont pas considérées comme fiables par ce fork.
 - **Source des mises à jour.** L'application lit ses catalogues depuis `raw.githubusercontent.com/jknpj/SS14-Android/updates/` et télécharge les moteurs et les APK depuis les Releases de ce dépôt, uniquement en HTTPS. Les fichiers signés par une autre clé échouent à la vérification de signature et la connexion s'arrête ; le moteur précédemment installé est conservé.
 
@@ -98,7 +98,7 @@ Ceci diffère du launcher officiel ; lisez-le avant de vous connecter avec un co
 | Publier une version signée | [Releasing](docs/releasing.md) (en anglais) |
 | Contribuer | [CONTRIBUTING](CONTRIBUTING.md) (en anglais) |
 | Voir les prochaines tâches | [ROADMAP](ROADMAP.md) (en anglais) |
-| Lire en portugais (Brésil) | [README.pt-BR.md](README.pt-BR.md), [instalação](docs/pt-BR/install.md), [jogos OpenDream](docs/pt-BR/opendream.md), [compartilhar logs](docs/pt-BR/share-logs.md) |
+| Lire dans une autre langue | La première ligne de chaque page liste les traductions : `README.<lang>.md` et `docs/<lang>/` pour pt-BR, ru, uk, pl, de, es, zh-CN et fr |
 
 L'anglais est la source de référence. Les fichiers en français (`README.fr.md`, `docs/fr/`) doivent être mis à jour dans la même modification que leurs originaux anglais.
 

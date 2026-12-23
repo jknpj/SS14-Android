@@ -26,7 +26,7 @@ To jest **wersja przedpremierowa** i potrzebuje testerów.
 
 Czego się spodziewać: pierwsze połączenie pobiera silnik dla danego serwera, a potem jego zawartość, co może chwilę potrwać (serwery oparte na zawartości Goob są duże). Kolejne połączenia korzystają z już pobranych plików.
 
-Znany problem: na niektórych GPU Mali niektóre niestandardowe shadery mogą wyglądać prosto. Shader, który się nie kompiluje, nie zatrzymuje już gry: silnik próbuje jeszcze raz, a jeśli się nie uda, rysuje go jako zwykły sprite. Ta poprawka jest we wszystkich 11 silnikach.
+Znany problem: na niektórych GPU Mali niektóre niestandardowe shadery mogą być renderowane w uproszczonej formie. Shader, który się nie kompiluje, nie zatrzymuje już gry: silnik próbuje jeszcze raz, a jeśli się nie uda, rysuje go jako zwykły sprite. Ta poprawka jest we wszystkich 11 silnikach.
 
 Aby opisać, jak poszło, otwórz [raport o urządzeniu](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (można pisać po portugalsku). Aby dołączyć log, otwórz w aplikacji „Opcje” i użyj „Otwórz folder dzienników”: pojawi się okno "Share logs" (po angielsku; „Udostępnij logi”) z listą opcjonalnych dodatków, potem powstanie archiwum i otworzy się menu udostępniania ([co zawiera archiwum](docs/pl/share-logs.md)). **Archiwum zawsze zawiera nazwę Twojego konta SS14 i adresy serwerów (bez hasła), a issues są publiczne**, więc dołączaj je tylko wtedy, gdy Ci to odpowiada. Pokrycie silników i ograniczenia: [Zgodność](docs/compatibility.md) (po angielsku).
 
@@ -60,7 +60,7 @@ Serwery i gracze pochodzą z jednej migawki huba (23 grudnia 2026, 00:13 UTC), p
 
 Razem te wersje obejmują 99 ze 180 odpowiadających serwerów huba i 1 548 z 2 010 graczy (77%) w tej migawce. To zliczenie żądanych wersji silnika, a nie twierdzenie, że na tych serwerach da się grać. Największe jeszcze nieprzeniesione wersje to 270.1.12 i 270.1.11 (16 serwerów, 211 graczy) oraz 278.0.8 (2 serwery, 69 graczy); ich łatki wymagają ręcznego rozwiązania konfliktów. [Szczegóły](docs/compatibility.md) (po angielsku).
 
-**Serwery na wycofanych buildach są obsługiwane przez oficjalne przekierowanie.** Space Wizards oznaczają 293.0.0–293.0.5 jako `insecure` i przekierowują je na 293.0.6, więc serwer, który nadal zgłasza jedną z tych wersji (na przykład 293.0.4), dostaje silnik 293.0.6, tak jak w oficjalnym launcherze. Same wycofane pliki binarne nigdy nie są budowane ani publikowane, a launcher nadal sprawdza cel względem oficjalnego manifestu ([unieważnienie](docs/updates.md#revocation), po angielsku). To samo dotyczy 289.0.0–289.0.9 (na 289.0.10), 291.0.0–291.0.6 (na 291.0.7), 297.0.0–297.0.2 (na 297.0.3) i 299.1.0 (na 299.1.1). Zakłada się, że serwer jest zgodny z naprawionym buildem, co jest oficjalnym zachowaniem. To, czy dany serwer działa, zależy od jego wersji silnika i zawartości; zob. [zgodność](docs/compatibility.md) (po angielsku).
+**Serwery na wycofanych buildach są obsługiwane przez oficjalne przekierowanie.** Space Wizards oznaczają 293.0.0–293.0.5 jako `insecure` i przekierowują je na 293.0.6, więc serwer, który nadal zgłasza jedną z tych wersji (na przykład 293.0.4), dostaje silnik 293.0.6, tak jak w oficjalnym launcherze. Same wycofane pliki binarne nigdy nie są budowane ani publikowane, a launcher nadal sprawdza cel względem oficjalnego manifestu ([unieważnienie](docs/updates.md#revocation), po angielsku). To samo dotyczy 289.0.0–289.0.9 (na 289.0.10), 291.0.0–291.0.6 (na 291.0.7), 297.0.0–297.0.2 (na 297.0.3) i 299.1.0 (na 299.1.1). Zakłada się, że serwer jest zgodny z naprawionym buildem, tak samo działa oficjalny launcher. To, czy dany serwer działa, zależy od jego wersji silnika i zawartości; zob. [zgodność](docs/compatibility.md) (po angielsku).
 
 ## Model zaufania
 
@@ -98,6 +98,7 @@ Różni się to od oficjalnego launchera; przeczytaj to, zanim zalogujesz się g
 | Wydać podpisane wydanie | [Wydawanie](docs/releasing.md) (po angielsku) |
 | Wnieść zmiany | [CONTRIBUTING](CONTRIBUTING.md) (po angielsku) |
 | Zobaczyć kolejne zadania | [ROADMAP](ROADMAP.md) (po angielsku) |
+| Czytać w innym języku | Pierwszy wiersz każdej strony wymienia tłumaczenia: `README.<lang>.md` i `docs/<lang>/` dla pt-BR, ru, uk, pl, de, es, zh-CN i fr |
 
 Tekst angielski jest wersją źródłową. Pliki polskie (`README.pl.md`, `docs/pl/`) trzeba aktualizować w tej samej zmianie co ich angielskie oryginały.
 

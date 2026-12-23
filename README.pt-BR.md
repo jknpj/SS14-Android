@@ -25,7 +25,7 @@ O que esperar: a primeira conexão baixa o motor do servidor e depois o conteúd
 
 Problema conhecido: em algumas GPUs Mali, alguns shaders personalizados podem aparecer de forma simples. Um shader que não compila não encerra mais o jogo: o motor tenta de novo uma vez e, se falhar, desenha o shader como um sprite simples. Essa correção está nos 11 motores.
 
-Para contar como foi, abra um [relatório de dispositivo](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (pode escrever em português). Para anexar um log, abra Options no app e use "Open log directory": abre uma janela "Compartilhar logs" que mostra os extras opcionais, monta um zip e abre o menu de compartilhamento ([o que vai no zip](docs/pt-BR/share-logs.md)). **O zip sempre contém o nome da sua conta do SS14 e os endereços dos servidores (sem senha), e as issues são públicas**; só anexe se estiver tudo bem para você. Se preferir, diga na issue que pode enviar o log em particular.
+Para contar como foi, abra um [relatório de dispositivo](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (pode escrever em português). Para anexar um log, abra Opções no app e use "Abrir pasta de log": abre uma janela "Compartilhar logs" que mostra os extras opcionais, monta um zip e abre o menu de compartilhamento ([o que vai no zip](docs/pt-BR/share-logs.md)). **O zip sempre contém o nome da sua conta do SS14 e os endereços dos servidores (sem senha), e as issues são públicas**; só anexe se estiver tudo bem para você. Se preferir, diga na issue que pode enviar o log em particular.
 
 ## Confiança e segurança
 
@@ -43,6 +43,7 @@ Para conferir o APK, o certificado deve ter o SHA-256 `16df186a4fe8b7b0702170c7d
 | Quais servidores funcionam | [Compatibility](docs/compatibility.md) (em inglês) |
 | Compilar a partir do código-fonte | [Building](docs/building.md) (em inglês) |
 | Contribuir | [CONTRIBUTING](CONTRIBUTING.md) (em inglês) |
+| Ler em outro idioma | A primeira linha de cada página lista as traduções: `README.<lang>.md` e `docs/<lang>/` para pt-BR, ru, uk, pl, de, es, zh-CN e fr |
 
 O inglês é a fonte de referência. Os arquivos em português (`README.pt-BR.md` e `docs/pt-BR/`) precisam ser atualizados na mesma mudança que os originais em inglês.
 

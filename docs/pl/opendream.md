@@ -8,7 +8,7 @@ Od wersji 0.14.0 aplikacja potrafi dołączać do gier BYOND działających na s
 
 - **Aplikacji w wersji 0.14.0 lub nowszej.** Starsze wersje zatrzymują się z komunikatem „Ta gra wymaga dodatkowej funkcjonalności, która nie jest wspierana na twojej platformie. Spróbuj ponownie później lub połącz się z innym serwerem.”
 - **Telefonu z ARM64.** Moduł stron internetowych jest zbudowany tylko dla ARM64, więc buildy x86-64 (emulatory) nie mogą dołączać do gier na OpenDream.
-- **Serwera na silniku 299.2.2**, czyli silniku, który przypina OpenDream. Aplikacja pobiera go automatycznie. [Obsługiwane silniki](../compatibility.md) (po angielsku).
+- **Serwera na silniku 299.2.2**, czyli wersji silnika, na której na stałe opiera się OpenDream. Aplikacja pobiera go automatycznie. [Obsługiwane silniki](../compatibility.md) (po angielsku).
 - Dostępu do internetu. Pierwsze połączenie pobiera silnik 299.2.2, potem moduł widoku internetowego, potem zawartość gry. To może chwilę potrwać.
 
 ## Jak grać
@@ -38,7 +38,7 @@ Wiele z tego zależy od kodu **klienta** OpenDream, który serwer wysyła graczo
 | `cef_to_byond` (jak tgui wysyła wywołania) | tgui nadal działa przez linki `byond://`, ale wywołania następujące szybko po sobie mogą się nawzajem zastępować, a bardzo długie (2048 znaków lub więcej) mogą zostać ucięte, więc część akcji interfejsu może zginąć. | Wywołania są wysyłane jedno po drugim, po kolei, i żadne nie ginie. |
 | Okna alertów | Pojawiają się, ale mogą być ciasne (tekst ucięty przy krawędzi) lub trudne do odczytania w ciemnej skórce. | Mierzone czcionką skórki i rysowane na tle skórki. |
 | Tytuły stron okien `browse()` | Pasek panelu nie pokazuje tytułu strony. | Pasek pokazuje tytuł strony (tytuł ze skórki lub z `winset` nadal ma pierwszeństwo). |
-| Ograniczenie jakości widoku 2.5D | Widok 2.5D rysuje się w pełnej skali, co na telefonie może być za wolne. | Na telefonach rysuje się najwyżej w 1 pikselu na piksel ikony. Ustawienie to `opendream.view3d_max_scale`; 0 oznacza brak limitu. |
+| Ograniczenie jakości widoku 2.5D | Widok 2.5D rysuje się w pełnej skali, co na telefonie może być za wolne. | Na telefonach rysuje się w skali najwyżej 1 piksela na piksel ikony. Ustawienie to `opendream.view3d_max_scale`; 0 oznacza brak limitu. |
 
 Jeśli okno na Twoim serwerze zachowuje się dziwnie, zapytaj obsługę, czy serwer ma zmiany klienta OpenDream.
 

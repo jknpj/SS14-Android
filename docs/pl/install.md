@@ -10,7 +10,7 @@ Wymagania: Android 8 / API 26+, ARM64 lub x86-64, dostęp do internetu i wolne m
 
 1. Otwórz [Releases](https://github.com/jknpj/SS14-Android/releases?q=android-host&expanded=true) i wybierz najnowsze `android-host-*`.
 2. Pobierz `arm64-coreclr.apk` dla ARM64 lub `x64-coreclr.apk` dla x86-64.
-3. Opcjonalnie sprawdź podpis: `apksigner verify --print-certs` musi pokazać skrót SHA-256 certyfikatu `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`. Zezwól na instalację z przeglądarki lub menedżera plików i zainstaluj APK. Wydanie z tym samym podpisem instaluje się na poprzednim. Jeśli Android zgłasza konflikt podpisu ze starszym pakietem, najpierw odinstaluj ten pakiet (to usuwa jego dane).
+3. Opcjonalnie sprawdź podpis: `apksigner verify --print-certs` musi pokazać skrót SHA-256 certyfikatu `16df186a4fe8b7b0702170c7d34da09313d62398dc7eb089ce4ce933b7220c7e`. Zezwól na instalację z przeglądarki lub menedżera plików i zainstaluj APK. Wydanie z tym samym podpisem instaluje się w miejsce poprzedniego. Jeśli Android zgłasza konflikt podpisu ze starszym pakietem, najpierw odinstaluj ten pakiet (to usuwa jego dane).
 4. Otwórz Space Station 14, zaloguj się na konto, wybierz serwer z huba lub wpisz adres.
 5. Poczekaj, aż pobierze się silnik i zawartość. W APK nie ma silników; przy ponownym wejściu pobierane są tylko zmienione pakiety. Osobne archiwum gry ani lokalny serwer nie są potrzebne.
 
@@ -23,7 +23,7 @@ Launcher sam sprawdza i pobiera nowe APK. Naciśnij **"Install update"** („Zai
 ## Sterowanie
 
 - **Drążek:** dostępny w grze; w lobby ukryty. Osiem kierunków; po puszczeniu lub utracie fokusu ruch ustaje. Przez **UI** można zmienić skalę i ukryć drążek.
-- **Przesuwanie drążka (0.14.0; serwery z silnikiem 299.2.2, także SS14):** przytrzymaj palec na drążku bez sterowania przez ok. 0,6 sekundy, aż zmieni kolor na złoty, potem przeciągnij go, gdzie chcesz, i puść palec. Miejsce zostaje zapamiętane. Serwery SS14 i gry OpenDream pamiętają każde swoje miejsce.
+- **Przesuwanie drążka (0.14.0; serwery z silnikiem 299.2.2, także SS14):** przytrzymaj palec na drążku bez sterowania przez ok. 0,6 sekundy, aż zmieni kolor na złoty, potem przeciągnij go, gdzie chcesz, i puść palec. Miejsce zostaje zapamiętane. Serwery SS14 i gry OpenDream zapamiętują swoje położenie osobno.
 - **Przycisk UI (0.14.0; silnik 299.2.2):** dotknięcie otwiera ustawienia ekranu; przeciągnięcie przesuwa przycisk, a jego miejsce zostaje zapamiętane. Domyślnie jest na górze pośrodku na serwerach SS14 (gdzie był zawsze) i w lewym górnym rogu mapy w grach OpenDream.
 - **Reset położeń (silnik 299.2.2):** w ustawieniach ekranu (przycisk **UI**) jest przycisk **"Reset joystick and UI button positions"** („Zresetuj położenie drążka i przycisku UI”), który przywraca oba elementy na miejsca domyślne. Napis na przycisku aplikacja pokazuje po angielsku (lub po portugalsku).
 - **Kamera:** dwa palce na wolnym polu gry: szczypnięcie — powiększenie 1–4×, obrót — obracanie. Drążek uwzględnia obrót, wybór przedmiotów uwzględnia położenie kamery. Zakres widzenia serwera zostaje zachowany.
@@ -40,7 +40,7 @@ CPU jest znormalizowane do liczby rdzeni: jeden zajęty rdzeń z ośmiu to ok. 1
 
 ## Sprawdzanie nowego wydania
 
-1. Hub działa na pełnym ekranie; paski systemowe są ukryte, a wiersze serwerów jednowierszowe. Sprawdź konto i ulubione.
+1. Hub działa na pełnym ekranie; paski systemowe są ukryte, a każdy serwer zajmuje jeden wiersz. Sprawdź konto i ulubione.
 2. Gra się ładuje. Drążek zatrzymuje postać po puszczeniu, także gdy trzymany jest drugi palec.
 3. Debug odświeża odczyty, zamyka się i otwiera ponownie.
 4. Kamera przybliża i obraca; po obrocie działają ruch i wybór przedmiotów.
