@@ -195,6 +195,7 @@ namespace Robust.Client.WebView.AndroidImpl
             private long _focusCheckAt;
             private bool _textInput;
             private long _createdAt, _firstFrameLogged;
+            private const int HealthySeconds = 30;
             private int _goneCount;
             private bool _refusedLogged;
 
@@ -353,6 +354,9 @@ namespace Robust.Client.WebView.AndroidImpl
                 _loading = false;
                 FreeFrame();
                 _firstFrameLogged = 0;
+                // A view that ran for a good while before it died starts the count again: only quick repeats give up.
+                if (_createdAt != 0 && (Stopwatch.GetTimestamp() - _createdAt) / Stopwatch.Frequency >= HealthySeconds)
+                    _goneCount = 0;
                 _goneCount++;
                 _m.Sawmill.Warning($"web view {id} renderer died ({_goneCount})");
                 if (_open && _goneCount <= 3 && _url != "about:blank")

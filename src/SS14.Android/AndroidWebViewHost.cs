@@ -18,7 +18,7 @@ using AWebView = Android.Webkit.WebView;
 namespace SS14.Android;
 
 /// <summary>
-/// Spike of the Android WebView backend host glue (see notes/android-webview-design.md). Everything Java-facing lives
+/// The Android WebView backend host glue. Everything Java-facing lives
 /// here (it has to be in the APK: managed subclasses of Java classes need build-time callable wrappers). The engine
 /// module talks to it only through BCL delegates in AppDomain data "SS14_ANDROID_WEBVIEW".
 /// All delegates are callable from any thread; WebView work is posted to the UI thread.
@@ -31,13 +31,14 @@ public static class AndroidWebViewHost
     /// <summary>The render sink: a VirtualDisplay + Presentation draws the WebView into an ImageReader (the only sink that kept the
     /// WebView rendering and animating while off-screen on the target devices; software draws of an unattached view came out blank).</summary>
     public const string Mode = "V";
-    /// <summary>Touch gesture layer (drag = scroll, tap = click). The dev spike's raw input test switches it off.</summary>
+    /// <summary>Touch gesture layer (drag = scroll, tap = click).</summary>
     public static bool GesturesEnabled = true;
 
     private static Activity? _activity;
     private static Handler? _ui;
     private static readonly Dictionary<int, ViewState> Views = new();
     private static int _nextId;
+    private static bool _refusalLogged;
     private static string _logPath = "";
     // wvhost.log is written by one background thread (never the UI thread) and capped: past MaxLogBytes it is rotated to
     // wvhost.log.1 (one generation), so a page that logs in a loop cannot fill the app's storage.
@@ -144,7 +145,11 @@ public static class AndroidWebViewHost
         {
             if (Views.Count >= MaxLiveViews)
             {
-                Log($"create refused: {Views.Count} web views are already live (max {MaxLiveViews})");
+                if (!_refusalLogged)
+                {
+                    _refusalLogged = true; // once, until a view goes away again
+                    Log($"create refused: {Views.Count} web views are already live (max {MaxLiveViews})");
+                }
                 return 0;
             }
         }

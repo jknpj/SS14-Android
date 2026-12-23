@@ -1,4 +1,4 @@
-"""Build the Android-WebView spike module (Robust.Client.WebView.dll) from pristine 299.2.2 sources.
+"""Build the Android WebView module (Robust.Client.WebView.dll) from the prepared engine sources.
 
 Environment: ROBUST_WEBVIEW_SRC (the engine's Robust.Client.WebView source folder), ROBUST_ENGINE_DIR (built engine
 assemblies). Touches only tools/webview-module/{src,obj,bin} and the output dir. The CEF code is dropped; the manager picks the
