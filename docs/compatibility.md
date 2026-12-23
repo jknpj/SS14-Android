@@ -4,17 +4,22 @@ The goal is servers of the official hub and direct connections, without a list o
 
 ## Engines
 
-5 exact versions are supported:
+11 exact versions are supported:
 
 ```text
-297.0.3  297.0.4  298.0.3  299.2.2  299.3.0
+284.0.10  289.0.10  291.0.7  293.0.6  297.0.3  297.0.4
+298.0.3  299.1.1  299.2.1  299.2.2  299.3.0
 ```
 
-They are downloaded from the [catalogue](https://github.com/jknpj/SS14-Android/blob/updates/engines.json) (`updates` branch) and are not bundled in the APK. The catalogue contains 3 official repair redirects that point to these versions. Versions that the official manifest marks `insecure` are never published, and the launcher refuses them even if a catalogue lists them ([revocation](updates.md#revocation)). Requests for a version that is not in the catalogue fail with "Android engine ... is not available".
+They are downloaded from the [catalogue](https://github.com/jknpj/SS14-Android/blob/updates/engines.json) (`updates` branch) and are not bundled in the APK. The catalogue contains 27 official repair redirects that point to these versions: 289.0.0 to 289.0.9 to 289.0.10, 291.0.0 to 291.0.6 to 291.0.7, 293.0.0 to 293.0.5 to 293.0.6, 297.0.0 to 297.0.2 to 297.0.3 and 299.1.0 to 299.1.1. A redirect entry has no binary; the launcher follows it and installs the target, then checks the target against the official manifest. Versions that the official manifest marks `insecure` are never built or published, and the launcher refuses them even if a catalogue lists them ([revocation](updates.md#revocation)). Requests for a version that is not in the catalogue fail with "Android engine ... is not available".
 
-Why these versions (official manifest and hub of 22 December 2026): the newest versions not marked `insecure` are 299.3.0, 299.2.2, 299.2.1, 299.2.0, 299.1.2 ...; the most populated hub servers resolve (after official redirects) to 297.0.3 (466 players, 34 servers), 297.0.4 (331), 299.2.2 (255), 289.0.10 (235), 298.0.3 (199), 299.0.1 (138) and 299.1.1 (122). The five chosen versions cover 62 of the 183 answering servers and 1,326 of 2,578 players (about 51%). Not ported yet, in order of players: 289.0.10, 299.0.1, 299.1.1, 270.1.12, 291.0.7, 294.0.7 ([snapshot](engine-versions-observed.json)).
+**Servers on revoked builds.** A server that still runs a revoked build, for example one reporting 293.0.4 (Space Wizards mark 293.0.0 to 293.0.5 `insecure` and redirect them to 293.0.6), is served by the 293.0.6 engine through the official redirect, the same way the official launcher does it. This assumes that the server accepts the repaired build; it has not been tested against any server.
 
-Each version is the exact upstream tag with `patches/robust-android-platform.patch` rebased onto it ([table](../patches/README.md)). All five compile in Release mode (`-p:TargetOS=Android`) with 0 errors and were built by CI; **none of them has been started on a device or connected to a game server.** An engine build does not confirm a game round on all forks. The hub snapshot does not reflect later server changes.
+Why these versions (official manifest and hub snapshot of 23 December 2026, 00:13 UTC): the newest versions not marked `insecure` (299.3.0, 299.2.2, 299.2.1, 299.1.1) plus the redirect targets and populated versions that the hub servers need, chosen by players among the versions whose patch applies without conflicts. In the snapshot they resolve 99 of the 180 answering servers and 1,548 of 2,010 players (77%); the first five released engines alone resolved 62 servers and 1,237 players (61.5%). Per version (servers, players): 299.3.0 (2, 71), 299.2.2 (10, 471), 299.2.1 (3, 42), 299.1.1 (5, 53), 298.0.3 (1, 219), 297.0.4 (15, 295), 297.0.3 (34, 181), 293.0.6 (9, 59), 291.0.7 (4, 36), 289.0.10 (14, 66), 284.0.10 (2, 55). One of the four Brazilian servers on the hub (32 players) needs 293.0.6.
+
+Not ported yet, by players: 270.1.12 (5 servers, 136 players), 270.1.11 (11, 75) and 278.0.8 (2, 69) have patch conflicts that need manual resolution; 289.0.11 (1, 44), 290.0.8 (1, 31), 294.0.7 (1, 27), 296.0.3 (4, 24) and 295.0.6 (10, 23) are candidates for the next batch (the patch was checked to apply without conflicts to 296.0.3 and 295.0.6 only) ([snapshot](engine-versions-observed.json), which still shows the earlier 22 December survey).
+
+Each version is the exact upstream tag with the Android patch rebased onto it ([table](../patches/README.md)): `patches/robust-android-platform.patch` for 289.0.10, 291.0.7 and 293.0.6, the 299.3.0 patch for 299.1.1 and 299.2.1, and the 283.1.5 family patch for 284.0.10. All eleven compile in Release mode (`-p:TargetOS=Android`) with 0 errors and were built by CI; **none of them has been started on a device or connected to a game server.** Versions 284 to 293 are older than the engines the base patch was written for, so a loader or API difference would only show at run time. An engine build does not confirm a game round on all forks. The hub snapshot does not reflect later server changes.
 
 The engines of the original author (275.1.5 to 294.0.1) are all revoked upstream and are not carried over.
 

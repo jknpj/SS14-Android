@@ -11,7 +11,7 @@ An unofficial Android port of Space Station 14 based on the **original SS14.Laun
 
 **Maintainer:** [jknpj](https://github.com/jknpj). **Original author:** [CibargStar](https://github.com/CibargStar), who wrote the port up to 0.12.0-dev; the initial mobile adaptation is by SolomonNumb1 and Ixee24 (see [patches/README.md](patches/README.md) and the [licences](#licences)). This fork updates the supported engines, replaces the signing keys with its own, and builds the APK in Release mode. It has no affiliation with Space Wizards.
 
-**Experimental alpha.** The goal is to connect to any server. 5 engine versions are currently supported; support for all forks and a full game round have not been verified. **Nothing in this fork has been run on a physical device or emulator yet.** [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
+**Experimental alpha.** The goal is to connect to any server. 11 engine versions are currently supported; support for all forks and a full game round have not been verified. **Nothing in this fork has been run on a physical device or emulator yet.** [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
 
 ## Download
 
@@ -23,15 +23,25 @@ Check the signature before installing: `apksigner verify --print-certs` must sho
 
 ## Supported engine versions
 
-| Engine | Why |
-| --- | --- |
-| 299.3.0 | Newest version not marked insecure |
-| 299.2.2 | Newest-but-one; 9 servers, 255 players |
-| 298.0.3 | Single most populated server (199 players) |
-| 297.0.4 | 16 servers, 331 players |
-| 297.0.3 | Target of the official redirects 297.0.0 to 297.0.2; 34 servers, 466 players (the most) |
+Servers and players are from one hub snapshot (23 December 2026, 00:13 UTC), after resolving the official redirects; player counts change constantly.
 
-Why these: the newest engine versions that Space Wizards have not marked `insecure`, plus the versions that the most-populated hub servers required on 22 December 2026 (after the official redirects). [Details](docs/compatibility.md).
+| Engine | Why | Servers | Players |
+| --- | --- | --- | --- |
+| 299.3.0 | Newest version not marked insecure | 2 | 71 |
+| 299.2.2 | Newest-but-one | 10 | 471 |
+| 299.2.1 | Previous patch release | 3 | 42 |
+| 299.1.1 | Target of the official redirect from 299.1.0 | 5 | 53 |
+| 298.0.3 | Includes the most populated single server | 1 | 219 |
+| 297.0.4 | Widely used 297 release | 15 | 295 |
+| 297.0.3 | Target of the official redirects 297.0.0 to 297.0.2 | 34 | 181 |
+| 293.0.6 | Target of the official redirects 293.0.0 to 293.0.5; includes a Brazilian server | 9 | 59 |
+| 291.0.7 | Target of the official redirects 291.0.0 to 291.0.6 | 4 | 36 |
+| 289.0.10 | Target of the official redirects 289.0.0 to 289.0.9 | 14 | 66 |
+| 284.0.10 | Used by a populated server | 2 | 55 |
+
+Together these resolve 99 of the 180 answering hub servers and 1,548 of 2,010 players (77%) in that snapshot. That is a count of requested engine versions, not a statement that those servers are playable: **nothing has been run on a device.** The biggest versions not ported yet are 270.1.12 and 270.1.11 (16 servers, 211 players) and 278.0.8 (2 servers, 69 players); their patches need manual conflict resolution. [Details](docs/compatibility.md).
+
+**Servers on revoked builds are served through the official redirect.** Space Wizards mark 293.0.0 to 293.0.5 `insecure` and redirect them to 293.0.6, so a server that still reports one of those versions (for example 293.0.4) gets the 293.0.6 engine, as it does in the official launcher. The revoked binaries themselves are never built or published, and the launcher still checks the target against the official manifest ([revocation](docs/updates.md#revocation)). The same applies to 289.0.0 to 289.0.9 (to 289.0.10), 291.0.0 to 291.0.6 (to 291.0.7), 297.0.0 to 297.0.2 (to 297.0.3) and 299.1.0 (to 299.1.1). This assumes the server is compatible with the repaired build, which is the official behaviour; it has not been tested against any server.
 
 ## Trust model
 

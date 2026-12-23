@@ -1,5 +1,13 @@
 # Changes
 
+## Engine catalogue update, 23 December 2026 ([android-engines-20261223-1](https://github.com/jknpj/SS14-Android/releases/tag/android-engines-20261223-1))
+
+No APK change: the 0.13.0 app reads the catalogue at run time. Not run on a device.
+
+- Six more engines are published, signed with the fork's key: 284.0.10, 289.0.10, 291.0.7, 293.0.6, 299.1.1 and 299.2.1 (11 in total). In a hub snapshot they raise the resolved servers from 62 to 99 and the players from 1,237 to 1,548 of 2,010; see [compatibility](docs/compatibility.md).
+- The catalogue now has 27 official redirects. Servers on revoked builds such as 293.0.0 to 293.0.5 are served through the official redirect to 293.0.6; the revoked binaries are not built or published.
+- `create-update-catalog.py` accepts `--version-base VERSION=URL` so that earlier engines keep their release URL. `prepare-engine-version.py` runs `git submodule sync`, which engines up to 293 need on CI because their NetSerializer submodule moved repositories.
+
 ## [0.13.0](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.13.0)
 
 First release of the jknpj fork. Not run on a device yet; see [validation](docs/current-validation.md).
