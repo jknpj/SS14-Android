@@ -285,6 +285,164 @@ index 6ed529f..360bff7 100644
 +    highp float p_max = clamp(variance / max(variance + d*d, 0.00001), 0.0, 1.0);
 +    return clamp(max(p, p_max), 0.0, 1.0);
  }
+diff --git a/Robust.Client.Tests/Graphics/ShaderArrayCompatTest.cs b/Robust.Client.Tests/Graphics/ShaderArrayCompatTest.cs
+new file mode 100644
+index 0000000..2558b28
+--- /dev/null
++++ b/Robust.Client.Tests/Graphics/ShaderArrayCompatTest.cs
+@@ -0,0 +1,152 @@
++using System.Diagnostics;
++using System.Text;
++using NUnit.Framework;
++using Robust.Client.Graphics.Clyde;
++
++namespace Robust.Client.Tests.Graphics
++{
++    [TestFixture]
++    [Parallelizable(ParallelScope.All)]
++    [TestOf(typeof(ShaderArrayCompat))]
++    internal sealed class ShaderArrayCompatTest
++    {
++        private static string InFunction(string body) => "void f() {\n" + body + "\n}";
++
++        [Test]
++        public void ExpandsTheDeclarationSeenOnMali()
++        {
++            var source = InFunction(
++                " highp float [ 6 ] r = float [ 6 ] ( col0 . r , col1 . r , col2 . r , col3 . r , col4 . r , col5 . r ) ;\n" +
++                " highp float x = mix ( r [ s1 ] , r [ s2 ] , m ) ;");
++
++            var result = ShaderArrayCompat.ExpandArrayConstructors(source, out var count);
++
++            Assert.That(count, Is.EqualTo(1));
++            Assert.That(result, Does.Contain(" highp float r[6]; r[0] = col0 . r; r[1] = col1 . r;"));
++            Assert.That(result, Does.Contain(" r[5] = col5 . r;\n highp float x = mix"));
++            Assert.That(result, Does.Not.Contain("float [ 6 ] ("));
++        }
++
++        [Test]
++        public void ExpandsNameSideArraySyntaxAndNestedCalls()
++        {
++            var result = ShaderArrayCompat.ExpandArrayConstructors(
++                InFunction("vec2 v[3] = vec2[3](vec2(a, b), foo(c, d), e[1]);"), out var count);
++
++            Assert.That(count, Is.EqualTo(1));
++            Assert.That(result, Is.EqualTo(InFunction("vec2 v[3]; v[0] = vec2(a, b); v[1] = foo(c, d); v[2] = e[1];")));
++        }
++
++        [Test]
++        public void ExpandsEveryDeclaration()
++        {
++            var result = ShaderArrayCompat.ExpandArrayConstructors(
++                InFunction("float [2] a = float [2] (1., 2.); lowp int [2] b = int [2] (1, 2);"), out var count);
++
++            Assert.That(count, Is.EqualTo(2));
++            Assert.That(result, Is.EqualTo(
++                InFunction("float a[2]; a[0] = 1.; a[1] = 2.; lowp int b[2]; b[0] = 1; b[1] = 2;")));
++        }
++
++        [Test]
++        public void CommentsAreIgnoredInsideArgumentsAndKept()
++        {
++            var result = ShaderArrayCompat.ExpandArrayConstructors(
++                InFunction("float [2] a = float [2] (1., /* , ) ; */ 2. // )\n);"), out var count);
++
++            Assert.That(count, Is.EqualTo(1));
++            Assert.That(result, Does.Contain("float a[2]; a[0] = 1.; a[1] = 2.;"));
++            Assert.That(result, Does.Not.Contain("//"));
++        }
++
++        [TestCase("float x = 1.0;")]
++        [TestCase("const float [2] a = float [2] (1., 2.);")]
++        [TestCase("float [3] a = float [3] (1., 2.);")]
++        [TestCase("float [2] a = float [2] (1., 2.) + 0.;")]
++        [TestCase("float [2] a = float [2] (1., (2.);")]
++        [TestCase("float [2] a = b;")]
++        [TestCase("// float [2] a = float [2] (1., 2.);")]
++        [TestCase("/* float [2] a = float [2] (1., 2.); */")]
++        [TestCase("/* float [2] a = float [2] (1., 2.);")]
++        [TestCase("for (float [2] a = float [2] (1., 2.); ; ) { }")]
++        [TestCase("")]
++        public void LeavesEverythingElseAlone(string body)
++        {
++            var source = InFunction(body);
++            var result = ShaderArrayCompat.ExpandArrayConstructors(source, out var count);
++
++            Assert.That(count, Is.EqualTo(0));
++            Assert.That(result, Is.SameAs(source));
++        }
++
++        [Test]
++        public void GlobalDeclarationsAreNotRewritten()
++        {
++            const string source = "highp float [ 2 ] g = float [ 2 ] ( 1. , 2. ) ;\nvoid f() { }";
++
++            var result = ShaderArrayCompat.ExpandArrayConstructors(source, out var count);
++
++            Assert.That(count, Is.EqualTo(0));
++            Assert.That(result, Is.SameAs(source));
++        }
++
++        [Test]
++        public void OnlyTheFunctionBodyDeclarationIsRewritten()
++        {
++            const string source =
++                "highp float [ 2 ] g = float [ 2 ] ( 1. , 2. ) ;\nvoid f() { float [2] a = float [2] (3., 4.); }";
++
++            var result = ShaderArrayCompat.ExpandArrayConstructors(source, out var count);
++
++            Assert.That(count, Is.EqualTo(1));
++            Assert.That(result, Does.StartWith("highp float [ 2 ] g = float [ 2 ] ( 1. , 2. ) ;"));
++            Assert.That(result, Does.Contain("float a[2]; a[0] = 3.; a[1] = 4.;"));
++        }
++
++        [Test]
++        public void OversizedSourceIsReturnedUntouched()
++        {
++            var filler = new string(' ', ShaderArrayCompat.MaxSourceLength);
++            var source = InFunction("float [2] a = float [2] (1., 2.);") + filler;
++
++            var result = ShaderArrayCompat.ExpandArrayConstructors(source, out var count);
++
++            Assert.That(count, Is.EqualTo(0));
++            Assert.That(result, Is.SameAs(source));
++        }
++
++        [Test]
++        public void HostileNestedHeadsFinishQuickly()
++        {
++            var builder = new StringBuilder("void f() {\n");
++            while (builder.Length < 200_000)
++                builder.Append("float [2] a = float [2] ( ");
++
++            builder.Append("\n}");
++            var source = builder.ToString();
++
++            var watch = Stopwatch.StartNew();
++            var result = ShaderArrayCompat.ExpandArrayConstructors(source, out var count);
++            watch.Stop();
++
++            Assert.That(count, Is.EqualTo(0));
++            Assert.That(result, Is.SameAs(source));
++            Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(5));
++        }
++
++        [Test]
++        public void RewriteCountIsBounded()
++        {
++            var builder = new StringBuilder("void f() {\n");
++            for (var i = 0; i < 1000; i++)
++                builder.Append("float [2] a").Append(i).Append(" = float [2] (1., 2.);\n");
++
++            builder.Append('}');
++
++            ShaderArrayCompat.ExpandArrayConstructors(builder.ToString(), out var count);
++
++            Assert.That(count, Is.LessThanOrEqualTo(256));
++            Assert.That(count, Is.GreaterThan(0));
++        }
++    }
++}
 diff --git a/Robust.Client/GameController/GameController.RobustModules.cs b/Robust.Client/GameController/GameController.RobustModules.cs
 index 3aab543..47d46d5 100644
 --- a/Robust.Client/GameController/GameController.RobustModules.cs
@@ -402,18 +560,110 @@ index 029d12c..ab79c46 100644
  
          private sealed record DEventKeyDown(KeyEventArgs Args) : DEventBase;
 diff --git a/Robust.Client/Graphics/Clyde/Clyde.Shaders.cs b/Robust.Client/Graphics/Clyde/Clyde.Shaders.cs
-index 1dc619d..632fd50 100644
+index 1dc619d..7d65aae 100644
 --- a/Robust.Client/Graphics/Clyde/Clyde.Shaders.cs
 +++ b/Robust.Client/Graphics/Clyde/Clyde.Shaders.cs
-@@ -213,6 +213,7 @@ namespace Robust.Client.Graphics.Clyde
-                     versionHeader += "#define NO_ARRAY_PRECISION\n";
-                 }
+@@ -97,7 +97,20 @@ namespace Robust.Client.Graphics.Clyde
+         {
+             var (vertBody, fragBody) = GetShaderCode(shader);
  
-+                versionHeader += "#ifdef FRAGMENT_SHADER\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n#endif\n";
-             }
+-            var program = _compileProgram(vertBody, fragBody, BaseShaderAttribLocations, name, defines: defines);
++            GLShaderProgram program;
++            try
++            {
++                program = _compileProgram(vertBody, fragBody, BaseShaderAttribLocations, name, defines: defines);
++            }
++            catch (ShaderCompilationException e) when (OperatingSystem.IsAndroid() && _androidFallbackShader != null)
++            {
++                // Android only: mobile GLSL ES drivers are stricter than desktop GL. Never let one content
++                // shader abort the whole game start; the compile error was already logged with its source.
++                program = RecoverFailedShader(name, vertBody, fragBody, defines, e);
++            }
++
++            if (name == AndroidFallbackShaderName && _androidFallbackShader == null)
++                _androidFallbackShader = (vertBody, fragBody);
  
-             if (_hasGLStandardDerivatives)
-@@ -255,9 +256,10 @@ namespace Robust.Client.Graphics.Clyde
+             if (_hasGLUniformBuffers)
+             {
+@@ -115,6 +128,77 @@ namespace Robust.Client.Graphics.Clyde
+             return handle;
+         }
+ 
++        private const string AndroidFallbackShaderName = "/Shaders/Internal/default-sprite.swsl";
++
++        // Source of the engine default sprite shader, kept so a shader that does not compile on this GPU
++        // can be replaced by it (Android only). Set when the default shader itself compiled.
++        private (string Vertex, string Fragment)? _androidFallbackShader;
++
++        // Engine shaders are requested by fixed paths under this prefix. A null or unrooted name is treated as
++        // internal, so only a shader that was loaded under a real path outside it can get the fallback.
++        // Content cannot use this to dodge the guard: the engine's own paths never change, and a content
++        // shader placed under the prefix merely loses the fallback and fails loudly, like upstream.
++        private static bool IsEngineInternalShader(string? name)
++        {
++            return name == null || name.StartsWith("/Shaders/Internal/", StringComparison.OrdinalIgnoreCase)
++                || !name.StartsWith("/", StringComparison.Ordinal);
++        }
++
++        private GLShaderProgram RecoverFailedShader(
++            string? name,
++            string vertBody,
++            string fragBody,
++            Dictionary<string, string>? defines,
++            ShaderCompilationException original)
++        {
++            _clydeSawmill.Error($"Shader '{name}' does not compile on this GPU, trying recovery: {original.Message}");
++
++            var vertexCompat = ShaderArrayCompat.ExpandArrayConstructors(vertBody, out var vertexCount);
++            var fragmentCompat = ShaderArrayCompat.ExpandArrayConstructors(fragBody, out var fragmentCount);
++
++            if (vertexCount + fragmentCount > 0)
++            {
++                try
++                {
++                    var rewritten = _compileProgram(vertexCompat, fragmentCompat, BaseShaderAttribLocations, name, defines: defines);
++                    _clydeSawmill.Warning(
++                        $"Shader '{name}': compiled after compat rewrite (expanded {vertexCount + fragmentCount} array constructor initialiser(s)).");
++                    return rewritten;
++                }
++                catch (ShaderCompilationException e)
++                {
++                    _clydeSawmill.Error($"Shader '{name}': compat rewrite did not help: {e.Message}");
++                }
++            }
++            else
++            {
++                _clydeSawmill.Warning($"Shader '{name}': compat rewrite found nothing to change.");
++            }
++
++            if (IsEngineInternalShader(name))
++            {
++                // FOV, lighting and the like: a plain sprite program in their place would silently reveal
++                // hidden areas or remove darkness. Fail loudly instead, as upstream does.
++                _clydeSawmill.Error($"Shader '{name}' is an engine internal shader; not substituting a fallback.");
++                throw original;
++            }
++
++            var (fallbackVertex, fallbackFragment) = _androidFallbackShader!.Value;
++
++            try
++            {
++                var fallback = _compileProgram(fallbackVertex, fallbackFragment, BaseShaderAttribLocations, name);
++                _clydeSawmill.Warning($"Shader '{name}': fell back to default shader (it will render as a plain sprite).");
++                return fallback;
++            }
++            catch (ShaderCompilationException e)
++            {
++                // Nothing left to try; surface the original error to the resource loader.
++                _clydeSawmill.Error($"Shader '{name}': default shader fallback failed too: {e.Message}");
++                throw original;
++            }
++        }
++
+         public void ReloadShader(ClydeHandle handle, ParsedShader newShader)
+         {
+             var loaded = _loadedShaders[handle];
+@@ -255,9 +339,10 @@ namespace Robust.Client.Graphics.Clyde
                  }
                  catch (ShaderCompilationException e)
                  {
@@ -426,7 +676,7 @@ index 1dc619d..632fd50 100644
                  }
  
                  try
-@@ -266,9 +268,10 @@ namespace Robust.Client.Graphics.Clyde
+@@ -266,9 +351,10 @@ namespace Robust.Client.Graphics.Clyde
                  }
                  catch (ShaderCompilationException e)
                  {
@@ -439,7 +689,7 @@ index 1dc619d..632fd50 100644
                  }
  
                  var program = new GLShaderProgram(this, name);
-@@ -282,8 +285,8 @@ namespace Robust.Client.Graphics.Clyde
+@@ -282,8 +368,8 @@ namespace Robust.Client.Graphics.Clyde
                  catch (ShaderCompilationException e)
                  {
                      program.Delete();
@@ -546,6 +796,269 @@ index 55b8bca..6cc679e 100644
              public override bool HasBrokenWindowSrgb => Clyde._isGLES && OperatingSystem.IsWindows();
  
              public GLContextWindow(Clyde clyde) : base(clyde)
+diff --git a/Robust.Client/Graphics/Clyde/ShaderArrayCompat.cs b/Robust.Client/Graphics/Clyde/ShaderArrayCompat.cs
+new file mode 100644
+index 0000000..a2b17b9
+--- /dev/null
++++ b/Robust.Client/Graphics/Clyde/ShaderArrayCompat.cs
+@@ -0,0 +1,257 @@
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using System.Text;
++using System.Text.RegularExpressions;
++
++namespace Robust.Client.Graphics.Clyde
++{
++    /// <summary>
++    ///     Android only compatibility rewrite for GLSL ES drivers (seen on ARM Mali) that reject array
++    ///     constructor initialisers such as <c>highp float [ 6 ] r = float [ 6 ] ( a , b , c , d , e , f ) ;</c>
++    ///     with "no default precision defined for variable 'float[6]'".
++    ///     The rewrite is only tried after a shader already failed to compile. It expands the initialiser to
++    ///     <c>highp float r[6]; r[0] = a; r[1] = b; ...</c> and leaves everything it does not recognise untouched.
++    ///     Only declarations inside function bodies are rewritten (not globals and not <c>for</c> headers),
++    ///     comments are ignored, and the work is bounded, so hostile source cannot make it spin.
++    /// </summary>
++    internal static class ShaderArrayCompat
++    {
++        /// <summary>Sources longer than this are returned untouched.</summary>
++        public const int MaxSourceLength = 256 * 1024;
++
++        private const int MaxHeadsExamined = 512;
++        private const int MaxRewrites = 256;
++        private const int MaxScannedCharacters = 1_000_000;
++        private const string TypeNames = "float|int|uint|bool|vec[234]|ivec[234]|uvec[234]|bvec[234]|mat[234]";
++        private const string Identifier = "[A-Za-z_][A-Za-z0-9_]*";
++
++        // [prec] type [N] name = type [N] (      and      [prec] type name [N] = type [N] (
++        private static readonly Regex DeclarationHead = new(
++            @"(?<![A-Za-z0-9_.])(?<prec>(?:highp|mediump|lowp)\s+)?(?<type>" + TypeNames + @")\s*" +
++            @"(?:\[\s*(?<n>[0-9]+)\s*\]\s*(?<name>" + Identifier + @")|(?<name>" + Identifier + @")\s*\[\s*(?<n>[0-9]+)\s*\])" +
++            @"\s*=\s*\k<type>\s*\[\s*\k<n>\s*\]\s*\(",
++            RegexOptions.CultureInvariant | RegexOptions.Compiled,
++            TimeSpan.FromMilliseconds(250));
++
++        /// <summary>
++        ///     Expands array constructor initialisers. Returns the input instance when nothing was rewritten.
++        /// </summary>
++        public static string ExpandArrayConstructors(string source, out int rewritten)
++        {
++            rewritten = 0;
++            if (string.IsNullOrEmpty(source) || source.Length > MaxSourceLength)
++                return source;
++
++            try
++            {
++                return Expand(source, out rewritten);
++            }
++            catch (RegexMatchTimeoutException)
++            {
++                rewritten = 0;
++                return source;
++            }
++        }
++
++        private static string Expand(string source, out int rewritten)
++        {
++            rewritten = 0;
++
++            // Same length as the source, with comments blanked out (newlines kept), so every index is valid
++            // in both strings and nothing inside a comment is ever matched or copied into the output.
++            var masked = MaskComments(source);
++
++            StringBuilder? builder = null;
++            var position = 0;
++            var budget = MaxScannedCharacters;
++
++            // Running nesting state, advanced lazily because matches come in increasing order.
++            var stateIndex = 0;
++            var braces = 0;
++            var parentheses = 0;
++
++            var examined = 0;
++            var match = DeclarationHead.Match(masked);
++            for (; match.Success; match = match.NextMatch())
++            {
++                if (++examined > MaxHeadsExamined || rewritten >= MaxRewrites)
++                    break;
++
++                for (; stateIndex < match.Index; stateIndex++)
++                {
++                    switch (masked[stateIndex])
++                    {
++                        case '{': braces++; break;
++                        case '}': braces = Math.Max(0, braces - 1); break;
++                        case '(': parentheses++; break;
++                        case ')': parentheses = Math.Max(0, parentheses - 1); break;
++                    }
++                }
++
++                // Function bodies only: not globals (depth 0) and not inside a parenthesised header (for/if).
++                if (braces == 0 || parentheses != 0)
++                    continue;
++
++                if (match.Index < position || EndsWithConst(masked, match.Index))
++                    continue;
++
++                if (!int.TryParse(match.Groups["n"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var count)
++                    || count <= 0 || count > 256)
++                    continue;
++
++                var open = match.Index + match.Length - 1;
++                if (!TryReadArguments(masked, open, ref budget, out var arguments, out var end))
++                {
++                    if (budget <= 0)
++                        return source;
++
++                    continue;
++                }
++
++                if (arguments.Count != count)
++                    continue;
++
++                var semicolon = end;
++                while (semicolon < masked.Length && char.IsWhiteSpace(masked[semicolon]))
++                    semicolon++;
++
++                if (semicolon >= masked.Length || masked[semicolon] != ';')
++                    continue;
++
++                builder ??= new StringBuilder(source.Length + 256);
++                builder.Append(source, position, match.Index - position);
++
++                var name = match.Groups["name"].Value;
++                builder.Append(match.Groups["prec"].Value)
++                    .Append(match.Groups["type"].Value)
++                    .Append(' ').Append(name)
++                    .Append('[').Append(count.ToString(CultureInfo.InvariantCulture)).Append("];");
++
++                for (var i = 0; i < arguments.Count; i++)
++                {
++                    builder.Append(' ').Append(name)
++                        .Append('[').Append(i.ToString(CultureInfo.InvariantCulture)).Append("] = ")
++                        .Append(arguments[i].Trim()).Append(';');
++                }
++
++                position = semicolon + 1;
++                rewritten++;
++            }
++
++            if (builder == null)
++                return source;
++
++            builder.Append(source, position, source.Length - position);
++            return builder.ToString();
++        }
++
++        // Replaces // and /* */ comments with spaces, keeping line breaks. Linear.
++        private static string MaskComments(string source)
++        {
++            if (source.IndexOf('/') < 0)
++                return source;
++
++            var chars = source.ToCharArray();
++            var i = 0;
++            while (i < chars.Length)
++            {
++                if (chars[i] == '/' && i + 1 < chars.Length && chars[i + 1] == '/')
++                {
++                    while (i < chars.Length && chars[i] != '\n' && chars[i] != '\r')
++                        chars[i++] = ' ';
++                }
++                else if (chars[i] == '/' && i + 1 < chars.Length && chars[i + 1] == '*')
++                {
++                    chars[i++] = ' ';
++                    chars[i++] = ' ';
++                    while (i < chars.Length && !(chars[i] == '*' && i + 1 < chars.Length && chars[i + 1] == '/'))
++                    {
++                        if (chars[i] != '\n' && chars[i] != '\r')
++                            chars[i] = ' ';
++
++                        i++;
++                    }
++
++                    if (i < chars.Length)
++                    {
++                        chars[i++] = ' ';
++                        chars[i++] = ' ';
++                    }
++                }
++                else
++                {
++                    i++;
++                }
++            }
++
++            return new string(chars);
++        }
++
++        private static bool EndsWithConst(string source, int index)
++        {
++            var i = index;
++            while (i > 0 && char.IsWhiteSpace(source[i - 1]))
++                i--;
++
++            const string word = "const";
++            if (i < word.Length || string.CompareOrdinal(source, i - word.Length, word, 0, word.Length) != 0)
++                return false;
++
++            return i - word.Length == 0 || !(char.IsLetterOrDigit(source[i - word.Length - 1]) || source[i - word.Length - 1] == '_');
++        }
++
++        // Reads the top level comma separated arguments of the call whose '(' is at openIndex.
++        // Every scanned character is charged to the shared budget.
++        private static bool TryReadArguments(string source, int openIndex, ref int budget,
++            out List<string> arguments, out int endIndex)
++        {
++            arguments = new List<string>();
++            endIndex = openIndex;
++            var depth = 0;
++            var start = openIndex + 1;
++
++            for (var i = openIndex; i < source.Length; i++)
++            {
++                if (--budget <= 0)
++                    return false;
++
++                switch (source[i])
++                {
++                    case '(':
++                    case '[':
++                        depth++;
++                        break;
++                    case ')':
++                    case ']':
++                        depth--;
++                        if (depth == 0)
++                        {
++                            if (source[i] != ')')
++                                return false;
++
++                            var last = source.Substring(start, i - start);
++                            if (last.Trim().Length == 0)
++                                return false;
++
++                            arguments.Add(last);
++                            endIndex = i + 1;
++                            return true;
++                        }
++
++                        break;
++                    case ',' when depth == 1:
++                        arguments.Add(source.Substring(start, i - start));
++                        start = i + 1;
++                        break;
++                    case ';' when depth >= 1:
++                    case '{' or '}':
++                        // Never run past the end of a statement.
++                        return false;
++                }
++            }
++
++            return false;
++        }
++    }
++}
 diff --git a/Robust.Client/Graphics/Clyde/Shaders/base-default.vert b/Robust.Client/Graphics/Clyde/Shaders/base-default.vert
 index 35e2c40..429d408 100644
 --- a/Robust.Client/Graphics/Clyde/Shaders/base-default.vert
@@ -1211,15 +1724,24 @@ diff --git a/Robust.Client/UserInterface/Controls/TabContainer.cs b/Robust.Clien
 index c6b911a..0731419 100644
 --- a/Robust.Client/UserInterface/Controls/TabContainer.cs
 +++ b/Robust.Client/UserInterface/Controls/TabContainer.cs
-@@ -151,3 +151,3 @@ namespace Robust.Client.UserInterface.Controls
+@@ -149,7 +149,7 @@ namespace Robust.Client.UserInterface.Controls
+             base.Draw(handle);
+ 
              // First, draw panel.
 -            var headerSize = _enclosingTabHeight;
 +            var headerSize = TabsVisible ? _enclosingTabHeight : 0;
              var panel = _getPanel();
-@@ -298,2 +298,2 @@ namespace Robust.Client.UserInterface.Controls
+             var panelBox = new UIBox2(0, headerSize, PixelWidth, Math.Max(PixelHeight, headerSize));
+ 
+@@ -295,7 +295,7 @@ namespace Robust.Client.UserInterface.Controls
+                 return finalSize;
+             }
+ 
 -            var headerSize = (int)_enclosingTabHeight;
 +            var headerSize = TabsVisible ? (int)_enclosingTabHeight : 0;
              var panel = _getPanel();
+             var contentBox = new UIBox2i(0, headerSize, (int) (finalSize.X * UIScale), Math.Max((int) (finalSize.Y * UIScale), headerSize));
+             if (panel != null)
 diff --git a/Robust.Client/UserInterface/Controls/TextEdit.cs b/Robust.Client/UserInterface/Controls/TextEdit.cs
 index 72d61cb..d432c59 100644
 --- a/Robust.Client/UserInterface/Controls/TextEdit.cs
