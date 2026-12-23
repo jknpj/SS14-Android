@@ -32,6 +32,10 @@ def git(directory, *arguments, **options):
 if not destination.exists():
     git(repository, 'fetch', '--depth', '1', 'origin', f'refs/tags/v{args.version}')
     git(repository, 'worktree', 'add', '--detach', str(destination), 'FETCH_HEAD')
+# A submodule that exists in the shared module store under the same name but a different URL in
+# another version (NetSerializer moved repositories) keeps its old remote; sync before updating.
+git(destination, 'submodule', 'init')
+git(destination, 'submodule', 'sync', '--recursive')
 git(destination, 'submodule', 'update', '--init', '--recursive')
 marker = destination / '.android-platform-patch.json'
 def accepts(candidate, reverse=False):
