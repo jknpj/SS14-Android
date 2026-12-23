@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SS14_ANDROID_ABI: ${{ inputs.rid == 'android-x64' && 'x86_64' || 'arm64-v8a' }}
-      SS14_APK_VERSION_CODE: ${{ inputs.version_code || '29' }}
+      SS14_APK_VERSION_CODE: ${{ inputs.version_code || '30' }}
       # Public APKs are FullRelease builds; only an explicit dev_build input opts out.
       SS14_DEV_BUILD: ${{ inputs.dev_build && '1' || '0' }}
     steps:

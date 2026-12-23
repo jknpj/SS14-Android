@@ -5,7 +5,7 @@
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
     <ApplicationId>io.ss14.android</ApplicationId>
     <ApplicationTitle>Space Station 14</ApplicationTitle>
-    <ApplicationVersion>29</ApplicationVersion>
+    <ApplicationVersion>30</ApplicationVersion>
     <ApplicationDisplayVersion>0.14.0</ApplicationDisplayVersion>
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
     <SS14NativeAbi>arm64-v8a</SS14NativeAbi>

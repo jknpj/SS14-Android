@@ -2,7 +2,7 @@
 
 ## [0.14.0](https://github.com/jknpj/SS14-Android/releases/tag/android-host-0.14.0)
 
-Version code 29. OpenDream support, so this is an APK release and also changes engine 299.2.2. Requirements for OpenDream games: ARM64, engine 299.2.2, app 0.14.0 or later. [Playing OpenDream games](docs/opendream.md).
+Version code 30. OpenDream support, so this is an APK release and also changes engine 299.2.2. Requirements for OpenDream games: ARM64, engine 299.2.2, app 0.14.0 or later. [Playing OpenDream games](docs/opendream.md).
 
 **OpenDream (BYOND) games**
 
