@@ -29,7 +29,7 @@ These were reported by CibargStar for the previous engines and APK. They were **
 | Delta 294.0.0 | 11 checks of exact bytes, wrong source/version, corruption, limits and cancellation |
 | Android CI | CoreCLR ARM64/x64 and 17 exact engines; SHA-256, Ed25519, ABI, version code 14, certificate and the original icon |
 
-**Tested on a Samsung S25 Ultra:** signing in through the hub and loading the game on early builds. APK 0.12.0-dev has not yet been checked on a physical device.
+CibargStar also reported signing in through the hub and loading the game on an ARM64 phone with early builds. APK 0.12.0-dev itself had not been checked on a physical device.
 
 ## Coverage and limits
 
