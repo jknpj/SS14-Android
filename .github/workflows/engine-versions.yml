@@ -37,7 +37,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, re
-          recent = ['299.3.0', '299.2.2', '298.0.3', '297.0.4', '297.0.3']
+          recent = ['299.3.0', '299.2.2', '299.2.1', '299.1.1', '298.0.3', '297.0.4', '297.0.3',
+                    '293.0.6', '291.0.7', '289.0.10', '284.0.10']
           versions = list(json.load(open('docs/engine-versions-observed.json'))['canonical_after_official_redirects']) if os.environ['SCOPE'] == 'observed-hub' else recent
           if os.environ.get('EXACT_VERSIONS', '').strip():
               versions = list(dict.fromkeys(v.strip() for v in os.environ['EXACT_VERSIONS'].split(',')))
