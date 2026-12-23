@@ -197,10 +197,10 @@
         "runtime": "net10.0",
         "platform": "Android",
         "host_abi": 1,
-        "source_patch_sha256": "bd809ed1f330025bd5dbdac13950d8ac8e1daebaf764034021d16a463b5baaa5",
-        "sha256": "0db65f8faf6c4ce3a0b34b91d83e708a64e2f31465da24caf157f5cd95a89030",
-        "sig": "6d0f33d68b3a2269f2a9bdb442a6c9058b8ebafcafc3f4286a3ddebd3642fe72ec21af8ca6f6936787f1e88f3f3fdd1488a3957f1895bf8470f419f2320ce60e",
-        "url": "https://github.com/jknpj/SS14-Android/releases/download/android-engines-20261223-1/Robust.Client.Android-293.0.6.zip"
+        "source_patch_sha256": "e4f06878cb971ac1c53632cc3d367191107962c53a2bc3174e52529319814337",
+        "sha256": "ccbab4717d74a084a47c1ef3af53dc39035174aa05fa9dc97252a3f9f9111a84",
+        "sig": "d6d367d58be5543821662978aa1ede8be79fcbaaa2e2ebecc409860e5091a3ceb96d12002ce70fe61e2d8dbd3588b85097f83113e2d8db15d6c25c28e07bf40c",
+        "url": "https://github.com/jknpj/SS14-Android/releases/download/android-engines-20261223-2/Robust.Client.Android-293.0.6.zip"
       },
       "android-x64": {
         "version": "293.0.6",
@@ -208,10 +208,10 @@
         "runtime": "net10.0",
         "platform": "Android",
         "host_abi": 1,
-        "source_patch_sha256": "bd809ed1f330025bd5dbdac13950d8ac8e1daebaf764034021d16a463b5baaa5",
-        "sha256": "0db65f8faf6c4ce3a0b34b91d83e708a64e2f31465da24caf157f5cd95a89030",
-        "sig": "6d0f33d68b3a2269f2a9bdb442a6c9058b8ebafcafc3f4286a3ddebd3642fe72ec21af8ca6f6936787f1e88f3f3fdd1488a3957f1895bf8470f419f2320ce60e",
-        "url": "https://github.com/jknpj/SS14-Android/releases/download/android-engines-20261223-1/Robust.Client.Android-293.0.6.zip"
+        "source_patch_sha256": "e4f06878cb971ac1c53632cc3d367191107962c53a2bc3174e52529319814337",
+        "sha256": "ccbab4717d74a084a47c1ef3af53dc39035174aa05fa9dc97252a3f9f9111a84",
+        "sig": "d6d367d58be5543821662978aa1ede8be79fcbaaa2e2ebecc409860e5091a3ceb96d12002ce70fe61e2d8dbd3588b85097f83113e2d8db15d6c25c28e07bf40c",
+        "url": "https://github.com/jknpj/SS14-Android/releases/download/android-engines-20261223-2/Robust.Client.Android-293.0.6.zip"
       }
     }
   },
