@@ -798,7 +798,7 @@ index 7b217fd..153cf78 100644
      }
  }
 diff --git a/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.cs b/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.cs
-index c1e6c78..314d959 100644
+index c1e6c78..c611826 100644
 --- a/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.cs
 +++ b/SS14.Launcher/Models/EngineManager/EngineManagerDynamic.cs
 @@ -5,6 +5,7 @@ using System.IO.MemoryMappedFiles;
@@ -854,7 +854,7 @@ index c1e6c78..314d959 100644
              throw new NoEngineForPlatformException("No engine version available for our platform!");
          }
  
-@@ -115,31 +123,106 @@ public sealed partial class EngineManagerDynamic : IEngineManager
+@@ -115,31 +123,119 @@ public sealed partial class EngineManagerDynamic : IEngineManager
  
          var buildInfo = foundVersion.Info.Platforms[bestRid];
  
@@ -928,6 +928,19 @@ index c1e6c78..314d959 100644
 +                if (!SignatureAlgorithm.Ed25519.Verify(key, bytes.GetBuffer().AsSpan(0, checked((int)bytes.Length)),
 +                    Convert.FromHexString(buildInfo.Signature)))
 +                    throw new CryptographicException("Engine package signature mismatch.");
++
++                // The signature only covers the bytes, with a key that also signs modules and other engines. Make
++                // the package say what it is before it can replace anything (Android installs only).
++                if (LauncherMobile.OpenEngineManifest != null)
++                {
++                    bytes.Position = 0;
++                    try { EngineZipBinding.Verify(bytes, foundVersion.Version); }
++                    catch (InvalidDataException e)
++                    {
++                        Log.Error(e, "Engine package for {Version} does not match what was requested", foundVersion.Version);
++                        throw new UpdateException($"The downloaded engine package is not engine {foundVersion.Version}: {e.Message}.");
++                    }
++                }
 +            }
 +            cancel.ThrowIfCancellationRequested();
 +            File.Move(temporary, downloadTarget, overwrite: true);
@@ -972,6 +985,95 @@ index c1e6c78..314d959 100644
      public async Task<bool> DownloadModuleIfNecessary(
          string moduleName,
          string moduleVersion,
+diff --git a/SS14.Launcher/Models/EngineManager/EngineZipBinding.cs b/SS14.Launcher/Models/EngineManager/EngineZipBinding.cs
+new file mode 100644
+index 0000000..edc6842
+--- /dev/null
++++ b/SS14.Launcher/Models/EngineManager/EngineZipBinding.cs
+@@ -0,0 +1,83 @@
++using System;
++using System.IO;
++using System.IO.Compression;
++using System.Linq;
++using System.Text.Json;
++
++namespace SS14.Launcher.Models.EngineManager;
++
++/// <summary>
++///     Android engine packages are signed as plain bytes, with the same key that signs modules and every other engine,
++///     so the signature alone doesn't say what a package is or which version it is. Before an installed package can
++///     replace anything, require it to say so itself: <c>android-engine.json</c> must name the requested version, the
++///     Android platform and the expected host ABI, and <c>Robust.Client.dll</c> must be there. This keeps a signed
++///     module, or a signed engine of another version, from being installed under a version name it doesn't belong to.
++/// </summary>
++public static class EngineZipBinding
++{
++    public const string MetadataEntry = "android-engine.json";
++    public const string ClientDll = "Robust.Client.dll";
++    public const string ExpectedPlatform = "Android";
++    public const int ExpectedHostAbi = 1;
++    public const int MaxMetadataBytes = 64 * 1024;
++
++    /// <exception cref="InvalidDataException">The package is not what <paramref name="expectedVersion"/> requires.</exception>
++    public static void Verify(Stream zip, string expectedVersion)
++    {
++        ZipArchive archive;
++        try
++        {
++            archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
++        }
++        catch (InvalidDataException)
++        {
++            throw new InvalidDataException("the engine package is not a zip file");
++        }
++
++        using (archive)
++        {
++            var metadata = archive.Entries.Where(e => e.FullName == MetadataEntry).ToList();
++            if (metadata.Count != 1)
++                throw new InvalidDataException($"the engine package has {metadata.Count} {MetadataEntry} entries, not one");
++            if (metadata[0].Length is 0 or > MaxMetadataBytes)
++                throw new InvalidDataException($"{MetadataEntry} has an unusable size");
++
++            JsonElement root;
++            try
++            {
++                using var stream = metadata[0].Open();
++                using var document = JsonDocument.Parse(stream);
++                root = document.RootElement.Clone();
++            }
++            catch (JsonException)
++            {
++                throw new InvalidDataException($"{MetadataEntry} is not valid JSON");
++            }
++
++            if (root.ValueKind != JsonValueKind.Object)
++                throw new InvalidDataException($"{MetadataEntry} is not a JSON object");
++
++            if (!root.TryGetProperty("version", out var version) || version.ValueKind != JsonValueKind.String
++                || version.GetString() != expectedVersion)
++            {
++                throw new InvalidDataException($"the package is not engine {expectedVersion}");
++            }
++
++            if (!root.TryGetProperty("platform", out var platform) || platform.ValueKind != JsonValueKind.String
++                || platform.GetString() != ExpectedPlatform)
++            {
++                throw new InvalidDataException($"the package platform is not {ExpectedPlatform}");
++            }
++
++            if (!root.TryGetProperty("host_abi", out var abi) || abi.ValueKind != JsonValueKind.Number
++                || !abi.TryGetInt32(out var abiValue) || abiValue != ExpectedHostAbi)
++            {
++                throw new InvalidDataException($"the package host ABI is not {ExpectedHostAbi}");
++            }
++
++            var client = archive.Entries.Where(e => e.FullName == ClientDll).ToList();
++            if (client.Count != 1 || client[0].Length == 0)
++                throw new InvalidDataException($"the package has no {ClientDll}");
++        }
++    }
++}
 diff --git a/SS14.Launcher/Models/GameDisplaySettings.cs b/SS14.Launcher/Models/GameDisplaySettings.cs
 new file mode 100644
 index 0000000..69dde9a

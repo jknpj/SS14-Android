@@ -17,7 +17,8 @@ internal static class EngineInstallChecks
     public static async Task Run(IEngineManager manager, Action<bool, string> check)
     {
         using var key = Key.Create(SignatureAlgorithm.Ed25519);
-        var payload = "signed engine fixture"u8.ToArray();
+        // Android engine packages bind themselves to their version (EngineZipBinding), so fixtures are real packages.
+        var payload = EngineZips.Valid("0.0.1001", "signed engine fixture");
         var signature = Convert.ToHexString(SignatureAlgorithm.Ed25519.Sign(key, payload));
         Directory.CreateDirectory(Path.GetDirectoryName(LauncherPaths.PathPublicKey)!);
         await File.WriteAllBytesAsync(LauncherPaths.PathPublicKey, key.PublicKey.Export(KeyBlobFormat.PkixPublicKeyText));
@@ -84,6 +85,52 @@ internal static class EngineInstallChecks
             check(failure?.Version == unavailable && downloads == previousDownloads,
                 "missing Android engine reports requested version without downloading desktop code: " + unavailable);
         }
+        // D1: a validly signed package that doesn't say it is this engine is never installed.
+        var savedManifest = LauncherMobile.OpenEngineManifest;
+        var savedPayload = LauncherMobile.OpenEnginePayload;
+        var bound = new Dictionary<string, byte[]>
+        {
+            ["0.0.1010"] = EngineZips.Valid("0.0.1999", "a signed engine of another version"),
+            ["0.0.1011"] = EngineZips.ModuleLike(),
+            ["0.0.1012"] = EngineZips.Valid("0.0.1012", "no client dll", clientDll: false),
+            ["0.0.1013"] = EngineZips.Valid("0.0.1013", "bound engine"),
+        };
+        object Signed(byte[] bytes) => Version(Convert.ToHexString(SHA256.HashData(bytes)),
+            Convert.ToHexString(SignatureAlgorithm.Ed25519.Sign(key, bytes)));
+        var requested = "";
+        LauncherMobile.OpenEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream(
+            JsonSerializer.SerializeToUtf8Bytes(bound.ToDictionary(kv => kv.Key, kv => Signed(kv.Value)))));
+        LauncherMobile.OpenEnginePayload = (_, _) => Task.FromResult<Stream>(new MemoryStream(bound[requested]));
+        foreach (var wrong in new[] { "0.0.1010", "0.0.1011", "0.0.1012" })
+        {
+            requested = wrong;
+            UpdateException? bindingFailure = null;
+            try { await manager.DownloadEngineIfNecessary(wrong); }
+            catch (UpdateException e) { bindingFailure = e; }
+            check(bindingFailure != null && bindingFailure.Message.Contains(wrong)
+                  && !File.Exists(Path.Combine(LauncherPaths.DirEngineInstallations, wrong + ".zip"))
+                  && !Directory.EnumerateFiles(LauncherPaths.DirEngineInstallations, "*.tmp").Any(),
+                "signed package that is not this engine is refused and nothing is installed: " + wrong);
+        }
+
+        requested = "0.0.1013";
+        var boundInstall = await manager.DownloadEngineIfNecessary("0.0.1013");
+        check(boundInstall.Changed && File.ReadAllBytes(manager.GetEnginePath("0.0.1013")).SequenceEqual(bound["0.0.1013"]),
+            "a package that names its own version installs");
+        var boundSignature = manager.GetEngineSignature("0.0.1013");
+        // The same version name, now served with another engine's validly signed package: the working one stays.
+        var swapped = EngineZips.Valid("0.0.1999", "swapped");
+        LauncherMobile.OpenEngineManifest = _ => Task.FromResult<Stream>(new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(
+            new Dictionary<string, object> { ["0.0.1013"] = Signed(swapped) })));
+        LauncherMobile.OpenEnginePayload = (_, _) => Task.FromResult<Stream>(new MemoryStream(swapped));
+        var swapRefused = false;
+        try { await manager.DownloadEngineIfNecessary("0.0.1013"); } catch (UpdateException) { swapRefused = true; }
+        check(swapRefused && File.ReadAllBytes(manager.GetEnginePath("0.0.1013")).SequenceEqual(bound["0.0.1013"])
+              && manager.GetEngineSignature("0.0.1013") == boundSignature,
+            "another engine's signed package cannot replace an installed engine");
+        LauncherMobile.OpenEngineManifest = savedManifest;
+        LauncherMobile.OpenEnginePayload = savedPayload;
+
         var enginePath = manager.GetEnginePath("0.0.1001");
         var previous = Environment.GetEnvironmentVariable("SS14_DISABLE_SIGNING");
         try
@@ -99,7 +146,7 @@ internal static class EngineInstallChecks
         var cacheRepair = await manager.DownloadEngineIfNecessary("0.0.1001");
         check(cacheRepair.Changed && downloads == beforeRepair + 1 && File.ReadAllBytes(enginePath).SequenceEqual(payload),
             "corrupt cached engine is verified and repaired before connection");
-        var updatedPayload = "signed Android platform repair"u8.ToArray();
+        var updatedPayload = EngineZips.Valid("0.0.1001", "signed Android platform repair");
         var updatedSignature = Convert.ToHexString(SignatureAlgorithm.Ed25519.Sign(key, updatedPayload));
         var updatedHash = Convert.ToHexString(SHA256.HashData(updatedPayload));
         byte[] UpdatedManifest(string digest) => JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
@@ -111,7 +158,7 @@ internal static class EngineInstallChecks
         check(repaired.Changed && File.ReadAllBytes(enginePath).SequenceEqual(updatedPayload) &&
               repairedManager.GetEngineSignature("0.0.1001") == updatedSignature,
             "signed platform repair replaces the same upstream engine version");
-        var nextPayload = "next signed Android platform repair"u8.ToArray();
+        var nextPayload = EngineZips.Valid("0.0.1001", "next signed Android platform repair");
         var nextSignature = Convert.ToHexString(SignatureAlgorithm.Ed25519.Sign(key, nextPayload));
         var nextHash = Convert.ToHexString(SHA256.HashData(nextPayload));
         var nextManifest = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
@@ -223,7 +270,7 @@ internal static class EngineInstallChecks
         var originalPayload = "authentic original desktop engine fixture"u8.ToArray();
         var originalHash = Convert.ToHexString(SHA256.HashData(originalPayload));
         var originalSignature = Convert.ToHexString(SignatureAlgorithm.Ed25519.Sign(key, originalPayload));
-        var patchedPayload = "authentic Android port fixture"u8.ToArray();
+        var patchedPayload = EngineZips.Valid("0.0.1004", "authentic Android port fixture");
         var patchedHash = Convert.ToHexString(SHA256.HashData(patchedPayload));
         var patchedSignature = Convert.ToHexString(SignatureAlgorithm.Ed25519.Sign(key, patchedPayload));
         foreach (var (patchVersion, badSource, badDelta) in new[] {

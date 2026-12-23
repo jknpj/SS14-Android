@@ -105,6 +105,7 @@ Assert(RidUtility.FindBestRid(["linux-arm64"], "android-arm64") == null, "Androi
 Assert(RidUtility.FindBestRid(["android-arm64", "linux-arm64"], "android-arm64") == "android-arm64", "Android engine RID selected exactly");
 Assert(RidUtility.FindBestRid(["linux-x64"], "linux-x64") == "linux-x64", "desktop RID selection retained");
 EngineCatalogChecks.Run(Assert);
+EngineZipBindingChecks.Run(Assert);
 Task.Run(() => LauncherUpdateChecks.Run(Assert)).GetAwaiter().GetResult();
 var updateChecks = 0;
 var installs = 0;
