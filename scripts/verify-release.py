@@ -228,9 +228,10 @@ if args.modules:
         for module, info in module_catalog.get('modules', {}).items():
             for version, entry in info.get('versions', {}).items():
                 for rid, platform in entry.get('platforms', {}).items():
-                    if platform.get('url', '').endswith('/' + archive_path.name):
+                    # The hosted file may have another name than the local one (a build suffix): match by content.
+                    if platform.get('sha256') == hashlib.sha256(data).hexdigest():
                         found = True
-                        check(platform['sha256'] == hashlib.sha256(data).hexdigest() and bytes.fromhex(platform['sig']) == signature,
+                        check(bytes.fromhex(platform['sig']) == signature,
                               f'{module} {version}/{rid}: catalogue sha256 and signature equal the local package')
                         check(platform['url'].startswith('https://'), f'{module} {version}/{rid}: HTTPS URL')
         if args.module_catalog:
