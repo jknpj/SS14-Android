@@ -44,6 +44,12 @@ if not args.no_shim:
     elif args.with_shim:
         raise SystemExit(f'There is no single-window shim patch for {args.version}.')
 
+# Security patch shared by every version (UriOpener must not trust virtual members of a content Uri). It does not
+# belong to the Android port, so a version cannot opt out of it, and it is applied on top of the Android patch.
+security_patch = root / 'patches/engine-versions/security-uriopener.patch'
+if not security_patch.exists():
+    raise SystemExit('patches/engine-versions/security-uriopener.patch is missing.')
+
 def git(directory, *arguments, **options):
     return subprocess.run(['git', '-C', str(directory), *arguments], check=True, **options)
 
@@ -67,13 +73,15 @@ if marker.exists():
 if patch is None:
     git(destination, 'apply', '--check', str(patches[0]))
     raise SystemExit('No reviewed Android patch applies to this exact engine version.')
-def state():
+def state(security=True):
     diff = subprocess.check_output(['git', '-C', str(destination), 'diff', 'HEAD', '--binary'])
     commit = subprocess.check_output(['git', '-C', str(destination), 'rev-parse', 'HEAD'], text=True).strip()
     result = dict(commit=commit, patch=hashlib.sha256(patch.read_bytes()).hexdigest(),
                   changes=hashlib.sha256(diff).hexdigest())
     if shim_patch:
         result['shim'] = hashlib.sha256(shim_patch.read_bytes()).hexdigest()
+    if security:
+        result['security'] = hashlib.sha256(security_patch.read_bytes()).hexdigest()
     return result
 
 def apply_shim():
@@ -90,8 +98,30 @@ def apply_shim():
     if created:
         git(destination, 'add', '-N', '--', *created)
 
+def apply_security():
+    """Apply the shared security patch. A tree that already has it (a newer upstream tag) is left alone.
+    Falls back to a three-way apply for a version where the plain apply does not fit."""
+    if subprocess.run(['git', '-C', str(destination), 'apply', '--reverse', '--check', str(security_patch)],
+                      capture_output=True).returncode == 0:
+        return
+    if subprocess.run(['git', '-C', str(destination), 'apply', '--check', str(security_patch)],
+                      capture_output=True).returncode == 0:
+        git(destination, 'apply', str(security_patch))
+        return
+    # Three-way needs the blobs of the patch; it stages the result, which is fine for this tree.
+    result = subprocess.run(['git', '-C', str(destination), 'apply', '--3way', str(security_patch)],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit('The security patch does not apply to this engine version:\n' + result.stdout + result.stderr)
+
 if marker.exists():
     recorded = json.loads(marker.read_text())
+    if 'security' not in recorded and recorded == state(security=False):
+        # Prepared before the security patch existed and untouched since: bring it up to date.
+        apply_security()
+        marker.write_text(json.dumps(state(), indent=2) + '\n')
+        print(destination)
+        raise SystemExit(0)
     if recorded != state():
         raise SystemExit('Prepared engine changed; review it before applying a new patch.')
     print(destination)
@@ -116,5 +146,6 @@ if packages.exists():
 git(destination, 'add', '-N', '--', 'Robust.Client/Input/TouchFingerEventArgs.cs',
     'Robust.Client/UserInterface/Mobile')
 apply_shim()
+apply_security()
 marker.write_text(json.dumps(state(), indent=2) + '\n')
 print(destination)

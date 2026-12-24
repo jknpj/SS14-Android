@@ -19,6 +19,16 @@ for 299.2.2 only (`--no-shim` opts out). Contracts other code relies on, so do n
 - The shim is active on Android only while an OpenDream game runs; `ROBUST_ANDROID_SINGLE_WINDOW=always|never` overrides that for development.
 - Rollback: pointing the catalogue back to a 299.2.2 package without the shim fails the shim check of `verify-release.py`; pass `--rollback`.
 
+Security patch (`engine-versions/security-uriopener.patch`): applied to every version by `prepare-engine-version.py`, on top of the
+Android patch and the shim, with a three-way fallback; a tree that already has the change (a newer upstream tag) is left alone. It is
+the upstream commit `b52667a511f1c133ff63ad43b100f423c7725fe7` ("Security fixes", 2026-12-24) unchanged: `IUriOpener` builds a plain
+`Uri` from `AbsoluteUri`, checks the scheme again on it and starts only that string, and `Sandbox.yml` has
+`Uri: { All: True, Inherit: Block }` so content cannot subclass `Uri`. `verify-release.py` fails an engine package whose embedded
+`Sandbox.yml` still has the old line (`--allow-unfixed-uri` only to inspect an old package).
+`patches/engine-tests/AssemblyTypeCheckerUriTest.cs` is the matching engine test: copy it to `Robust.Shared.Tests/ContentPack/` of a
+prepared engine (299.x, .NET 10) and run `dotnet test Robust.Shared.Tests --filter AssemblyTypeCheckerUriTest`. It builds a small
+assembly with a class that derives from `Uri` and expects the sandbox type check to reject it.
+
 Launcher: Avalonia single-view lifetime, Android windows/dialogs, storage, intents and updates on top of the original XAML, ViewModels and services.
 
 Engine: SDL/GLES, shaders, touch, scale and camera gestures. The loader, API/network, IL verifier, sandbox, lighting and FOV are preserved. JNI/Activity and native library packaging are in `src/SS14.Android` and `scripts/build-native-*.sh`.
