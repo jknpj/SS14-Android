@@ -37,6 +37,8 @@ parser.add_argument('--official', type=pathlib.Path, help='Official robust-build
 parser.add_argument('--updates-branch', default='updates',
                     help='Branch the APK reads its catalogues from. Only a staging build uses another one.')
 parser.add_argument('--rollback', action='store_true', help='Accept a 299.2.2 package without the shim (rolling back to an older package)')
+parser.add_argument('--allow-unfixed-uri', action='store_true',
+                    help='Accept an engine package built before the UriOpener security patch (checking an old package only)')
 parser.add_argument('--allow-version', action='append', default=[], help='Expected concrete engine version (repeatable)')
 args = parser.parse_args()
 failures = []
@@ -208,6 +210,14 @@ if args.engines:
             check(has_shim == shim_expected or (args.rollback and not has_shim),
                   f"{archive_path.name}: single-window shim {'present' if has_shim else 'absent'}"
                   f" ({'expected' if has_shim == shim_expected else 'UNEXPECTED'})")
+            # The embedded Sandbox.yml of the package must carry the UriOpener security fix (Uri cannot be subclassed
+            # by content). The old line is the vulnerable one.
+            shared = archive.read('Robust.Shared.dll')
+            fixed_uri = b'Uri: { All: True, Inherit: Block }' in shared
+            old_uri = b'Uri: { All: True }' in shared
+            check(fixed_uri and not old_uri or args.allow_unfixed_uri,
+                  f"{archive_path.name}: sandbox whitelist blocks content subclasses of Uri"
+                  f" ({'fixed' if fixed_uri and not old_uri else 'NOT FIXED'})")
 
 if args.modules:
     module_catalog = json.loads(args.module_catalog.read_text()) if args.module_catalog else {}
