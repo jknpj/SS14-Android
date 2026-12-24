@@ -76,6 +76,15 @@ python3 scripts/verify-release.py --apk signed.apk --engines artifacts/release-e
   --allow-version 299.1.3 --allow-version 299.2.3 --allow-version 299.3.1
 ```
 
+When a module is published, check the module catalogue as well. Fetch the official `modules.json` from `https://robust-builds.cdn.spacestation14.com/modules.json` and pass it with the live or staged `modules.json`, the module packages and `engines.json`:
+
+```bash
+python3 scripts/verify-release.py --modules artifacts/release-modules --module-catalog modules.json \
+  --official-modules official-modules.json --catalog engines.json
+```
+
+It fails when the catalogue has a `Robust.Client.WebView` key that the official file does not list (the launcher merge ignores such a key, so the module is never installed), and when the module that an engine with the single-window shim resolves to was not built for that exact engine version (the module then disables itself and web pages stay blank).
+
 The SHA-256 of the DER certificate must match `updates/apk-certificate-sha256.txt`. The script also checks `debuggable` is absent, the package ID, the pinned engine key and update URLs, that no engine is bundled and that no old-maintainer string or key appears in any file or assembly. `zipalign -P 16` does not fix the ELF alignment of dependencies.
 
 ## 5. Publish the APK and the catalogue

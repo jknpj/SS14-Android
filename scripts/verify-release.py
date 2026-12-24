@@ -17,6 +17,7 @@ import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import apkscan  # noqa: E402
+import module_keys  # noqa: E402
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -34,6 +35,9 @@ parser.add_argument('--catalog', type=pathlib.Path, help='engines.json to check'
 parser.add_argument('--modules', type=pathlib.Path, help='Directory with Robust.Client.WebView_*.zip and .zip.sig')
 parser.add_argument('--module-catalog', type=pathlib.Path, help='modules.json to check')
 parser.add_argument('--official', type=pathlib.Path, help='Official robust-builds manifest.json')
+parser.add_argument('--official-modules', type=pathlib.Path,
+                    help='Official robust-builds modules.json (needs --module-catalog; with --catalog and --modules it also'
+                         ' checks that the module every single-window-shim engine resolves to was built for it)')
 parser.add_argument('--updates-branch', default='updates',
                     help='Branch the APK reads its catalogues from. Only a staging build uses another one.')
 parser.add_argument('--rollback', action='store_true', help='Accept a 299.2.2 package without the shim (rolling back to an older package)')
@@ -41,7 +45,10 @@ parser.add_argument('--allow-unfixed-uri', action='store_true',
                     help='Accept an engine package built before the UriOpener security patch (checking an old package only)')
 parser.add_argument('--allow-version', action='append', default=[], help='Expected concrete engine version (repeatable)')
 args = parser.parse_args()
+if args.official_modules and not args.module_catalog:
+    parser.error('--official-modules needs --module-catalog')
 failures = []
+shim_engines = set()
 
 
 def check(ok, message):
@@ -206,6 +213,8 @@ if args.engines:
             has_shim = (b'OsWindowPosCommand' in client and b'TextInputGate' in client
                         and 'ROBUST_ANDROID_SINGLE_WINDOW'.encode('utf-16-le') in client)
             # The single-window shim belongs to the OpenDream engine: 299.2.2 and its security point release 299.2.3.
+            if has_shim:
+                shim_engines.add(metadata['version'])
             shim_expected = metadata['version'] in ('299.2.2', '299.2.3') and not args.rollback
             check(has_shim == shim_expected or (args.rollback and not has_shim),
                   f"{archive_path.name}: single-window shim {'present' if has_shim else 'absent'}"
@@ -272,5 +281,43 @@ if args.catalog:
     check(not bad, f'{len(aliases)} redirect entries, all targeting a listed version')
     check('CibargStar' not in args.catalog.read_text(), 'catalogue has no CibargStar URL')
 
+if args.official_modules:
+    official_versions = json.loads(args.official_modules.read_text())['modules'][module_keys.MODULE]['versions']
+    catalog_versions = json.loads(args.module_catalog.read_text())['modules'][module_keys.MODULE]['versions']
+    for key in module_keys.keys_missing_from_official(catalog_versions, official_versions):
+        check(False, f'{module_keys.MODULE} key {key} is not in the official modules.json: the launcher Merge would ignore it')
+    check(not module_keys.keys_missing_from_official(catalog_versions, official_versions),
+          f'every {module_keys.MODULE} catalogue key is listed in the official modules.json')
+    # The engines that draw web pages are the ones with the single-window shim: a shim package, or a shim patch.
+    shim_patches = pathlib.Path(__file__).resolve().parent.parent / 'patches/engine-versions'
+    shim_engines |= {p.name[:-len('-single-window-shim.patch')] for p in shim_patches.glob('*-single-window-shim.patch')}
+    if args.catalog:
+        engine_catalog = json.loads(args.catalog.read_text())
+        webview_engines = sorted((v for v in shim_engines
+                                  if engine_catalog.get(v, {}).get('platforms') and not engine_catalog[v].get('redirect')),
+                                 key=module_keys.parse_version)
+        packages = {}
+        if args.modules:
+            for archive_path in args.modules.glob('Robust.Client.WebView*.zip'):
+                packages[hashlib.sha256(archive_path.read_bytes()).hexdigest()] = archive_path
+        merged = module_keys.merged_versions(official_versions, catalog_versions)
+        for engine in webview_engines:
+            resolved = module_keys.resolve(merged, engine)
+            if resolved is None:
+                check(False, f'engine {engine}: no {module_keys.MODULE} key at or below it')
+                continue
+            key, entry = resolved
+            for rid in ('android-arm64', 'android-x64'):
+                platform = entry.get('platforms', {}).get(rid)
+                label = f'engine {engine}: {module_keys.MODULE} {key}/{rid}'
+                if platform is None:
+                    check(False, f'{label} has no package')
+                elif platform['sha256'] not in packages:
+                    check(False, f'{label} is not among the local module packages (pass --modules)')
+                else:
+                    with zipfile.ZipFile(packages[platform['sha256']]) as archive:
+                        built = module_keys.assembly_refs(archive.read('Robust.Client.WebView.dll')).get('Robust.Client')
+                    check(built is not None and module_keys.parse_version(built + '.0')[:4] == module_keys.parse_version(engine + '.0')[:4],
+                          f'{label} was built for engine {built}' + ('' if built else ' (no Robust.Client reference)'))
 print('\n' + ('ALL CHECKS PASSED' if not failures else f'{len(failures)} CHECK(S) FAILED'))
 sys.exit(1 if failures else 0)
