@@ -22,7 +22,7 @@ Playing SS13 servers that run on [OpenDream](https://github.com/OpenDreamProject
 
 ## Compatibility
 
-- Port the remaining versions from the [hub snapshot](docs/engine-versions-observed.json) (next by players: 289.0.10, 299.0.1, 299.1.1, 270.1.12).
+- Port the remaining versions from the [hub snapshot](docs/engine-versions-observed.json) (next by players: 299.0.1, 270.1.12, 270.1.11, 278.0.8).
 - Keep the supported list in step with the official manifest: re-check for newly `insecure` versions and new releases before every publication.
 - Add reproducible checks for forks and non-standard game modules.
 - Implement MIDI. A WebView replacement for Android now exists, but only for engine 299.2.2 (0.14.0); the other engines still need one, and the joystick and UI-button changes of 0.14.0 are also 299.2.2 only.

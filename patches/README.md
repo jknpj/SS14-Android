@@ -18,7 +18,7 @@ security point release 299.2.3, whose Android patch `299.2.3.patch` is a copy as
 - The cvar `mobile.ui_button_position` exists only in the shim engine; OpenDream's client detects a phone by that cvar.
 - The console command `oswindowpos <window id> <x> <y>` is registered only while the shim is active; OpenDream checks `AvailableCommands`.
 - The shim is active on Android only while an OpenDream game runs; `ROBUST_ANDROID_SINGLE_WINDOW=always|never` overrides that for development.
-- Rollback: pointing the catalogue back to a 299.2.2 package without the shim fails the shim check of `verify-release.py`; pass `--rollback`.
+- Rollback: pointing the catalogue back to a 299.2.3 package without the shim fails the shim check of `verify-release.py`; pass `--rollback`. Revoked packages such as 299.2.2 cannot be used for a rollback, because the launcher refuses a version that the official manifest marks `insecure`.
 
 Security patch (`engine-versions/security-uriopener.patch`): applied to every version by `prepare-engine-version.py`, on top of the
 Android patch and the shim, with a three-way fallback; a tree that already has the change (a newer upstream tag) is left alone. It is

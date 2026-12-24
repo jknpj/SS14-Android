@@ -8,7 +8,7 @@ Desde la 0.14.0 la app puede unirse a juegos de BYOND que se ejecutan en servido
 
 - **App 0.14.0 o posterior.** Las apps anteriores se detienen con "This server requires additional functionality that is not yet supported on your current platform" (Este servidor requiere una funcionalidad adicional que todavía no es compatible con tu plataforma actual).
 - **Un teléfono ARM64.** El módulo de páginas web se compila solo para ARM64, así que las compilaciones x86-64 (emuladores) no pueden unirse a juegos OpenDream.
-- **Un servidor con el motor 299.2.2 o 299.2.3**: OpenDream fija la 299.2.2 y la app la ejecuta con la 299.2.3 corregida. La app lo descarga automáticamente. [Motores compatibles](../compatibility.md) (en inglés).
+- **Un servidor con el motor 299.2.2 (la versión que fija OpenDream).** Desde el 24 de diciembre la app lo ejecuta con la 299.2.3 corregida, que tiene el mismo modo de ventana única y un módulo de vista web recompilado; OpenDream en la 299.2.3 aún no está confirmado en un teléfono. La app lo descarga automáticamente. [Motores compatibles](../compatibility.md) (en inglés).
 - Acceso a internet. La primera conexión descarga el motor 299.2.3, luego el módulo de vista web y después el contenido del juego. Esto puede tardar.
 
 ## Cómo jugar

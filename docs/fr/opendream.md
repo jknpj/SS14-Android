@@ -8,7 +8,7 @@ Depuis la 0.14.0, l'application peut rejoindre des jeux BYOND qui tournent sur d
 
 - **L'application 0.14.0 ou plus récente.** Les anciennes versions s'arrêtent avec « Ce jeu nécessite des fonctionnalités supplémentaires qui ne sont pas prises en charge par votre platforme actuelle » (« platforme » est la graphie du launcher).
 - **Un téléphone ARM64.** Le module de pages web est compilé uniquement pour l'ARM64 ; les builds x86-64 (émulateurs) ne peuvent donc pas rejoindre des jeux OpenDream.
-- **Un serveur sur le moteur 299.2.2 ou 299.2.3** : OpenDream épingle la 299.2.2, et l'application l'exécute sur la 299.2.3 corrigée. L'application le télécharge automatiquement. [Moteurs pris en charge](../compatibility.md) (en anglais).
+- **Un serveur sur le moteur 299.2.2 (la version épinglée par OpenDream).** Depuis le 24 décembre, l'application l'exécute sur la 299.2.3 corrigée, qui a le même mode fenêtre unique et un module de vue web recompilé ; OpenDream sur la 299.2.3 n'est pas encore confirmé sur un téléphone. L'application le télécharge automatiquement. [Moteurs pris en charge](../compatibility.md) (en anglais).
 - Un accès à internet. La première connexion télécharge le moteur 299.2.3, puis le module de vue web, puis le contenu du jeu. Cela peut prendre du temps.
 
 ## Comment jouer

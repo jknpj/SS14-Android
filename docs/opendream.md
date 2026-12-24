@@ -8,7 +8,7 @@ Since 0.14.0 the app can join BYOND games that run on [OpenDream](https://github
 
 - **App 0.14.0 or later.** Older apps stop with "This server requires additional functionality that is not yet supported on your current platform".
 - **An ARM64 phone.** The web page module is built for ARM64 only, so x86-64 builds (emulators) cannot join OpenDream games.
-- **A server on engine 299.2.2 or 299.2.3**: OpenDream pins 299.2.2, and the app runs it on the fixed 299.2.3. The app downloads it automatically. [Supported engines](compatibility.md).
+- **A server on engine 299.2.2 (OpenDream's pin).** Since 24 December the app serves it with the fixed 299.2.3, which has the same single-window shim and a rebuilt web view module; OpenDream on 299.2.3 is not yet confirmed on a phone. The app downloads it automatically. [Supported engines](compatibility.md).
 - Internet access. The first connection downloads engine 299.2.3, then the web view module, then the game content. This can take a while.
 
 ## How to play

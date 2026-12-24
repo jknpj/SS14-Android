@@ -8,7 +8,7 @@ Od wersji 0.14.0 aplikacja potrafi dołączać do gier BYOND działających na s
 
 - **Aplikacji w wersji 0.14.0 lub nowszej.** Starsze wersje zatrzymują się z komunikatem „Ta gra wymaga dodatkowej funkcjonalności, która nie jest wspierana na twojej platformie. Spróbuj ponownie później lub połącz się z innym serwerem.”
 - **Telefonu z ARM64.** Moduł stron internetowych jest zbudowany tylko dla ARM64, więc buildy x86-64 (emulatory) nie mogą dołączać do gier na OpenDream.
-- **Serwera na silniku 299.2.2 lub 299.2.3**: OpenDream opiera się na 299.2.2, a aplikacja uruchamia go na poprawionym 299.2.3. Aplikacja pobiera go automatycznie. [Obsługiwane silniki](../compatibility.md) (po angielsku).
+- **Serwera na silniku 299.2.2 (wersji, której używa OpenDream).** Od 24 grudnia aplikacja uruchamia go na poprawionym 299.2.3, który ma ten sam tryb jednego okna i przebudowany moduł widoku internetowego; działanie OpenDream na 299.2.3 nie zostało jeszcze potwierdzone na telefonie. Aplikacja pobiera go automatycznie. [Obsługiwane silniki](../compatibility.md) (po angielsku).
 - Dostępu do internetu. Pierwsze połączenie pobiera silnik 299.2.3, potem moduł widoku internetowego, potem zawartość gry. To może chwilę potrwać.
 
 ## Jak grać

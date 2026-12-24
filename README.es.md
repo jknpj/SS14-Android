@@ -15,7 +15,7 @@ Un port **no oficial** de Space Station 14 para Android basado en el **SS14.Laun
 
 **Alfa experimental.** El objetivo es conectarse a cualquier servidor. Actualmente se admiten 9 versiones de motor; no se ha verificado la compatibilidad con todos los forks ni una ronda completa de juego. Se agradecen los informes de los testers (véase [Pruébalo](#pruébalo-se-buscan-testers)). [Compatibilidad](docs/compatibility.md) · [Resultados de validación](docs/current-validation.md).
 
-**Novedad de la 0.14.0: juegos OpenDream.** Ahora puedes jugar a juegos de BYOND que se ejecutan en servidores [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como vgstation13). Hace falta un teléfono ARM64, la app 0.14.0 o posterior y el motor 299.2.2 o 299.2.3, y funciona mejor en servidores que incluyen algunos cambios del cliente de OpenDream que todavía no están en upstream. [Jugar a juegos OpenDream](docs/es/opendream.md). En cualquier servidor que use el motor 299.2.2 o 299.2.3 (incluidos los servidores de SS14) también se pueden mover el joystick y el botón **UI**; los demás motores aún no lo tienen. El envío de registros es más claro ([qué contiene el zip](docs/es/share-logs.md)). Consulta el [ROADMAP](ROADMAP.md) para ver lo que viene después.
+**Novedad de la 0.14.0: juegos OpenDream.** Ahora puedes jugar a juegos de BYOND que se ejecutan en servidores [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como vgstation13). Hace falta un teléfono ARM64, la app 0.14.0 o posterior y el motor 299.2.2 (la app lo ejecuta con la 299.2.3 corregida; OpenDream en la 299.2.3 aún no está confirmado en un teléfono), y funciona mejor en servidores que incluyen algunos cambios del cliente de OpenDream que todavía no están en upstream. [Jugar a juegos OpenDream](docs/es/opendream.md). En cualquier servidor que use el motor 299.2.2 (ejecutado con la 299.2.3) o 299.2.3 (incluidos los servidores de SS14) también se pueden mover el joystick y el botón **UI**; los demás motores aún no lo tienen. El envío de registros es más claro ([qué contiene el zip](docs/es/share-logs.md)). Consulta el [ROADMAP](ROADMAP.md) para ver lo que viene después.
 
 ## Pruébalo: se buscan testers
 
@@ -42,19 +42,19 @@ Comprueba la firma antes de instalar: `apksigner verify --print-certs` debe most
 
 ## Versiones de motor compatibles
 
-Los servidores y jugadores proceden de una instantánea del hub (23 de diciembre de 2026, 00:13 UTC), tras resolver las redirecciones oficiales; el número de jugadores cambia constantemente. Se listan las versiones corregidas del 24 de diciembre de 2026; las cifras proceden de esa instantánea y están agrupadas por la versión corregida a la que ahora se redirige cada versión anterior.
+Los servidores y jugadores proceden de una instantánea del hub (23 de diciembre de 2026, 00:13 UTC), tras resolver las redirecciones oficiales; el número de jugadores cambia constantemente. Se listan las versiones corregidas del 24 de diciembre de 2026. Las cifras son las de esa instantánea para las versiones publicadas antes (que ahora atienden estas versiones corregidas); el catálogo también redirige a ellas otras versiones de cada línea (por ejemplo, la 284.0.0 a la 284.0.9, la 289.0.11, la 291.0.8, la 293.0.7, la 298.0.0 a la 298.0.2, la 299.1.2 y la 299.2.0), por lo que la cobertura real es algo mayor.
 
 | Motor | Sustituye a | Servidores | Jugadores |
 | --- | --- | --- | --- |
 | 299.3.1 | 299.3.0 | 2 | 71 |
-| 299.2.3 | 299.2.2 y 299.2.1 | 13 | 513 |
-| 299.1.3 | 299.1.1 y 299.1.0 | 5 | 53 |
-| 298.0.4 | 298.0.3 | 1 | 219 |
-| 297.0.5 | 297.0.4, 297.0.3 y de la 297.0.0 a la 297.0.2 | 49 | 476 |
-| 293.0.8 | 293.0.6 y de la 293.0.0 a la 293.0.5 | 9 | 59 |
-| 291.0.9 | 291.0.7 y de la 291.0.0 a la 291.0.6 | 4 | 36 |
-| 289.0.12 | 289.0.10 y de la 289.0.0 a la 289.0.9 | 14 | 66 |
-| 284.0.11 | 284.0.10 | 2 | 55 |
+| 299.2.3 | de la 299.2.0 a la 299.2.2 | 13 | 513 |
+| 299.1.3 | de la 299.1.0 a la 299.1.2 | 5 | 53 |
+| 298.0.4 | de la 298.0.0 a la 298.0.3 | 1 | 219 |
+| 297.0.5 | de la 297.0.0 a la 297.0.4 | 49 | 476 |
+| 293.0.8 | de la 293.0.0 a la 293.0.7 | 9 | 59 |
+| 291.0.9 | de la 291.0.0 a la 291.0.8 | 4 | 36 |
+| 289.0.12 | de la 289.0.0 a la 289.0.11 | 14 | 66 |
+| 284.0.11 | de la 284.0.0 a la 284.0.10 | 2 | 55 |
 
 En conjunto resuelven 99 de los 180 servidores del hub que respondían y 1.548 de 2.010 jugadores (77 %) en esa instantánea. Es un recuento de las versiones de motor solicitadas, no una afirmación de que esos servidores sean jugables. Las versiones más grandes que aún no se han portado son la 270.1.12 y la 270.1.11 (16 servidores, 211 jugadores) y la 278.0.8 (2 servidores, 69 jugadores); sus patches requieren resolver conflictos a mano. [Detalles](docs/compatibility.md).
 
@@ -79,7 +79,7 @@ Esto difiere del launcher oficial; léelo antes de iniciar sesión con una cuent
 - Joystick, zoom con pellizco y gestos de rotación de la cámara, modo de pantalla completa.
 - [Adaptación opcional del chat, los menús, el lobby, el editor de personajes, Late Join y la guía](docs/mobile-ui.md).
 - Ajuste de escala, ocultación del joystick y un panel de FPS/CPU/memoria mediante el botón **UI**.
-- Un joystick que se puede mover (mantén un dedo sobre él unos 0,6 s hasta que se vuelva dorado y luego arrástralo) y un botón **UI** arrastrable, con un botón de restablecimiento en los ajustes de pantalla, en los servidores con el motor 299.2.2 o 299.2.3. Véase [Instalación y controles](docs/es/install.md).
+- Un joystick que se puede mover (mantén un dedo sobre él unos 0,6 s hasta que se vuelva dorado y luego arrástralo) y un botón **UI** arrastrable, con un botón de restablecimiento en los ajustes de pantalla, en los servidores con el motor 299.2.2 (ejecutado con la 299.2.3) o 299.2.3 (aún no confirmado en un teléfono con la 299.2.3). Véase [Instalación y controles](docs/es/install.md).
 - Juegos OpenDream (BYOND): modo de ventana única con paneles movibles y minimizables, un host WebView para páginas HTML/tgui, el teclado solo al tocar un campo de texto y un joystick que pulsa las teclas de flecha. [Jugar a juegos OpenDream](docs/es/opendream.md).
 - Un diálogo "Share logs" (Compartir registros) que lista lo que se incluye antes de crear el zip: [qué contiene el zip](docs/es/share-logs.md).
 
