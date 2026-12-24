@@ -7,7 +7,7 @@ Android backend when the APK host published its bridge, and falls back to the he
 import os, pathlib, shutil, subprocess, sys
 
 here = pathlib.Path(__file__).resolve().parent
-# Pristine RobustToolbox 299.2.2 Robust.Client.WebView sources (set ROBUST_WEBVIEW_SRC).
+# Pristine Robust.Client.WebView sources of the engine version being built (set ROBUST_WEBVIEW_SRC).
 pristine = pathlib.Path(os.environ['ROBUST_WEBVIEW_SRC'])
 out = here / 'src'
 if out.exists():

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds the unsigned Android Robust.Client.WebView module for one engine version, from the same patched engine
 # sources the engine package is built from. Signing is a separate, external step (tools/package-module.py).
-# Usage: scripts/build-webview-module.sh <engine-version> <output-dir>   e.g. 299.2.2 out/module
+# Usage: scripts/build-webview-module.sh <engine-version> <output-dir>   e.g. 299.2.3 out/module
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version="${1:?engine version}"
 out="$(realpath -m "${2:?output dir}")"
-# prepare-engine-version.py applies the single-window shim by default for the versions that have one (299.2.2), so the
+# prepare-engine-version.py applies the single-window shim by default for the versions that have one, so the
 # module is built against the same engine tree that is shipped.
 python3 scripts/prepare-engine-version.py "$version"
 src="$(pwd)/engine/versions/$version"
