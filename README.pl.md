@@ -13,9 +13,9 @@ Nieoficjalny port Space Station 14 na Androida, oparty na **oryginalnych SS14.La
 
 **Opiekun:** [jknpj](https://github.com/jknpj). **Pierwotny autor:** [CibargStar](https://github.com/CibargStar), który napisał port do wersji 0.12.0-dev; początkowa adaptacja mobilna pochodzi od SolomonNumb1 i Ixee24 (zob. [patches/README.md](patches/README.md) i [licencje](#licencje)). Ten fork aktualizuje obsługiwane silniki, zastępuje klucze podpisu własnymi i buduje APK w trybie Release. Nie ma żadnych powiązań ze Space Wizards.
 
-**Eksperymentalna alfa.** Celem jest łączenie się z dowolnym serwerem. Obecnie obsługiwanych jest 11 wersji silnika; obsługa wszystkich forków i pełna runda gry nie zostały zweryfikowane. Raporty od testerów są mile widziane (zob. [Wypróbuj](#wypróbuj-potrzebni-testerzy)). [Zgodność](docs/compatibility.md) · [Wyniki weryfikacji](docs/current-validation.md) (po angielsku).
+**Eksperymentalna alfa.** Celem jest łączenie się z dowolnym serwerem. Obecnie obsługiwanych jest 9 wersji silnika; obsługa wszystkich forków i pełna runda gry nie zostały zweryfikowane. Raporty od testerów są mile widziane (zob. [Wypróbuj](#wypróbuj-potrzebni-testerzy)). [Zgodność](docs/compatibility.md) · [Wyniki weryfikacji](docs/current-validation.md) (po angielsku).
 
-**Nowość w 0.14.0: gry na OpenDream.** Można teraz grać w gry BYOND działające na serwerach [OpenDream](https://github.com/OpenDreamProject/OpenDream) (np. vgstation13). Potrzebny jest telefon z ARM64, aplikacja w wersji 0.14.0 lub nowszej i silnik 299.2.2; działa to najlepiej na serwerach, które mają pewne zmiany klienta OpenDream, których nie ma jeszcze w upstreamie. [Gry na OpenDream](docs/pl/opendream.md). Na każdym serwerze z silnikiem 299.2.2 (także na serwerach SS14) drążek i przycisk **UI** można też przesuwać; inne silniki jeszcze tego nie mają. Udostępnianie logów jest jaśniejsze ([co zawiera archiwum](docs/pl/share-logs.md)). Co dalej, opisuje [ROADMAP](ROADMAP.md) (po angielsku).
+**Nowość w 0.14.0: gry na OpenDream.** Można teraz grać w gry BYOND działające na serwerach [OpenDream](https://github.com/OpenDreamProject/OpenDream) (np. vgstation13). Potrzebny jest telefon z ARM64, aplikacja w wersji 0.14.0 lub nowszej i silnik 299.2.3; działa to najlepiej na serwerach, które mają pewne zmiany klienta OpenDream, których nie ma jeszcze w upstreamie. [Gry na OpenDream](docs/pl/opendream.md). Na każdym serwerze z silnikiem 299.2.3 (także na serwerach SS14) drążek i przycisk **UI** można też przesuwać; inne silniki jeszcze tego nie mają. Udostępnianie logów jest jaśniejsze ([co zawiera archiwum](docs/pl/share-logs.md)). Co dalej, opisuje [ROADMAP](ROADMAP.md) (po angielsku).
 
 ## Wypróbuj (potrzebni testerzy)
 
@@ -26,7 +26,7 @@ To jest **wersja przedpremierowa** i potrzebuje testerów.
 
 Czego się spodziewać: pierwsze połączenie pobiera silnik dla danego serwera, a potem jego zawartość, co może chwilę potrwać (serwery oparte na zawartości Goob są duże). Kolejne połączenia korzystają z już pobranych plików.
 
-Znany problem: na niektórych GPU Mali niektóre niestandardowe shadery mogą być renderowane w uproszczonej formie. Shader, który się nie kompiluje, nie zatrzymuje już gry: silnik próbuje jeszcze raz, a jeśli się nie uda, rysuje go jako zwykły sprite. Ta poprawka jest we wszystkich 11 silnikach.
+Znany problem: na niektórych GPU Mali niektóre niestandardowe shadery mogą być renderowane w uproszczonej formie. Shader, który się nie kompiluje, nie zatrzymuje już gry: silnik próbuje jeszcze raz, a jeśli się nie uda, rysuje go jako zwykły sprite. Ta poprawka jest we wszystkich 9 silnikach.
 
 Aby opisać, jak poszło, otwórz [raport o urządzeniu](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (można pisać po portugalsku). Aby dołączyć log, otwórz w aplikacji „Opcje” i użyj „Otwórz folder dzienników”: pojawi się okno "Share logs" (po angielsku; „Udostępnij logi”) z listą opcjonalnych dodatków, potem powstanie archiwum i otworzy się menu udostępniania ([co zawiera archiwum](docs/pl/share-logs.md)). **Archiwum zawsze zawiera nazwę Twojego konta SS14 i adresy serwerów (bez hasła), a issues są publiczne**, więc dołączaj je tylko wtedy, gdy Ci to odpowiada. Pokrycie silników i ograniczenia: [Zgodność](docs/compatibility.md) (po angielsku).
 
@@ -42,25 +42,23 @@ Sprawdź podpis przed instalacją: `apksigner verify --print-certs` musi pokaza�
 
 ## Obsługiwane wersje silnika
 
-Serwery i gracze pochodzą z jednej migawki huba (23 grudnia 2026, 00:13 UTC), po rozwiązaniu oficjalnych przekierowań; liczba graczy stale się zmienia.
+Serwery i gracze pochodzą z jednej migawki huba (23 grudnia 2026, 00:13 UTC), po rozwiązaniu oficjalnych przekierowań; liczba graczy stale się zmienia. Wymienione są poprawione wydania z 24 grudnia 2026; liczby pochodzą z tej migawki i są zgrupowane według poprawionego wydania, na które każda wcześniejsza wersja jest teraz przekierowywana.
 
-| Silnik | Dlaczego | Serwerów | Graczy |
+| Silnik | Zastępuje | Serwerów | Graczy |
 | --- | --- | --- | --- |
-| 299.3.0 | Najnowsza wersja bez oznaczenia insecure | 2 | 71 |
-| 299.2.2 | Przedostatnia pod względem nowości | 10 | 471 |
-| 299.2.1 | Poprzednie wydanie poprawkowe | 3 | 42 |
-| 299.1.1 | Cel oficjalnego przekierowania z 299.1.0 | 5 | 53 |
-| 298.0.3 | Obejmuje najludniejszy pojedynczy serwer | 1 | 219 |
-| 297.0.4 | Szeroko używane wydanie 297 | 15 | 295 |
-| 297.0.3 | Cel oficjalnych przekierowań od 297.0.0 do 297.0.2 | 34 | 181 |
-| 293.0.6 | Cel oficjalnych przekierowań od 293.0.0 do 293.0.5 | 9 | 59 |
-| 291.0.7 | Cel oficjalnych przekierowań od 291.0.0 do 291.0.6 | 4 | 36 |
-| 289.0.10 | Cel oficjalnych przekierowań od 289.0.0 do 289.0.9 | 14 | 66 |
-| 284.0.10 | Używany przez ludny serwer | 2 | 55 |
+| 299.3.1 | 299.3.0 | 2 | 71 |
+| 299.2.3 | 299.2.2, 299.2.1 | 13 | 513 |
+| 299.1.3 | 299.1.1 i 299.1.0 | 5 | 53 |
+| 298.0.4 | 298.0.3 | 1 | 219 |
+| 297.0.5 | 297.0.4, 297.0.3 i od 297.0.0 do 297.0.2 | 49 | 476 |
+| 293.0.8 | 293.0.6 i od 293.0.0 do 293.0.5 | 9 | 59 |
+| 291.0.9 | 291.0.7 i od 291.0.0 do 291.0.6 | 4 | 36 |
+| 289.0.12 | 289.0.10 i od 289.0.0 do 289.0.9 | 14 | 66 |
+| 284.0.11 | 284.0.10 | 2 | 55 |
 
 Razem te wersje obejmują 99 ze 180 odpowiadających serwerów huba i 1 548 z 2 010 graczy (77%) w tej migawce. To zliczenie żądanych wersji silnika, a nie twierdzenie, że na tych serwerach da się grać. Największe jeszcze nieprzeniesione wersje to 270.1.12 i 270.1.11 (16 serwerów, 211 graczy) oraz 278.0.8 (2 serwery, 69 graczy); ich łatki wymagają ręcznego rozwiązania konfliktów. [Szczegóły](docs/compatibility.md) (po angielsku).
 
-**Serwery na wycofanych buildach są obsługiwane przez oficjalne przekierowanie.** Space Wizards oznaczają 293.0.0–293.0.5 jako `insecure` i przekierowują je na 293.0.6, więc serwer, który nadal zgłasza jedną z tych wersji (na przykład 293.0.4), dostaje silnik 293.0.6, tak jak w oficjalnym launcherze. Same wycofane pliki binarne nigdy nie są budowane ani publikowane, a launcher nadal sprawdza cel względem oficjalnego manifestu ([unieważnienie](docs/updates.md#revocation), po angielsku). To samo dotyczy 289.0.0–289.0.9 (na 289.0.10), 291.0.0–291.0.6 (na 291.0.7), 297.0.0–297.0.2 (na 297.0.3) i 299.1.0 (na 299.1.1). Zakłada się, że serwer jest zgodny z naprawionym buildem, tak samo działa oficjalny launcher. To, czy dany serwer działa, zależy od jego wersji silnika i zawartości; zob. [zgodność](docs/compatibility.md) (po angielsku).
+**Serwery na wycofanych buildach są obsługiwane przez oficjalne przekierowanie.** 24 grudnia 2026 Space Wizards oznaczyli poprzednie wydanie poprawkowe każdej linii jako `insecure` (poprawka bezpieczeństwa) i przekierowali je na poprawione wydanie, więc serwer zgłaszający wycofaną wersję (na przykład 299.2.3, 299.3.0 lub 297.0.4) dostaje poprawiony silnik (299.2.3, 299.3.1 lub 297.0.5), tak jak w oficjalnym launcherze. Wycofane pliki binarne nie są już oferowane, a launcher nadal sprawdza cel względem oficjalnego manifestu ([unieważnienie](docs/updates.md#revocation), po angielsku). Zakłada się, że serwer jest zgodny z naprawionym buildem; tak samo działa oficjalny launcher. To, czy dany serwer działa, zależy od jego wersji silnika i zawartości; zob. [zgodność](docs/compatibility.md) (po angielsku).
 
 ## Model zaufania
 
@@ -81,7 +79,7 @@ Różni się to od oficjalnego launchera; przeczytaj to, zanim zalogujesz się g
 - Drążek, gesty powiększania szczypnięciem i obracania kamery, tryb pełnoekranowy.
 - Opcjonalna [adaptacja czatu, menu, lobby, edytora postaci, Late Join i poradnika](docs/mobile-ui.md) (po angielsku).
 - Ustawienie skali, ukrywanie drążka i panel FPS/CPU/pamięci pod przyciskiem **UI**.
-- Drążek, który można przesuwać (przytrzymaj na nim palec ok. 0,6 s, aż zmieni kolor na złoty, potem przeciągnij), i przeciągany przycisk **UI** z przyciskiem resetu w ustawieniach ekranu — na serwerach z silnikiem 299.2.2. Zob. [Instalacja i sterowanie](docs/pl/install.md).
+- Drążek, który można przesuwać (przytrzymaj na nim palec ok. 0,6 s, aż zmieni kolor na złoty, potem przeciągnij), i przeciągany przycisk **UI** z przyciskiem resetu w ustawieniach ekranu — na serwerach z silnikiem 299.2.3. Zob. [Instalacja i sterowanie](docs/pl/install.md).
 - Gry OpenDream (BYOND): tryb jednego okna z przesuwanymi, minimalizowanymi panelami, host WebView dla stron HTML/tgui, klawiatura tylko po dotknięciu pola tekstowego i drążek naciskający strzałki. [Gry na OpenDream](docs/pl/opendream.md).
 - Okno "Share logs" (po angielsku), które przed zbudowaniem archiwum pokazuje, co do niego trafi: [co zawiera archiwum](docs/pl/share-logs.md).
 

@@ -8,8 +8,8 @@ Since 0.14.0 the app can join BYOND games that run on [OpenDream](https://github
 
 - **App 0.14.0 or later.** Older apps stop with "This server requires additional functionality that is not yet supported on your current platform".
 - **An ARM64 phone.** The web page module is built for ARM64 only, so x86-64 builds (emulators) cannot join OpenDream games.
-- **A server on engine 299.2.2**, which is the engine OpenDream pins. The app downloads it automatically. [Supported engines](compatibility.md).
-- Internet access. The first connection downloads engine 299.2.2, then the web view module, then the game content. This can take a while.
+- **A server on engine 299.2.3**, which is the engine OpenDream pins. The app downloads it automatically. [Supported engines](compatibility.md).
+- Internet access. The first connection downloads engine 299.2.3, then the web view module, then the game content. This can take a while.
 
 ## How to play
 
@@ -44,6 +44,6 @@ If a window behaves oddly on your server, ask its staff whether the server has t
 
 ## Known limits
 
-- Only engine 299.2.2 and only ARM64 (see above). Servers on other engines show the usual "not available" message or work without web pages.
+- Only engine 299.2.3 and only ARM64 (see above). Servers on other engines show the usual "not available" message or work without web pages.
 - Everything in an OpenDream game depends on the server's code. Report problems with a [device report](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) or a [bug report](https://github.com/jknpj/SS14-Android/issues/new/choose), and read [Share logs](share-logs.md) before attaching a log.
-- The movable joystick and UI button of 0.14.0 are in engine 299.2.2, so they work on every server that uses it, SS14 servers included; see [Installation and controls](install.md).
+- The movable joystick and UI button of 0.14.0 are in engine 299.2.3, so they work on every server that uses it, SS14 servers included; see [Installation and controls](install.md).

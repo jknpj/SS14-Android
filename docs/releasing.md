@@ -71,8 +71,9 @@ Then run the static verification of everything that will be published:
 ```bash
 python3 scripts/verify-release.py --apk signed.apk --engines artifacts/release-engines \
   --catalog engines.json --official official-manifest.json \
-  --allow-version 297.0.3 --allow-version 297.0.4 --allow-version 298.0.3 \
-  --allow-version 299.2.2 --allow-version 299.3.0
+  --allow-version 284.0.11 --allow-version 289.0.12 --allow-version 291.0.9 \
+  --allow-version 293.0.8 --allow-version 297.0.5 --allow-version 298.0.4 \
+  --allow-version 299.1.3 --allow-version 299.2.3 --allow-version 299.3.1
 ```
 
 The SHA-256 of the DER certificate must match `updates/apk-certificate-sha256.txt`. The script also checks `debuggable` is absent, the package ID, the pinned engine key and update URLs, that no engine is bundled and that no old-maintainer string or key appears in any file or assembly. `zipalign -P 16` does not fix the ELF alignment of dependencies.

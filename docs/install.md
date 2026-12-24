@@ -23,9 +23,9 @@ The launcher automatically checks for and downloads a new APK. Press **"Install 
 ## Controls
 
 - **Joystick:** available in the game; hidden in the lobby. Eight directions; on release or loss of focus the movement stops. Through **UI** you can change the scale and hide the joystick.
-- **Moving the joystick (0.14.0; servers on engine 299.2.2, SS14 included):** rest a finger on the joystick without steering for about 0.6 seconds, until it turns gold, then drag it where you want it and lift your finger. The place is kept. SS14 servers and OpenDream games each remember their own place.
-- **The UI button (0.14.0; engine 299.2.2):** a tap opens the display settings; dragging moves the button, and its place is kept. By default it is at the top centre on SS14 servers (where it has always been) and at the top left of the map in OpenDream games.
-- **Reset positions (engine 299.2.2):** the display settings (the **UI** button) have a **"Reset joystick and UI button positions"** button (in Portuguese, "Restaurar as posições do direcional e do botão UI") that puts both back to their default places.
+- **Moving the joystick (0.14.0; servers on engine 299.2.3, SS14 included):** rest a finger on the joystick without steering for about 0.6 seconds, until it turns gold, then drag it where you want it and lift your finger. The place is kept. SS14 servers and OpenDream games each remember their own place.
+- **The UI button (0.14.0; engine 299.2.3):** a tap opens the display settings; dragging moves the button, and its place is kept. By default it is at the top centre on SS14 servers (where it has always been) and at the top left of the map in OpenDream games.
+- **Reset positions (engine 299.2.3):** the display settings (the **UI** button) have a **"Reset joystick and UI button positions"** button (in Portuguese, "Restaurar as posições do direcional e do botão UI") that puts both back to their default places.
 - **Camera:** two fingers on the free game field: pinch to zoom 1–4×, twist to rotate. The joystick accounts for the rotation, item selection accounts for the camera position. The server's visibility area is preserved.
 - **Mobile interface:** the **"Mobile game interface"** checkbox in the launcher enables the [adaptation of the chat, menus, lobby, character editor and guidebook](mobile-ui.md). Turning it off restores the server's original UI the next time the game starts.
 - **Full screen:** the system bars are hidden; after a swipe from the edge Android may show them temporarily.

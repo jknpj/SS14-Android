@@ -10,9 +10,9 @@ Um port **não oficial** de Space Station 14 para Android, baseado no **SS14.Lau
 
 **Mantenedor:** [jknpj](https://github.com/jknpj). **Autor original:** [CibargStar](https://github.com/CibargStar), que escreveu o port até a versão 0.12.0-dev; a adaptação móvel inicial é de SolomonNumb1 e Ixee24 (veja [patches/README.md](patches/README.md)). Este fork atualiza os motores suportados, troca as chaves de assinatura pelas suas próprias e compila o APK em modo Release. Não tem nenhuma ligação com a Space Wizards.
 
-**Alfa experimental.** O objetivo é conectar em qualquer servidor. Hoje há 11 versões de motor suportadas; o suporte a todos os forks e uma rodada completa de jogo não foram verificados. Relatos de testadores são bem-vindos (veja [Teste](#teste-procuramos-testadores)). [Compatibilidade](docs/compatibility.md) (em inglês).
+**Alfa experimental.** O objetivo é conectar em qualquer servidor. Hoje há 9 versões de motor suportadas; o suporte a todos os forks e uma rodada completa de jogo não foram verificados. Relatos de testadores são bem-vindos (veja [Teste](#teste-procuramos-testadores)). [Compatibilidade](docs/compatibility.md) (em inglês).
 
-**Novo na 0.14.0: jogos OpenDream.** Agora dá para jogar jogos BYOND que rodam em servidores [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como o vgstation13). É preciso um celular ARM64, o app 0.14.0 ou mais novo e o motor 299.2.2, e funciona melhor em servidores que tenham algumas mudanças de cliente do OpenDream que ainda não estão no OpenDream oficial. [Jogando jogos OpenDream](docs/pt-BR/opendream.md). Em qualquer servidor que rode o motor 299.2.2 (inclusive servidores SS14) o joystick e o botão **UI** também podem ser movidos; os outros motores ainda não têm isso. O compartilhamento de logs ficou mais claro ([o que vai no zip](docs/pt-BR/share-logs.md)). Veja o [ROADMAP](ROADMAP.md) (em inglês) para o que vem a seguir.
+**Novo na 0.14.0: jogos OpenDream.** Agora dá para jogar jogos BYOND que rodam em servidores [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como o vgstation13). É preciso um celular ARM64, o app 0.14.0 ou mais novo e o motor 299.2.3, e funciona melhor em servidores que tenham algumas mudanças de cliente do OpenDream que ainda não estão no OpenDream oficial. [Jogando jogos OpenDream](docs/pt-BR/opendream.md). Em qualquer servidor que rode o motor 299.2.3 (inclusive servidores SS14) o joystick e o botão **UI** também podem ser movidos; os outros motores ainda não têm isso. O compartilhamento de logs ficou mais claro ([o que vai no zip](docs/pt-BR/share-logs.md)). Veja o [ROADMAP](ROADMAP.md) (em inglês) para o que vem a seguir.
 
 ## Teste (procuramos testadores)
 
@@ -23,7 +23,7 @@ Esta é uma **pré-versão** e precisa de testadores.
 
 O que esperar: a primeira conexão baixa o motor do servidor e depois o conteúdo dele, o que pode demorar (servidores baseados em conteúdo Goob são grandes). As conexões seguintes reaproveitam o que já foi baixado.
 
-Problema conhecido: em algumas GPUs Mali, alguns shaders personalizados podem aparecer de forma simples. Um shader que não compila não encerra mais o jogo: o motor tenta de novo uma vez e, se falhar, desenha o shader como um sprite simples. Essa correção está nos 11 motores.
+Problema conhecido: em algumas GPUs Mali, alguns shaders personalizados podem aparecer de forma simples. Um shader que não compila não encerra mais o jogo: o motor tenta de novo uma vez e, se falhar, desenha o shader como um sprite simples. Essa correção está nos 9 motores.
 
 Para contar como foi, abra um [relatório de dispositivo](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (pode escrever em português). Para anexar um log, abra Opções no app e use "Abrir pasta de log": abre uma janela "Compartilhar logs" que mostra os extras opcionais, monta um zip e abre o menu de compartilhamento ([o que vai no zip](docs/pt-BR/share-logs.md)). **O zip sempre contém o nome da sua conta do SS14 e os endereços dos servidores (sem senha), e as issues são públicas**; só anexe se estiver tudo bem para você. Se preferir, diga na issue que pode enviar o log em particular.
 

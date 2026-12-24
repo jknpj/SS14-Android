@@ -13,9 +13,9 @@ Un portage Android **non officiel** de Space Station 14 reposant sur le **SS14.L
 
 **Mainteneur :** [jknpj](https://github.com/jknpj). **Auteur original :** [CibargStar](https://github.com/CibargStar), qui a écrit le portage jusqu'à la 0.12.0-dev ; l'adaptation mobile initiale est de SolomonNumb1 et Ixee24 (voir [patches/README.md](patches/README.md) et les [licences](#licences)). Ce fork met à jour les moteurs pris en charge, remplace les clés de signature par les siennes et compile l'APK en mode Release. Il n'a aucun lien avec Space Wizards.
 
-**Alpha expérimentale.** L'objectif est de se connecter à n'importe quel serveur. 11 versions de moteur sont actuellement prises en charge ; la prise en charge de tous les forks et une partie complète n'ont pas été vérifiées. Les retours des testeurs sont les bienvenus (voir [Essayer, testeurs recherchés](#essayer-testeurs-recherchés)). [Compatibilité](docs/compatibility.md) · [Résultats de validation](docs/current-validation.md).
+**Alpha expérimentale.** L'objectif est de se connecter à n'importe quel serveur. 9 versions de moteur sont actuellement prises en charge ; la prise en charge de tous les forks et une partie complète n'ont pas été vérifiées. Les retours des testeurs sont les bienvenus (voir [Essayer, testeurs recherchés](#essayer-testeurs-recherchés)). [Compatibilité](docs/compatibility.md) · [Résultats de validation](docs/current-validation.md).
 
-**Nouveau dans la 0.14.0 : les jeux OpenDream.** Vous pouvez désormais jouer à des jeux BYOND qui tournent sur des serveurs [OpenDream](https://github.com/OpenDreamProject/OpenDream) (comme vgstation13). Il faut un téléphone ARM64, l'application 0.14.0 ou plus récente et le moteur 299.2.2 ; cela fonctionne mieux sur les serveurs qui embarquent certaines modifications du client OpenDream qui ne sont pas encore dans upstream. [Jouer aux jeux OpenDream](docs/fr/opendream.md). Sur tout serveur qui utilise le moteur 299.2.2 (serveurs SS14 compris), le joystick et le bouton **UI** peuvent aussi être déplacés ; les autres moteurs n'ont pas encore cette fonction. Le partage des journaux est plus clair ([contenu du zip](docs/fr/share-logs.md)). Voir la [ROADMAP](ROADMAP.md) pour la suite.
+**Nouveau dans la 0.14.0 : les jeux OpenDream.** Vous pouvez désormais jouer à des jeux BYOND qui tournent sur des serveurs [OpenDream](https://github.com/OpenDreamProject/OpenDream) (comme vgstation13). Il faut un téléphone ARM64, l'application 0.14.0 ou plus récente et le moteur 299.2.3 ; cela fonctionne mieux sur les serveurs qui embarquent certaines modifications du client OpenDream qui ne sont pas encore dans upstream. [Jouer aux jeux OpenDream](docs/fr/opendream.md). Sur tout serveur qui utilise le moteur 299.2.3 (serveurs SS14 compris), le joystick et le bouton **UI** peuvent aussi être déplacés ; les autres moteurs n'ont pas encore cette fonction. Le partage des journaux est plus clair ([contenu du zip](docs/fr/share-logs.md)). Voir la [ROADMAP](ROADMAP.md) pour la suite.
 
 ## Essayer, testeurs recherchés
 
@@ -26,7 +26,7 @@ Ceci est une **préversion** et elle a besoin de testeurs.
 
 À quoi s'attendre : la première connexion télécharge le moteur de ce serveur puis son contenu, ce qui peut prendre du temps (les serveurs basés sur le contenu de Goob sont volumineux). Les connexions suivantes réutilisent ces téléchargements.
 
-Problème connu : sur certains GPU Mali, certains shaders personnalisés peuvent s'afficher de façon simplifiée. Un shader qui ne compile pas n'arrête plus le jeu : le moteur le réessaie une fois, sinon il le dessine comme un simple sprite. Ce correctif est présent dans les 11 moteurs.
+Problème connu : sur certains GPU Mali, certains shaders personnalisés peuvent s'afficher de façon simplifiée. Un shader qui ne compile pas n'arrête plus le jeu : le moteur le réessaie une fois, sinon il le dessine comme un simple sprite. Ce correctif est présent dans les 9 moteurs.
 
 Pour raconter comment cela s'est passé, ouvrez un [rapport d'appareil](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (le portugais est bienvenu). Pour joindre un journal, ouvrez Options dans l'application et utilisez « Ouvrir l'historique d'activité (log directory) » : cela ouvre une boîte de dialogue « Share logs » (Partager les journaux) qui liste les extras facultatifs, construit un zip et ouvre la feuille de partage ([contenu du zip](docs/fr/share-logs.md)). **Le zip contient toujours le nom de votre compte SS14 et les adresses des serveurs (pas de mot de passe), et les issues sont publiques** ; ne le joignez que si cela vous convient. Couverture des moteurs et limites : [Compatibilité](docs/compatibility.md).
 
@@ -42,25 +42,23 @@ Vérifiez la signature avant d'installer : `apksigner verify --print-certs` doit
 
 ## Versions de moteur prises en charge
 
-Les serveurs et les joueurs proviennent d'un instantané du hub (23 décembre 2026, 00:13 UTC), après résolution des redirections officielles ; le nombre de joueurs varie en permanence.
+Les serveurs et les joueurs proviennent d'un instantané du hub (23 décembre 2026, 00:13 UTC), après résolution des redirections officielles ; le nombre de joueurs varie en permanence. Les versions listées sont les correctifs du 24 décembre 2026 ; les chiffres viennent de cet instantané et sont regroupés par version corrigée vers laquelle chaque version antérieure est désormais redirigée.
 
-| Moteur | Raison | Serveurs | Joueurs |
+| Moteur | Remplace | Serveurs | Joueurs |
 | --- | --- | --- | --- |
-| 299.3.0 | Version la plus récente non marquée comme non sûre | 2 | 71 |
-| 299.2.2 | Avant-dernière version | 10 | 471 |
-| 299.2.1 | Version corrective précédente | 3 | 42 |
-| 299.1.1 | Cible de la redirection officielle depuis la 299.1.0 | 5 | 53 |
-| 298.0.3 | Inclut le serveur le plus peuplé à lui seul | 1 | 219 |
-| 297.0.4 | Version 297 très répandue | 15 | 295 |
-| 297.0.3 | Cible des redirections officielles de la 297.0.0 à la 297.0.2 | 34 | 181 |
-| 293.0.6 | Cible des redirections officielles de la 293.0.0 à la 293.0.5 | 9 | 59 |
-| 291.0.7 | Cible des redirections officielles de la 291.0.0 à la 291.0.6 | 4 | 36 |
-| 289.0.10 | Cible des redirections officielles de la 289.0.0 à la 289.0.9 | 14 | 66 |
-| 284.0.10 | Utilisée par un serveur fréquenté | 2 | 55 |
+| 299.3.1 | 299.3.0 | 2 | 71 |
+| 299.2.3 | 299.2.2 et 299.2.1 | 13 | 513 |
+| 299.1.3 | 299.1.1 et 299.1.0 | 5 | 53 |
+| 298.0.4 | 298.0.3 | 1 | 219 |
+| 297.0.5 | 297.0.4, 297.0.3 et de la 297.0.0 à la 297.0.2 | 49 | 476 |
+| 293.0.8 | 293.0.6 et de la 293.0.0 à la 293.0.5 | 9 | 59 |
+| 291.0.9 | 291.0.7 et de la 291.0.0 à la 291.0.6 | 4 | 36 |
+| 289.0.12 | 289.0.10 et de la 289.0.0 à la 289.0.9 | 14 | 66 |
+| 284.0.11 | 284.0.10 | 2 | 55 |
 
 Ensemble, elles couvrent 99 des 180 serveurs du hub qui répondaient et 1 548 des 2 010 joueurs (77 %) dans cet instantané. Il s'agit d'un décompte des versions de moteur demandées, pas d'une affirmation que ces serveurs sont jouables. Les plus grosses versions pas encore portées sont la 270.1.12 et la 270.1.11 (16 serveurs, 211 joueurs) et la 278.0.8 (2 serveurs, 69 joueurs) ; leurs patches nécessitent une résolution manuelle des conflits. [Détails](docs/compatibility.md).
 
-**Les serveurs sur des builds révoquées sont servis par la redirection officielle.** Space Wizards marque les versions 293.0.0 à 293.0.5 comme `insecure` et les redirige vers la 293.0.6 ; un serveur qui annonce encore l'une d'elles (par exemple la 293.0.4) reçoit donc le moteur 293.0.6, comme dans le launcher officiel. Les binaires révoqués eux-mêmes ne sont jamais compilés ni publiés, et le launcher vérifie toujours la cible auprès du manifeste officiel ([révocation](docs/updates.md#revocation)). Il en va de même pour 289.0.0 à 289.0.9 (vers la 289.0.10), 291.0.0 à 291.0.6 (vers la 291.0.7), 297.0.0 à 297.0.2 (vers la 297.0.3) et 299.1.0 (vers la 299.1.1). Cela suppose que le serveur soit compatible avec la build corrigée, ce qui est le comportement officiel. Le bon fonctionnement d'un serveur donné dépend de sa version de moteur et de son contenu ; voir la [compatibilité](docs/compatibility.md).
+**Les serveurs sur des builds révoquées sont servis par la redirection officielle.** Le 24 décembre 2026, Space Wizards a marqué la version corrective précédente de chaque lignée comme `insecure` (un correctif de sécurité) et l'a redirigée vers la version corrective, de sorte qu'un serveur qui annonce une version révoquée (par exemple la 299.2.3, la 299.3.0 ou la 297.0.4) reçoit le moteur corrigé (la 299.2.3, la 299.3.1 ou la 297.0.5), comme dans le launcher officiel. Les binaires révoqués ne sont plus proposés, et le launcher vérifie toujours la cible auprès du manifeste officiel ([révocation](docs/updates.md#revocation)). Cela suppose que le serveur soit compatible avec la build corrigée, ce qui est le comportement officiel. Le bon fonctionnement d'un serveur donné dépend de sa version de moteur et de son contenu ; voir la [compatibilité](docs/compatibility.md).
 
 ## Modèle de confiance
 
@@ -81,7 +79,7 @@ Ceci diffère du launcher officiel ; lisez-le avant de vous connecter avec un co
 - Joystick, zoom par pincement et gestes de rotation de la caméra, mode plein écran.
 - [Adaptation facultative du chat, des menus, du lobby, de l'éditeur de personnage, de Late Join et du guide](docs/mobile-ui.md).
 - Réglage de l'échelle, masquage du joystick et panneau FPS/CPU/mémoire via le bouton **UI**.
-- Un joystick déplaçable (posez un doigt dessus environ 0,6 s jusqu'à ce qu'il devienne doré, puis faites-le glisser) et un bouton **UI** déplaçable, avec un bouton de réinitialisation dans les réglages d'affichage, sur les serveurs qui utilisent le moteur 299.2.2. Voir [Installation et commandes](docs/fr/install.md).
+- Un joystick déplaçable (posez un doigt dessus environ 0,6 s jusqu'à ce qu'il devienne doré, puis faites-le glisser) et un bouton **UI** déplaçable, avec un bouton de réinitialisation dans les réglages d'affichage, sur les serveurs qui utilisent le moteur 299.2.3. Voir [Installation et commandes](docs/fr/install.md).
 - Jeux OpenDream (BYOND) : mode fenêtre unique avec des panneaux déplaçables et réductibles, un hôte WebView pour les pages HTML/tgui, le clavier uniquement quand vous touchez un champ de texte, et un joystick qui appuie sur les touches fléchées. [Jouer aux jeux OpenDream](docs/fr/opendream.md).
 - Une boîte de dialogue « Share logs » (Partager les journaux) qui liste ce qui est inclus avant la construction du zip : [contenu du zip](docs/fr/share-logs.md).
 

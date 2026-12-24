@@ -13,9 +13,9 @@ Un port **no oficial** de Space Station 14 para Android basado en el **SS14.Laun
 
 **Mantenedor:** [jknpj](https://github.com/jknpj). **Autor original:** [CibargStar](https://github.com/CibargStar), que escribió el port hasta la 0.12.0-dev; la adaptación móvil inicial es de SolomonNumb1 e Ixee24 (véase [patches/README.md](patches/README.md) y las [licencias](#licencias)). Este fork actualiza los motores compatibles, sustituye las claves de firma por las suyas y compila el APK en modo Release. No tiene ninguna relación con Space Wizards.
 
-**Alfa experimental.** El objetivo es conectarse a cualquier servidor. Actualmente se admiten 11 versiones de motor; no se ha verificado la compatibilidad con todos los forks ni una ronda completa de juego. Se agradecen los informes de los testers (véase [Pruébalo](#pruébalo-se-buscan-testers)). [Compatibilidad](docs/compatibility.md) · [Resultados de validación](docs/current-validation.md).
+**Alfa experimental.** El objetivo es conectarse a cualquier servidor. Actualmente se admiten 9 versiones de motor; no se ha verificado la compatibilidad con todos los forks ni una ronda completa de juego. Se agradecen los informes de los testers (véase [Pruébalo](#pruébalo-se-buscan-testers)). [Compatibilidad](docs/compatibility.md) · [Resultados de validación](docs/current-validation.md).
 
-**Novedad de la 0.14.0: juegos OpenDream.** Ahora puedes jugar a juegos de BYOND que se ejecutan en servidores [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como vgstation13). Hace falta un teléfono ARM64, la app 0.14.0 o posterior y el motor 299.2.2, y funciona mejor en servidores que incluyen algunos cambios del cliente de OpenDream que todavía no están en upstream. [Jugar a juegos OpenDream](docs/es/opendream.md). En cualquier servidor que use el motor 299.2.2 (incluidos los servidores de SS14) también se pueden mover el joystick y el botón **UI**; los demás motores aún no lo tienen. El envío de registros es más claro ([qué contiene el zip](docs/es/share-logs.md)). Consulta el [ROADMAP](ROADMAP.md) para ver lo que viene después.
+**Novedad de la 0.14.0: juegos OpenDream.** Ahora puedes jugar a juegos de BYOND que se ejecutan en servidores [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como vgstation13). Hace falta un teléfono ARM64, la app 0.14.0 o posterior y el motor 299.2.3, y funciona mejor en servidores que incluyen algunos cambios del cliente de OpenDream que todavía no están en upstream. [Jugar a juegos OpenDream](docs/es/opendream.md). En cualquier servidor que use el motor 299.2.3 (incluidos los servidores de SS14) también se pueden mover el joystick y el botón **UI**; los demás motores aún no lo tienen. El envío de registros es más claro ([qué contiene el zip](docs/es/share-logs.md)). Consulta el [ROADMAP](ROADMAP.md) para ver lo que viene después.
 
 ## Pruébalo: se buscan testers
 
@@ -26,7 +26,7 @@ Esta es una **versión preliminar** y necesita testers.
 
 Qué esperar: la primera conexión descarga el motor de ese servidor y después su contenido, lo que puede tardar (los servidores basados en contenido de Goob son grandes). Las conexiones posteriores reutilizan lo descargado.
 
-Problema conocido: en algunas GPU Mali, algunos shaders personalizados pueden mostrarse simplificados. Un shader que no compila ya no detiene el juego: el motor lo reintenta una vez y, si falla, lo dibuja como un sprite simple. Esta corrección está en los 11 motores.
+Problema conocido: en algunas GPU Mali, algunos shaders personalizados pueden mostrarse simplificados. Un shader que no compila ya no detiene el juego: el motor lo reintenta una vez y, si falla, lo dibuja como un sprite simple. Esta corrección está en los 9 motores.
 
 Para contar cómo te fue, abre un [informe de dispositivo](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (se aceptan informes en portugués). Para adjuntar un registro, abre Opciones en la app y usa "Abrir directorio de logs": se abre un diálogo "Share logs" (Compartir registros) que lista los extras opcionales, crea un zip y abre el menú de compartir ([qué contiene el zip](docs/es/share-logs.md)). **El zip siempre contiene el nombre de tu cuenta de SS14 y las direcciones de los servidores (sin contraseña), y las issues son públicas**, así que adjúntalo solo si te parece bien. Cobertura de motores y límites: [Compatibilidad](docs/compatibility.md).
 
@@ -42,25 +42,23 @@ Comprueba la firma antes de instalar: `apksigner verify --print-certs` debe most
 
 ## Versiones de motor compatibles
 
-Los servidores y jugadores proceden de una instantánea del hub (23 de diciembre de 2026, 00:13 UTC), tras resolver las redirecciones oficiales; el número de jugadores cambia constantemente.
+Los servidores y jugadores proceden de una instantánea del hub (23 de diciembre de 2026, 00:13 UTC), tras resolver las redirecciones oficiales; el número de jugadores cambia constantemente. Se listan las versiones corregidas del 24 de diciembre de 2026; las cifras proceden de esa instantánea y están agrupadas por la versión corregida a la que ahora se redirige cada versión anterior.
 
-| Motor | Motivo | Servidores | Jugadores |
+| Motor | Sustituye a | Servidores | Jugadores |
 | --- | --- | --- | --- |
-| 299.3.0 | Versión más reciente no marcada como insegura | 2 | 71 |
-| 299.2.2 | Penúltima versión | 10 | 471 |
-| 299.2.1 | Versión de parche anterior | 3 | 42 |
-| 299.1.1 | Destino de la redirección oficial desde la 299.1.0 | 5 | 53 |
-| 298.0.3 | Incluye el servidor individual con más jugadores | 1 | 219 |
-| 297.0.4 | Versión 297 muy utilizada | 15 | 295 |
-| 297.0.3 | Destino de las redirecciones oficiales de la 297.0.0 a la 297.0.2 | 34 | 181 |
-| 293.0.6 | Destino de las redirecciones oficiales de la 293.0.0 a la 293.0.5 | 9 | 59 |
-| 291.0.7 | Destino de las redirecciones oficiales de la 291.0.0 a la 291.0.6 | 4 | 36 |
-| 289.0.10 | Destino de las redirecciones oficiales de la 289.0.0 a la 289.0.9 | 14 | 66 |
-| 284.0.10 | Usada por un servidor con muchos jugadores | 2 | 55 |
+| 299.3.1 | 299.3.0 | 2 | 71 |
+| 299.2.3 | 299.2.2 y 299.2.1 | 13 | 513 |
+| 299.1.3 | 299.1.1 y 299.1.0 | 5 | 53 |
+| 298.0.4 | 298.0.3 | 1 | 219 |
+| 297.0.5 | 297.0.4, 297.0.3 y de la 297.0.0 a la 297.0.2 | 49 | 476 |
+| 293.0.8 | 293.0.6 y de la 293.0.0 a la 293.0.5 | 9 | 59 |
+| 291.0.9 | 291.0.7 y de la 291.0.0 a la 291.0.6 | 4 | 36 |
+| 289.0.12 | 289.0.10 y de la 289.0.0 a la 289.0.9 | 14 | 66 |
+| 284.0.11 | 284.0.10 | 2 | 55 |
 
 En conjunto resuelven 99 de los 180 servidores del hub que respondían y 1.548 de 2.010 jugadores (77 %) en esa instantánea. Es un recuento de las versiones de motor solicitadas, no una afirmación de que esos servidores sean jugables. Las versiones más grandes que aún no se han portado son la 270.1.12 y la 270.1.11 (16 servidores, 211 jugadores) y la 278.0.8 (2 servidores, 69 jugadores); sus patches requieren resolver conflictos a mano. [Detalles](docs/compatibility.md).
 
-**Los servidores con compilaciones revocadas se atienden mediante la redirección oficial.** Space Wizards marca las versiones 293.0.0 a 293.0.5 como `insecure` y las redirige a la 293.0.6, de modo que un servidor que aún informe de una de ellas (por ejemplo, la 293.0.4) recibe el motor 293.0.6, igual que en el launcher oficial. Los binarios revocados nunca se compilan ni se publican, y el launcher sigue comprobando el destino con el manifiesto oficial ([revocación](docs/updates.md#revocation)). Lo mismo se aplica a la 289.0.0 a 289.0.9 (a la 289.0.10), la 291.0.0 a 291.0.6 (a la 291.0.7), la 297.0.0 a 297.0.2 (a la 297.0.3) y la 299.1.0 (a la 299.1.1). Esto supone que el servidor es compatible con la compilación corregida, que es el comportamiento oficial. Que un servidor concreto funcione depende de su versión de motor y de su contenido; véase [compatibilidad](docs/compatibility.md).
+**Los servidores con compilaciones revocadas se atienden mediante la redirección oficial.** El 24 de diciembre de 2026 Space Wizards marcó la versión de parche anterior de cada línea como `insecure` (una corrección de seguridad) y la redirigió a la versión de parche corregida, de modo que un servidor que informe de una versión revocada (por ejemplo, la 299.2.3, la 299.3.0 o la 297.0.4) recibe el motor corregido (la 299.2.3, la 299.3.1 o la 297.0.5), igual que en el launcher oficial. Los binarios revocados ya no se ofrecen, y el launcher sigue comprobando el destino con el manifiesto oficial ([revocación](docs/updates.md#revocation)). Esto supone que el servidor es compatible con la compilación corregida, que es el comportamiento oficial. Que un servidor concreto funcione depende de su versión de motor y de su contenido; véase [compatibilidad](docs/compatibility.md).
 
 ## Modelo de confianza
 
@@ -81,7 +79,7 @@ Esto difiere del launcher oficial; léelo antes de iniciar sesión con una cuent
 - Joystick, zoom con pellizco y gestos de rotación de la cámara, modo de pantalla completa.
 - [Adaptación opcional del chat, los menús, el lobby, el editor de personajes, Late Join y la guía](docs/mobile-ui.md).
 - Ajuste de escala, ocultación del joystick y un panel de FPS/CPU/memoria mediante el botón **UI**.
-- Un joystick que se puede mover (mantén un dedo sobre él unos 0,6 s hasta que se vuelva dorado y luego arrástralo) y un botón **UI** arrastrable, con un botón de restablecimiento en los ajustes de pantalla, en los servidores con el motor 299.2.2. Véase [Instalación y controles](docs/es/install.md).
+- Un joystick que se puede mover (mantén un dedo sobre él unos 0,6 s hasta que se vuelva dorado y luego arrástralo) y un botón **UI** arrastrable, con un botón de restablecimiento en los ajustes de pantalla, en los servidores con el motor 299.2.3. Véase [Instalación y controles](docs/es/install.md).
 - Juegos OpenDream (BYOND): modo de ventana única con paneles movibles y minimizables, un host WebView para páginas HTML/tgui, el teclado solo al tocar un campo de texto y un joystick que pulsa las teclas de flecha. [Jugar a juegos OpenDream](docs/es/opendream.md).
 - Un diálogo "Share logs" (Compartir registros) que lista lo que se incluye antes de crear el zip: [qué contiene el zip](docs/es/share-logs.md).
 

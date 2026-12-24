@@ -13,9 +13,9 @@ An unofficial Android port of Space Station 14 based on the **original SS14.Laun
 
 **Maintainer:** [jknpj](https://github.com/jknpj). **Original author:** [CibargStar](https://github.com/CibargStar), who wrote the port up to 0.12.0-dev; the initial mobile adaptation is by SolomonNumb1 and Ixee24 (see [patches/README.md](patches/README.md) and the [licences](#licences)). This fork updates the supported engines, replaces the signing keys with its own, and builds the APK in Release mode. It has no affiliation with Space Wizards.
 
-**Experimental alpha.** The goal is to connect to any server. 11 engine versions are currently supported; support for all forks and a full game round have not been verified. Reports from testers are welcome (see [Try it](#try-it-testers-wanted)). [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
+**Experimental alpha.** The goal is to connect to any server. 9 engine versions are currently supported; support for all forks and a full game round have not been verified. Reports from testers are welcome (see [Try it](#try-it-testers-wanted)). [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
 
-**New in 0.14.0: OpenDream games.** You can now play BYOND games that run on [OpenDream](https://github.com/OpenDreamProject/OpenDream) servers (such as vgstation13). It needs an ARM64 phone, app 0.14.0 or later and engine 299.2.2, and it works best on servers that carry some OpenDream client changes that are not upstream yet. [Playing OpenDream games](docs/opendream.md). On any server that runs engine 299.2.2 (SS14 servers included) the joystick and the **UI** button can also be moved; other engines do not have this yet. The log sharing is clearer ([what is in the zip](docs/share-logs.md)). See the [ROADMAP](ROADMAP.md) for what is next.
+**New in 0.14.0: OpenDream games.** You can now play BYOND games that run on [OpenDream](https://github.com/OpenDreamProject/OpenDream) servers (such as vgstation13). It needs an ARM64 phone, app 0.14.0 or later and engine 299.2.3, and it works best on servers that carry some OpenDream client changes that are not upstream yet. [Playing OpenDream games](docs/opendream.md). On any server that runs engine 299.2.3 (SS14 servers included) the joystick and the **UI** button can also be moved; other engines do not have this yet. The log sharing is clearer ([what is in the zip](docs/share-logs.md)). See the [ROADMAP](ROADMAP.md) for what is next.
 
 ## Try it (testers wanted)
 
@@ -26,7 +26,7 @@ This is a **pre-release** and it needs testers.
 
 What to expect: the first connection downloads the engine for that server and then its content, which can take a while (servers based on Goob content are large). Later connections reuse them.
 
-Known issue: on some Mali GPUs, some custom shaders may render plainly. A shader that does not compile no longer stops the game: the engine retries it once and otherwise draws it as a plain sprite. This fix is in all 11 engines.
+Known issue: on some Mali GPUs, some custom shaders may render plainly. A shader that does not compile no longer stops the game: the engine retries it once and otherwise draws it as a plain sprite. This fix is in all 9 engines.
 
 To report how it went, open a [device report](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (Portuguese is welcome). To attach a log, open Options in the app and use "Open log directory": it opens a "Share logs" dialog that lists the optional extras, builds a zip and opens the share sheet ([what is in the zip](docs/share-logs.md)). **The zip always contains your SS14 account name and the server addresses (no password), and issues are public**, so attach it only if you are fine with that. Engine coverage and limits: [Compatibility](docs/compatibility.md).
 
@@ -42,25 +42,23 @@ Check the signature before installing: `apksigner verify --print-certs` must sho
 
 ## Supported engine versions
 
-Servers and players are from one hub snapshot (23 December 2026, 00:13 UTC), after resolving the official redirects; player counts change constantly.
+Servers and players are from one hub snapshot (23 December 2026, 00:13 UTC), after resolving the official redirects; player counts change constantly. The engines listed are the fixed point releases of 24 December 2026; the counts are from that snapshot, grouped by the fixed release that each earlier version now redirects to.
 
-| Engine | Why | Servers | Players |
+| Engine | Replaces | Servers | Players |
 | --- | --- | --- | --- |
-| 299.3.0 | Newest version not marked insecure | 2 | 71 |
-| 299.2.2 | Newest-but-one | 10 | 471 |
-| 299.2.1 | Previous patch release | 3 | 42 |
-| 299.1.1 | Target of the official redirect from 299.1.0 | 5 | 53 |
-| 298.0.3 | Includes the most populated single server | 1 | 219 |
-| 297.0.4 | Widely used 297 release | 15 | 295 |
-| 297.0.3 | Target of the official redirects 297.0.0 to 297.0.2 | 34 | 181 |
-| 293.0.6 | Target of the official redirects 293.0.0 to 293.0.5 | 9 | 59 |
-| 291.0.7 | Target of the official redirects 291.0.0 to 291.0.6 | 4 | 36 |
-| 289.0.10 | Target of the official redirects 289.0.0 to 289.0.9 | 14 | 66 |
-| 284.0.10 | Used by a populated server | 2 | 55 |
+| 299.3.1 | 299.3.0 | 2 | 71 |
+| 299.2.3 | 299.2.2, 299.2.1 | 13 | 513 |
+| 299.1.3 | 299.1.1 and 299.1.0 | 5 | 53 |
+| 298.0.4 | 298.0.3 | 1 | 219 |
+| 297.0.5 | 297.0.4, 297.0.3 and 297.0.0 to 297.0.2 | 49 | 476 |
+| 293.0.8 | 293.0.6 and 293.0.0 to 293.0.5 | 9 | 59 |
+| 291.0.9 | 291.0.7 and 291.0.0 to 291.0.6 | 4 | 36 |
+| 289.0.12 | 289.0.10 and 289.0.0 to 289.0.9 | 14 | 66 |
+| 284.0.11 | 284.0.10 | 2 | 55 |
 
 Together these resolve 99 of the 180 answering hub servers and 1,548 of 2,010 players (77%) in that snapshot. That is a count of requested engine versions, not a statement that those servers are playable. The biggest versions not ported yet are 270.1.12 and 270.1.11 (16 servers, 211 players) and 278.0.8 (2 servers, 69 players); their patches need manual conflict resolution. [Details](docs/compatibility.md).
 
-**Servers on revoked builds are served through the official redirect.** Space Wizards mark 293.0.0 to 293.0.5 `insecure` and redirect them to 293.0.6, so a server that still reports one of those versions (for example 293.0.4) gets the 293.0.6 engine, as it does in the official launcher. The revoked binaries themselves are never built or published, and the launcher still checks the target against the official manifest ([revocation](docs/updates.md#revocation)). The same applies to 289.0.0 to 289.0.9 (to 289.0.10), 291.0.0 to 291.0.6 (to 291.0.7), 297.0.0 to 297.0.2 (to 297.0.3) and 299.1.0 (to 299.1.1). This assumes the server is compatible with the repaired build, which is the official behaviour. Whether a given server works depends on its engine version and its content; see [compatibility](docs/compatibility.md).
+**Servers on revoked builds are served through the official redirect.** On 24 December 2026 Space Wizards marked the previous point release of each line `insecure` (a security fix) and redirected it to the fixed point release, so a server that reports a revoked version (for example 299.2.3, 299.3.0 or 297.0.4) gets the fixed engine (299.2.3, 299.3.1 or 297.0.5), as it does in the official launcher. The revoked binaries are no longer offered, and the launcher still checks the target against the official manifest ([revocation](docs/updates.md#revocation)). This assumes the server is compatible with the repaired build, which is the official behaviour. Whether a given server works depends on its engine version and its content; see [compatibility](docs/compatibility.md).
 
 ## Trust model
 
@@ -81,7 +79,7 @@ This differs from the official launcher; read it before signing in with a main a
 - Joystick, pinch-zoom and camera rotation gestures, full-screen mode.
 - Optional [adaptation of the chat, menus, lobby, character editor, Late Join and guidebook](docs/mobile-ui.md).
 - Scale setting, joystick hiding and an FPS/CPU/memory panel via the **UI** button.
-- A joystick you can move (rest a finger on it for about 0.6 s until it turns gold, then drag) and a draggable **UI** button, with a reset button in the display settings, on servers that run engine 299.2.2. See [Installation and controls](docs/install.md).
+- A joystick you can move (rest a finger on it for about 0.6 s until it turns gold, then drag) and a draggable **UI** button, with a reset button in the display settings, on servers that run engine 299.2.3. See [Installation and controls](docs/install.md).
 - OpenDream (BYOND) games: single-window mode with movable, minimisable panels, a WebView host for HTML/tgui pages, the keyboard only when you tap a text field, and a joystick that presses the arrow keys. [Playing OpenDream games](docs/opendream.md).
 - A "Share logs" dialog that lists what is included before the zip is built: [what is in the zip](docs/share-logs.md).
 
