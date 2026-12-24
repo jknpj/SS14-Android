@@ -205,8 +205,8 @@ if args.engines:
             client = archive.read('Robust.Client.dll')
             has_shim = (b'OsWindowPosCommand' in client and b'TextInputGate' in client
                         and 'ROBUST_ANDROID_SINGLE_WINDOW'.encode('utf-16-le') in client)
-            # The single-window shim belongs to 299.2.2 (the OpenDream engine) and to no other version.
-            shim_expected = metadata['version'] == '299.2.2' and not args.rollback
+            # The single-window shim belongs to the OpenDream engine: 299.2.2 and its security point release 299.2.3.
+            shim_expected = metadata['version'] in ('299.2.2', '299.2.3') and not args.rollback
             check(has_shim == shim_expected or (args.rollback and not has_shim),
                   f"{archive_path.name}: single-window shim {'present' if has_shim else 'absent'}"
                   f" ({'expected' if has_shim == shim_expected else 'UNEXPECTED'})")

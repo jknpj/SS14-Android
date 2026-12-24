@@ -33,7 +33,7 @@ patches = [root / 'patches/engine-versions' / (args.version + '.patch'),
            root / 'patches/engine-versions/264.0.15.patch']
 patches = [candidate for candidate in patches if candidate.exists()]
 # Single-window shim (Android virtual windows): a second patch on top of the Android one, for the exact versions
-# that have it (299.2.2, the OpenDream engine). It never replaces the Android patch and is not a candidate for it.
+# that have it (299.2.2, the OpenDream engine, and its security point release 299.2.3). It never replaces the Android patch and is not a candidate for it.
 # In the engine it only does something while an OpenDream game runs on Android (or when
 # ROBUST_ANDROID_SINGLE_WINDOW=always); an SS14 server keeps its behaviour.
 shim_patch = None
