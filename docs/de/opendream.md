@@ -8,7 +8,7 @@ Ab Version 0.14.0 kann die App BYOND-Spielen beitreten, die auf [OpenDream](http
 
 - **App-Version 0.14.0 oder neuer.** Ältere Versionen brechen mit der englischen Meldung „This server requires additional functionality that is not yet supported on your current platform“ ab (sinngemäß: Der Server benötigt zusätzliche Funktionen, die auf deiner Plattform noch nicht unterstützt werden).
 - **Ein ARM64-Handy.** Das Webseiten-Modul wird nur für ARM64 gebaut, daher können x86-64-Builds (Emulatoren) OpenDream-Spielen nicht beitreten.
-- **Einen Server mit Engine 299.2.2 (die Version, auf die OpenDream festgelegt ist).** Seit dem 24. Dezember führt die App ihn mit der korrigierten 299.2.3 aus, die denselben Ein-Fenster-Modus und ein neu gebautes Web-Ansicht-Modul hat; OpenDream auf 299.2.3 ist auf einem Handy noch nicht bestätigt. Die App lädt sie automatisch herunter. [Unterstützte Engines](../compatibility.md) (auf Englisch).
+- **Einen Server mit Engine 299.2.2 (die Version, auf die OpenDream festgelegt ist).** Seit dem 24. Dezember führt die App ihn mit der korrigierten 299.2.3 aus, die denselben Ein-Fenster-Modus und ein neu gebautes Web-Ansicht-Modul hat. Die App lädt sie automatisch herunter. [Unterstützte Engines](../compatibility.md) (auf Englisch).
 - Internetzugang. Beim ersten Verbinden werden die Engine 299.2.3, dann das Web-Ansicht-Modul und dann der Spielinhalt heruntergeladen. Das kann dauern.
 
 ## So spielst du

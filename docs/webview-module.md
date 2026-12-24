@@ -75,7 +75,12 @@ A `modules.json` in the `updates` branch, next to `engines.json`:
 - A new module build may keep the version key: the launcher records the
   installed package hash and reinstalls when the catalogue hash differs. Use a
   new file name per build.
-- The version key must exist in the official `modules.json`.
+- The module must be published under a key that the official `modules.json` lists. The launcher
+  merge ignores any other key without an error, so the module is never installed.
+- `288.1.0` is the single slot for the Android module. It serves whichever engine OpenDream
+  currently gets (now 299.2.3), so a new OpenDream engine needs a rebuilt module and a catalogue
+  update of that entry.
+- The module disables itself on any other engine than the one it was built for (see below).
 - Nothing here is published by the repository build; publishing is a
   separate, explicit step.
 

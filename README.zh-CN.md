@@ -15,7 +15,7 @@
 
 **实验性 Alpha。**目标是能够连接任何服务器。目前支持 9 个引擎版本；尚未验证对所有分支服务器的支持，也未验证完整的一局游戏。欢迎测试者反馈（参见[参与测试](#参与测试)）。[兼容性](docs/compatibility.md) · [验证结果](docs/current-validation.md)。
 
-**0.14.0 新增：OpenDream 游戏。**现在你可以玩运行在 [OpenDream](https://github.com/OpenDreamProject/OpenDream) 服务器上的 BYOND 游戏（例如 vgstation13）。需要 ARM64 手机、0.14.0 或更新版本的应用以及 299.2.2（应用用修复后的 299.2.3 运行它；OpenDream 在 299.2.3 上尚未在手机上得到确认） 引擎；在带有一些尚未进入上游的 OpenDream 客户端改动的服务器上效果最好。[玩 OpenDream 游戏](docs/zh-CN/opendream.md)。在任何运行 299.2.2（实际使用 299.2.3）或 299.2.3 引擎的服务器上（包括 SS14 服务器），摇杆和 **UI** 按钮也可以移动；其他引擎暂时还没有此功能。日志分享也更清晰了（[压缩包里有什么](docs/zh-CN/share-logs.md)）。后续计划见 [ROADMAP](ROADMAP.md)。
+**0.14.0 新增：OpenDream 游戏。**现在你可以玩运行在 [OpenDream](https://github.com/OpenDreamProject/OpenDream) 服务器上的 BYOND 游戏（例如 vgstation13）。需要 ARM64 手机、0.14.0 或更新版本的应用以及 299.2.2（应用用修复后的 299.2.3 运行它）引擎；在带有一些尚未进入上游的 OpenDream 客户端改动的服务器上效果最好。[玩 OpenDream 游戏](docs/zh-CN/opendream.md)。在任何运行 299.2.2（实际使用 299.2.3）或 299.2.3 引擎的服务器上（包括 SS14 服务器），摇杆和 **UI** 按钮也可以移动；其他引擎暂时还没有此功能。日志分享也更清晰了（[压缩包里有什么](docs/zh-CN/share-logs.md)）。后续计划见 [ROADMAP](ROADMAP.md)。
 
 ## 参与测试
 
@@ -79,7 +79,7 @@ ARM64 设备请选择 `arm64-coreclr.apk`；x86-64 请选择 `x64-coreclr.apk`�
 - 摇杆、双指缩放和相机旋转手势、全屏模式。
 - 可选的[聊天、菜单、大厅、角色编辑器、Late Join 和指南的适配](docs/mobile-ui.md)。
 - 缩放设置、隐藏摇杆，以及通过 **UI** 按钮打开的 FPS/CPU/内存面板。
-- 在运行 299.2.2（实际使用 299.2.3）或 299.2.3（在手机上使用 299.2.3 时尚未得到确认） 引擎的服务器上，摇杆可以移动（手指按住约 0.6 秒直到它变成金色，然后拖动），**UI** 按钮也可以拖动，显示设置中还有一个重置按钮。参见[安装与操作](docs/zh-CN/install.md)。
+- 在运行 299.2.2（实际使用 299.2.3）或 299.2.3 引擎的服务器上，摇杆可以移动（手指按住约 0.6 秒直到它变成金色，然后拖动），**UI** 按钮也可以拖动，显示设置中还有一个重置按钮。参见[安装与操作](docs/zh-CN/install.md)。
 - OpenDream（BYOND）游戏：单窗口模式，面板可移动、可最小化；用于 HTML/tgui 页面的 WebView 宿主；仅在点按文本框时才弹出键盘；摇杆模拟方向键。[玩 OpenDream 游戏](docs/zh-CN/opendream.md)。
 - 一个 "Share logs"（分享日志）对话框，在生成 zip 之前列出包含的内容：[压缩包里有什么](docs/zh-CN/share-logs.md)。
 

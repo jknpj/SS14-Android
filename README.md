@@ -15,7 +15,7 @@ An unofficial Android port of Space Station 14 based on the **original SS14.Laun
 
 **Experimental alpha.** The goal is to connect to any server. 9 engine versions are currently supported; support for all forks and a full game round have not been verified. Reports from testers are welcome (see [Try it](#try-it-testers-wanted)). [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
 
-**New in 0.14.0: OpenDream games.** You can now play BYOND games that run on [OpenDream](https://github.com/OpenDreamProject/OpenDream) servers (such as vgstation13). It needs an ARM64 phone, app 0.14.0 or later and engine 299.2.2 (the app serves it with the fixed 299.2.3; OpenDream on 299.2.3 is not yet confirmed on a phone), and it works best on servers that carry some OpenDream client changes that are not upstream yet. [Playing OpenDream games](docs/opendream.md). On any server that runs engine 299.2.2 (served with 299.2.3) or 299.2.3 (SS14 servers included) the joystick and the **UI** button can also be moved; other engines do not have this yet. The log sharing is clearer ([what is in the zip](docs/share-logs.md)). See the [ROADMAP](ROADMAP.md) for what is next.
+**New in 0.14.0: OpenDream games.** You can now play BYOND games that run on [OpenDream](https://github.com/OpenDreamProject/OpenDream) servers (such as vgstation13). It needs an ARM64 phone, app 0.14.0 or later and engine 299.2.2 (the app serves it with the fixed 299.2.3), and it works best on servers that carry some OpenDream client changes that are not upstream yet. [Playing OpenDream games](docs/opendream.md). On any server that runs engine 299.2.2 (served with 299.2.3) or 299.2.3 (SS14 servers included) the joystick and the **UI** button can also be moved; other engines do not have this yet. The log sharing is clearer ([what is in the zip](docs/share-logs.md)). See the [ROADMAP](ROADMAP.md) for what is next.
 
 ## Try it (testers wanted)
 
@@ -79,7 +79,7 @@ This differs from the official launcher; read it before signing in with a main a
 - Joystick, pinch-zoom and camera rotation gestures, full-screen mode.
 - Optional [adaptation of the chat, menus, lobby, character editor, Late Join and guidebook](docs/mobile-ui.md).
 - Scale setting, joystick hiding and an FPS/CPU/memory panel via the **UI** button.
-- A joystick you can move (rest a finger on it for about 0.6 s until it turns gold, then drag) and a draggable **UI** button, with a reset button in the display settings, on servers that run engine 299.2.2 (served with 299.2.3) or 299.2.3 (not yet confirmed on a phone with 299.2.3). See [Installation and controls](docs/install.md).
+- A joystick you can move (rest a finger on it for about 0.6 s until it turns gold, then drag) and a draggable **UI** button, with a reset button in the display settings, on servers that run engine 299.2.2 (served with 299.2.3) or 299.2.3. See [Installation and controls](docs/install.md).
 - OpenDream (BYOND) games: single-window mode with movable, minimisable panels, a WebView host for HTML/tgui pages, the keyboard only when you tap a text field, and a joystick that presses the arrow keys. [Playing OpenDream games](docs/opendream.md).
 - A "Share logs" dialog that lists what is included before the zip is built: [what is in the zip](docs/share-logs.md).
 
