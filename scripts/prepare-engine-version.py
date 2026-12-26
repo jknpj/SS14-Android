@@ -32,38 +32,23 @@ if args.no_shim and args.with_shim:
     raise SystemExit('--no-shim and --with-shim contradict each other.')
 # The variant without the shim lives in its own directory so it can never be mistaken for the public tree.
 destination = root / 'engine/versions' / (args.version + ('-noshim' if args.no_shim else ''))
-patches = [root / 'patches/engine-versions' / (args.version + '.patch'),
-           root / 'patches/robust-android-platform.patch',
-           root / 'patches/engine-versions/288.1.2.patch',
-           root / 'patches/engine-versions/283.1.5.patch',
-           root / 'patches/engine-versions/275.2.5.patch',
-           root / 'patches/engine-versions/264.0.15.patch']
-patches = [candidate for candidate in patches if candidate.exists()]
-fallback = {}  # base patch names used instead of exact ones (--fallback-previous)
-if args.fallback_previous:
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-    import patch_fallback
-    if not (root / 'patches/engine-versions' / (args.version + '.patch')).exists():
-        base = patch_fallback.closest_lower(root / 'patches/engine-versions', args.version)
-        if base is None:
-            raise SystemExit(f'No patch for {args.version} and no lower point release with one on its line.')
-        patches = [base]  # only this one: none of the generic candidates
-        fallback['patch'] = base.name
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import patch_fallback  # noqa: E402
+# Only the exact patch of this version (no generic or family patch is tried in its place). With --fallback-previous
+# a missing one is replaced by the closest lower point release of the same line; fallback records the base names.
+exact_patch, shim_patch, fallback = patch_fallback.select(
+    root / 'patches/engine-versions', args.version, args.no_shim, args.fallback_previous)
+if exact_patch is None:
+    raise SystemExit(f'There is no patches/engine-versions/{args.version}.patch for this exact version. Commit one, '
+                     + ('and no lower point release of its line has a patch to fall back on.' if args.fallback_previous else
+                        'or pass --fallback-previous (CI pre-builds only) to use the closest lower point release of its line.'))
+patches = [exact_patch]
 # Single-window shim (Android virtual windows): a second patch on top of the Android one, for the exact versions
 # that have it (the OpenDream engine and its point releases). It never replaces the Android patch and is not a candidate for it.
 # In the engine it only does something while an OpenDream game runs on Android (or when
 # ROBUST_ANDROID_SINGLE_WINDOW=always); an SS14 server keeps its behaviour.
-shim_patch = None
-if not args.no_shim:
-    candidate_shim = root / 'patches/engine-versions' / (args.version + '-single-window-shim.patch')
-    if candidate_shim.exists():
-        shim_patch = candidate_shim
-    elif args.fallback_previous and patch_fallback.closest_lower(
-            root / 'patches/engine-versions', args.version, patch_fallback.SHIM_SUFFIX):
-        shim_patch = patch_fallback.closest_lower(root / 'patches/engine-versions', args.version, patch_fallback.SHIM_SUFFIX)
-        fallback['shim'] = shim_patch.name
-    elif args.with_shim:
-        raise SystemExit(f'There is no single-window shim patch for {args.version}.')
+if shim_patch is None and args.with_shim and not args.no_shim:
+    raise SystemExit(f'There is no single-window shim patch for {args.version}.')
 
 # Security patch shared by every version (UriOpener must not trust virtual members of a content Uri). It does not
 # belong to the Android port, so a version cannot opt out of it, and it is applied on top of the Android patch.

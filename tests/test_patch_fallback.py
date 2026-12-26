@@ -54,6 +54,26 @@ class FallbackSelection(unittest.TestCase):
         root = self.directory('299.3.0.patch', '299.3.1.patch', '299.2.4-single-window-shim.patch')
         self.assertIsNone(self.pick(root, '299.3.2', p.SHIM_SUFFIX))
 
+    def test_select_uses_exact_patches_and_never_falls_back_without_the_flag(self):
+        root = self.directory('299.2.3.patch', '299.2.3-single-window-shim.patch')
+        self.assertEqual(p.select(root, '299.2.3')[2], {})
+        self.assertEqual([x.name if x else None for x in p.select(root, '299.2.3')[:2]],
+                         ['299.2.3.patch', '299.2.3-single-window-shim.patch'])
+        self.assertEqual(p.select(root, '299.2.4'), (None, None, {}))
+
+    def test_select_falls_back_to_the_closest_lower_patch_and_its_shim(self):
+        root = self.directory('299.2.3.patch', '299.2.3-single-window-shim.patch')
+        plain, shim, fallback = p.select(root, '299.2.4', fallback_previous=True)
+        self.assertEqual((plain.name, shim.name), ('299.2.3.patch', '299.2.3-single-window-shim.patch'))
+        self.assertEqual(fallback, {'patch': '299.2.3.patch', 'shim': '299.2.3-single-window-shim.patch'})
+        self.assertEqual(p.select(root, '299.2.4', no_shim=True, fallback_previous=True)[1:], (None, {'patch': '299.2.3.patch'}))
+        self.assertEqual(p.select(root, '300.0.0', fallback_previous=True), (None, None, {}))
+
+    def test_a_version_with_its_own_plain_patch_and_no_shim_gets_no_shim(self):
+        root = self.directory('299.2.3.patch', '299.2.4.patch', '299.2.3-single-window-shim.patch')
+        plain, shim, fallback = p.select(root, '299.2.4', fallback_previous=True)
+        self.assertEqual((plain.name, shim, fallback), ('299.2.4.patch', None, {}))
+
     def test_base_version_names_the_source_release(self):
         root = self.directory('299.2.3-single-window-shim.patch')
         found = p.closest_lower(root, '299.2.5', p.SHIM_SUFFIX)
