@@ -5,14 +5,14 @@
         "288.1.0": {
           "platforms": {
             "android-arm64": {
-              "url": "https://github.com/jknpj/SS14-Android/releases/download/android-modules-20261224-1/Robust.Client.WebView_android-arm64.zip",
-              "sha256": "94646dbf779a92d061ef433950546be4cedf0d7110410c9ebe469cafd2ed42bc",
-              "sig": "7f79b005f1bfb5d19e0bcd081342e0db7f178d67cf6344a7f2d565c939ee6e1b73d868702e4763a590e8fe82e1482fa8fd28af52c7aaa47b128d1f8c91eeec09"
+              "url": "https://github.com/jknpj/SS14-Android/releases/download/android-modules-20261226-1/Robust.Client.WebView_android-arm64.zip",
+              "sha256": "b2c1e851531be50e251963b3448c338d7e08052b5563d7dffb998bddb927644a",
+              "sig": "f4b51f2b033ecc83b027ad89e442d9c22604c6563aee913f26475817d4ea21b159ae9a9c46853df71dcf99f1676d439edab8ddaa4a148ba4d14bb2bf7d4b6906"
             },
             "android-x64": {
-              "url": "https://github.com/jknpj/SS14-Android/releases/download/android-modules-20261224-1/Robust.Client.WebView_android-arm64.zip",
-              "sha256": "94646dbf779a92d061ef433950546be4cedf0d7110410c9ebe469cafd2ed42bc",
-              "sig": "7f79b005f1bfb5d19e0bcd081342e0db7f178d67cf6344a7f2d565c939ee6e1b73d868702e4763a590e8fe82e1482fa8fd28af52c7aaa47b128d1f8c91eeec09"
+              "url": "https://github.com/jknpj/SS14-Android/releases/download/android-modules-20261226-1/Robust.Client.WebView_android-arm64.zip",
+              "sha256": "b2c1e851531be50e251963b3448c338d7e08052b5563d7dffb998bddb927644a",
+              "sig": "f4b51f2b033ecc83b027ad89e442d9c22604c6563aee913f26475817d4ea21b159ae9a9c46853df71dcf99f1676d439edab8ddaa4a148ba4d14bb2bf7d4b6906"
             }
           }
         }
