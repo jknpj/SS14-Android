@@ -78,21 +78,32 @@ class MissedRedirect(unittest.TestCase):
 class HubDemand(unittest.TestCase):
     def test_versions_that_resolve_to_a_safe_build_are_fine(self):
         requested = {'1.0.0': dict(servers=2, players=5), '2.0.0': dict(servers=1, players=1)}
-        self.assertEqual(w.check_demand(CATALOG, OFFICIAL, requested), [])
+        self.assertEqual(w.check_demand(CATALOG, OFFICIAL, requested), ([], []))
 
-    def test_a_hub_version_we_lack_is_flagged_with_counts_and_a_build(self):
-        official = dict(OFFICIAL, **{'4.0.0': {'redirect': '4.0.2'}, '4.0.2': {'insecure': False}})
-        requested = {'4.0.0': dict(servers=3, players=40), '2.0.0': dict(servers=9, players=90)}
-        found = w.check_demand(CATALOG, official, requested)
+    def test_a_served_line_version_we_lack_is_a_finding_with_counts_and_a_build(self):
+        official = dict(OFFICIAL, **{'2.0.1': {'redirect': '2.0.3'}, '2.0.3': {'insecure': False}})
+        requested = {'2.0.1': dict(servers=3, players=40), '2.0.0': dict(servers=9, players=90)}
+        found, info = w.check_demand(CATALOG, official, requested)
         self.assertEqual([(f['version'], f['servers'], f['players'], f['replacement']) for f in found],
-                         [('4.0.0', 3, 40, '4.0.2')])
+                         [('2.0.1', 3, 40, '2.0.3')])
+        self.assertEqual(info, [])
 
-    def test_a_version_that_resolves_to_a_revoked_build_counts_and_unknown_versions_have_no_build(self):
+    def test_an_unported_line_is_info_only_even_with_many_players(self):
+        official = dict(OFFICIAL, **{'4.0.0': {'redirect': '4.0.2'}, '4.0.2': {'insecure': False}})
+        found, info = w.check_demand(CATALOG, official, {'4.0.0': dict(servers=30, players=900)})
+        self.assertEqual(found, [])
+        self.assertEqual([(f['version'], f['servers'], f['players']) for f in info], [('4.0.0', 30, 900)])
+
+    def test_a_redirect_only_gap_asks_for_no_build(self):
+        official = dict(OFFICIAL, **{'2.0.1': {'redirect': '2.0.0'}})
+        found, _ = w.check_demand(CATALOG, official, {'2.0.1': dict(servers=1, players=1)})
+        self.assertEqual([(f['version'], f['replacement']) for f in found], [('2.0.1', None)])
+
+    def test_a_revoked_resolution_counts_and_unknown_versions_have_no_build(self):
         official = dict(OFFICIAL, **{'2.0.0': {'insecure': True, 'redirect': '2.0.1'}, '2.0.1': {'insecure': False}})
-        requested = {'2.0.0': dict(servers=1, players=7), '8.0.0': dict(servers=1, players=70)}
-        found = w.check_demand(CATALOG, official, requested)
-        self.assertEqual([(f['version'], f['replacement']) for f in found], [('8.0.0', None), ('2.0.0', '2.0.1')])
-
+        requested = {'2.0.0': dict(servers=1, players=7), '2.0.9': dict(servers=1, players=70)}
+        found, _ = w.check_demand(CATALOG, official, requested)
+        self.assertEqual([(f['version'], f['replacement']) for f in found], [('2.0.9', None), ('2.0.0', '2.0.1')])
     def test_the_hub_answer_is_validated_and_tallied(self):
         self.assertEqual(w.engine_version_of({'build': {'engine_version': '299.2.4'}}), '299.2.4')
         for bad in ({'build': {'engine_version': '1.0; rm -rf /'}}, {'build': None}, [], None, {'build': {'engine_version': 5}}):

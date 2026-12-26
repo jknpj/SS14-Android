@@ -150,9 +150,12 @@ def check_redirects(catalog, official):
 def check_demand(catalog, official, requested):
     """(c) Engine versions hub servers request that the catalogue cannot resolve to a non-insecure build.
 
-    requested: {version: {'servers': n, 'players': n}}.
+    requested: {version: {'servers': n, 'players': n}}. Returns (findings, info): only a version on a
+    major.minor line we serve (a non-redirect build) is a finding; the rest is info only (not ported).
     """
-    findings = []
+    findings, info = [], []
+    served = set(served_builds(catalog))
+    lines = {line_of(v) for v in served}
     for version, demand in requested.items():
         final = catalogue_resolve(catalog, version)
         if final is not None and not official.get(final, {}).get('insecure') and not catalog[final].get('insecure'):
@@ -164,10 +167,14 @@ def check_demand(catalog, official, requested):
             problem += ' (version unknown to upstream)'
         elif replacement is None:
             problem += ' (upstream has no usable replacement)'
-        findings.append(dict(check='c', version=version, servers=demand['servers'], players=demand['players'],
-                             problem=problem, replacement=replacement))
-    findings.sort(key=lambda f: (-f['players'], -f['servers'], version_key(f['version'])))
-    return findings
+        if replacement in served:
+            replacement = None  # already built: the missing piece is a redirect, not a build
+        (findings if line_of(version) in lines else info).append(
+            dict(check='c', version=version, servers=demand['servers'], players=demand['players'],
+                 problem=problem, replacement=replacement))
+    for group in (findings, info):
+        group.sort(key=lambda f: (-f['players'], -f['servers'], version_key(f['version'])))
+    return findings, info
 
 
 def check_modules(catalog, official_modules, module_catalog, shim_engines, built_for):
@@ -365,8 +372,9 @@ def render(report):
         out.append('')
     minor = report['minor_demand']
     if minor:
-        out.append(f"Below the demand threshold (not counted): {', '.join(f['version'] + ' (' + str(f['servers']) + ' srv, ' + str(f['players']) + ' pl)' for f in minor[:15])}"
-                   + (f' ... (+{len(minor) - 15})' if len(minor) > 15 else ''))
+        shown = ', '.join(f"{f['version']} ({f['servers']} srv, {f['players']} pl)" for f in minor[:20])
+        out.append(f'Info only (not ported, lines we never served; never counted): {shown}'
+                   + (f' ... (+{len(minor) - 20})' if len(minor) > 20 else ''))
         out.append('')
     builds, overflow = report['suggested_builds'], report['suggested_overflow']
     if builds:
@@ -382,10 +390,10 @@ def render(report):
 
 def analyze(catalog, official, module_catalog, official_modules, requested, shim_engines, built_for, args, stats, date):
     findings = check_revoked(catalog, official) + check_redirects(catalog, official)
-    demand = check_demand(catalog, official, requested)
-    material = [f for f in demand if f['players'] >= args.min_players or f['servers'] >= args.min_servers]
-    minor = [f for f in demand if f not in material]
-    findings += material + check_modules(catalog, official_modules, module_catalog, shim_engines, built_for)
+    demand, minor = check_demand(catalog, official, requested)
+    for f in minor:
+        f['replacement'] = None
+    findings += demand + check_modules(catalog, official_modules, module_catalog, shim_engines, built_for)
     builds, overflow = suggested_builds(findings, args.max_builds)
     return dict(date=date, stats=stats, findings=findings, minor_demand=minor, suggested_builds=builds,
                 suggested_overflow=overflow)
@@ -403,8 +411,6 @@ def main(argv=None):
     parser.add_argument('--max-servers', type=int, default=250, help='Most /info queries per run (busiest first)')
     parser.add_argument('--workers', type=int, default=8)
     parser.add_argument('--timeout', type=float, default=10)
-    parser.add_argument('--min-players', type=int, default=10, help='Demand for an unresolvable version counts at this many players...')
-    parser.add_argument('--min-servers', type=int, default=3, help='...or at this many servers')
     parser.add_argument('--max-builds', type=int, default=12)
     parser.add_argument('--no-modules', action='store_true', help='Skip downloading module packages')
     parser.add_argument('--json-out', type=pathlib.Path)
