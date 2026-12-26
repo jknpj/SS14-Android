@@ -78,7 +78,7 @@ A `modules.json` in the `updates` branch, next to `engines.json`:
 - The module must be published under a key that the official `modules.json` lists. The launcher
   merge ignores any other key without an error, so the module is never installed.
 - `288.1.0` is the single slot for the Android module. It serves whichever engine OpenDream
-  currently gets (now 299.2.3), so a new OpenDream engine needs a rebuilt module and a catalogue
+  currently gets (now 299.2.4), so a new OpenDream engine needs a rebuilt module and a catalogue
   update of that entry.
 - The module disables itself on any other engine than the one it was built for (see below).
 - Nothing here is published by the repository build; publishing is a

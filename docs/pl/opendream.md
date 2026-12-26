@@ -8,8 +8,8 @@ Od wersji 0.14.0 aplikacja potrafi dołączać do gier BYOND działających na s
 
 - **Aplikacji w wersji 0.14.0 lub nowszej.** Starsze wersje zatrzymują się z komunikatem „Ta gra wymaga dodatkowej funkcjonalności, która nie jest wspierana na twojej platformie. Spróbuj ponownie później lub połącz się z innym serwerem.”
 - **Telefonu z ARM64.** Moduł stron internetowych jest zbudowany tylko dla ARM64, więc buildy x86-64 (emulatory) nie mogą dołączać do gier na OpenDream.
-- **Serwera na silniku 299.2.2 (wersji, której używa OpenDream).** Od 24 grudnia aplikacja uruchamia go na poprawionym 299.2.3, który ma ten sam tryb jednego okna i przebudowany moduł widoku internetowego. Aplikacja pobiera go automatycznie. [Obsługiwane silniki](../compatibility.md) (po angielsku).
-- Dostępu do internetu. Pierwsze połączenie pobiera silnik 299.2.3, potem moduł widoku internetowego, potem zawartość gry. To może chwilę potrwać.
+- **Serwera na silniku 299.2.2 (wersji, której używa OpenDream).** Od 26 grudnia aplikacja uruchamia go na poprawionym 299.2.4, który ma ten sam tryb jednego okna i przebudowany moduł widoku internetowego. Aplikacja pobiera go automatycznie. [Obsługiwane silniki](../compatibility.md) (po angielsku).
+- Dostępu do internetu. Pierwsze połączenie pobiera silnik 299.2.4, potem moduł widoku internetowego, potem zawartość gry. To może chwilę potrwać.
 
 ## Jak grać
 
@@ -44,6 +44,6 @@ Jeśli okno na Twoim serwerze zachowuje się dziwnie, zapytaj obsługę, czy ser
 
 ## Znane ograniczenia
 
-- Tylko silnik 299.2.2 lub 299.2.3 i tylko ARM64 (zob. wyżej). Serwery na innych silnikach pokazują zwykły komunikat „niedostępne” albo działają bez stron internetowych.
+- Tylko silnik 299.2.2 lub 299.2.4 i tylko ARM64 (zob. wyżej). Serwery na innych silnikach pokazują zwykły komunikat „niedostępne” albo działają bez stron internetowych.
 - Wszystko w grze na OpenDream zależy od kodu serwera. Zgłaszaj problemy przez [raport o urządzeniu](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) lub [raport o błędzie](https://github.com/jknpj/SS14-Android/issues/new/choose) i przeczytaj [Udostępnianie logów](share-logs.md), zanim dołączysz log.
-- Przesuwany drążek i przycisk UI z 0.14.0 są w silniku 299.2.2 lub 299.2.3, więc działają na każdym serwerze, który go używa, także na serwerach SS14; zob. [Instalacja i sterowanie](install.md).
+- Przesuwany drążek i przycisk UI z 0.14.0 są w silniku 299.2.2 lub 299.2.4, więc działają na każdym serwerze, który go używa, także na serwerach SS14; zob. [Instalacja i sterowanie](install.md).

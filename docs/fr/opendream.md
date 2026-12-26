@@ -8,8 +8,8 @@ Depuis la 0.14.0, l'application peut rejoindre des jeux BYOND qui tournent sur d
 
 - **L'application 0.14.0 ou plus récente.** Les anciennes versions s'arrêtent avec « Ce jeu nécessite des fonctionnalités supplémentaires qui ne sont pas prises en charge par votre platforme actuelle » (« platforme » est la graphie du launcher).
 - **Un téléphone ARM64.** Le module de pages web est compilé uniquement pour l'ARM64 ; les builds x86-64 (émulateurs) ne peuvent donc pas rejoindre des jeux OpenDream.
-- **Un serveur sur le moteur 299.2.2 (la version épinglée par OpenDream).** Depuis le 24 décembre, l'application l'exécute sur la 299.2.3 corrigée, qui a le même mode fenêtre unique et un module de vue web recompilé. L'application le télécharge automatiquement. [Moteurs pris en charge](../compatibility.md) (en anglais).
-- Un accès à internet. La première connexion télécharge le moteur 299.2.3, puis le module de vue web, puis le contenu du jeu. Cela peut prendre du temps.
+- **Un serveur sur le moteur 299.2.2 (la version épinglée par OpenDream).** Depuis le 26 décembre, l'application l'exécute sur la 299.2.4 corrigée, qui a le même mode fenêtre unique et un module de vue web recompilé. L'application le télécharge automatiquement. [Moteurs pris en charge](../compatibility.md) (en anglais).
+- Un accès à internet. La première connexion télécharge le moteur 299.2.4, puis le module de vue web, puis le contenu du jeu. Cela peut prendre du temps.
 
 ## Comment jouer
 
@@ -44,6 +44,6 @@ Si une fenêtre se comporte bizarrement sur votre serveur, demandez à son équi
 
 ## Limites connues
 
-- Uniquement le moteur 299.2.2 ou 299.2.3 et uniquement l'ARM64 (voir ci-dessus). Les serveurs sur d'autres moteurs affichent le message habituel « non disponible » ou fonctionnent sans pages web.
+- Uniquement le moteur 299.2.2 ou 299.2.4 et uniquement l'ARM64 (voir ci-dessus). Les serveurs sur d'autres moteurs affichent le message habituel « non disponible » ou fonctionnent sans pages web.
 - Tout dans un jeu OpenDream dépend du code du serveur. Signalez les problèmes avec un [rapport d'appareil](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) ou un [rapport de bug](https://github.com/jknpj/SS14-Android/issues/new/choose), et lisez [Partager les journaux](share-logs.md) avant de joindre un journal.
-- Le joystick et le bouton UI déplaçables de la 0.14.0 sont dans le moteur 299.2.2 ou 299.2.3 ; ils fonctionnent donc sur tous les serveurs qui l'utilisent, serveurs SS14 compris ; voir [Installation et commandes](install.md).
+- Le joystick et le bouton UI déplaçables de la 0.14.0 sont dans le moteur 299.2.2 ou 299.2.4 ; ils fonctionnent donc sur tous les serveurs qui l'utilisent, serveurs SS14 compris ; voir [Installation et commandes](install.md).

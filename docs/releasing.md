@@ -38,7 +38,7 @@ Optionally create a delta for a known official ZIP with `scripts/create-engine-p
 
 ## 3. Publish the engines
 
-Prepare a temporary `engine-staging` branch: the signed ZIPs and `.sig` files, `payloads.json` with the SHA-256 of each file, and `notes.md` with sources and checks. Run `publish-signed-engines.yml` with a **new** immutable tag (for example `android-engines-20261222-1`). The workflow checks the hashes and signatures with the pinned public key and uploads the files.
+Prepare a temporary `engine-staging` branch: the signed ZIPs and `.sig` files, `payloads.json` with the SHA-256 of each file, and `notes.md` with sources and checks. Run `publish-signed-engines.yml` with a **new** immutable tag (for example `android-engines-20261226-2`). The workflow checks the hashes and signatures with the pinned public key and uploads the files.
 
 After publishing, compare the sizes and SHA-256 of all release assets with the local files. Only then build the catalogue (the `--release-base` must name the tag you just published):
 
@@ -46,7 +46,7 @@ After publishing, compare the sizes and SHA-256 of all release assets with the l
 curl -fsSL https://robust-builds.cdn.spacestation14.com/manifest.json -o official-manifest.json
 python3 scripts/create-update-catalog.py --official official-manifest.json \
   --engines artifacts/release-engines \
-  --release-base https://github.com/jknpj/SS14-Android/releases/download/android-engines-20261222-1 \
+  --release-base https://github.com/jknpj/SS14-Android/releases/download/android-engines-20261226-2 \
   --output engines.json
 ```
 

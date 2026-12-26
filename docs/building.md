@@ -64,7 +64,7 @@ chmod 700 .keys
 test ! -e .keys/local-engine.pem && \
   openssl genpkey -algorithm ED25519 -out .keys/local-engine.pem
 chmod 600 .keys/local-engine.pem
-python3 scripts/package-android-engine.py --key .keys/local-engine.pem --version 299.3.1
+python3 scripts/package-android-engine.py --key .keys/local-engine.pem --version 299.3.2
 ```
 
 The package, signature, public key and bundled manifest appear in `artifacts/engines`. For your own channel you must separately configure the APK's public key and the catalogue address. The release channel is described in [releasing](releasing.md).
@@ -72,12 +72,12 @@ The package, signature, public key and bundled manifest appear in `artifacts/eng
 ## Another exact engine version
 
 ```bash
-python3 scripts/prepare-engine-version.py 299.3.1
-dotnet build engine/versions/299.3.1/Robust.Client/Robust.Client.csproj \
+python3 scripts/prepare-engine-version.py 299.3.2
+dotnet build engine/versions/299.3.2/Robust.Client/Robust.Client.csproj \
   -c Release -p:FullRelease=True -p:TargetOS=Android \
   -m:1 -p:BuildInParallel=false
 python3 scripts/package-android-engine.py \
-  --engine engine/versions/299.3.1 --version 299.3.1 \
+  --engine engine/versions/299.3.2 --version 299.3.2 \
   --key .keys/local-engine.pem
 ```
 
