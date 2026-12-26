@@ -4,14 +4,17 @@ The goal is servers of the official hub and direct connections, without a list o
 
 ## Engines
 
-9 exact versions are supported (24 December 2026):
+Engine 299.2.4 is the version served for the 299.2 line (26 December 2026). The catalogue also lists eight packages from 24 December, which upstream has since revoked again (25 December), so the launcher refuses them until rebuilt packages are published:
 
 ```text
+299.2.4   (current)
 284.0.11  289.0.12  291.0.9  293.0.8  297.0.5
-298.0.4  299.1.3  299.2.3  299.3.1
+298.0.4  299.1.3  299.3.1   (revoked on 25 December, redirect to 284.0.12, 289.0.13, 291.0.10, 293.0.9, 297.0.6, 298.0.5, 299.1.4, 299.3.2)
 ```
 
-On 24 December 2026 Space Wizards marked the previous point release of each line `insecure` (the UriOpener fix) and redirected it to these fixed point releases. The catalogue follows the official redirects exactly, so a server that reports a revoked version, for example 299.2.2, 299.3.0 or 297.0.4, is served by the fixed release (299.2.3, 299.3.1, 297.0.5). 299.2.3 also carries the single-window shim used by OpenDream (BYOND) games ([OpenDream](opendream.md)); OpenDream itself pins 299.2.2, which the app serves with 299.2.3. The earlier versions (284.0.10, 289.0.10, 291.0.7, 293.0.6, 297.0.3, 297.0.4, 298.0.3, 299.1.1, 299.2.1, 299.2.2 and 299.3.0) are revoked and are no longer offered; their packages stay in the older releases for reference only, because the launcher refuses a version that the official manifest marks `insecure`, so they cannot be used on Android.
+On 25 December 2026 Space Wizards released 299.2.4 (sandbox and writable-directory hardening) and marked 299.2.0 to 299.2.3 `insecure`, redirecting them to it. 299.2.4 carries the Android patch and the single-window shim, and the WebView module is rebuilt for it.
+
+On 24 December 2026 Space Wizards marked the previous point release of each line `insecure` (the UriOpener fix) and redirected it to these fixed point releases. The catalogue follows the official redirects exactly, so a server that reports a revoked version, for example 299.2.2, 299.3.0 or 297.0.4, is served by the fixed release (299.2.4, 299.3.1, 297.0.5; 299.3.1 and 297.0.5 are themselves revoked now, see above). 299.2.4 also carries the single-window shim used by OpenDream (BYOND) games ([OpenDream](opendream.md)); OpenDream itself pins 299.2.2, which the app serves with 299.2.4. The earlier versions (284.0.10, 289.0.10, 291.0.7, 293.0.6, 297.0.3, 297.0.4, 298.0.3, 299.1.1, 299.2.1, 299.2.2 and 299.3.0) are revoked and are no longer offered; their packages stay in the older releases for reference only, because the launcher refuses a version that the official manifest marks `insecure`, so they cannot be used on Android.
 
 They are downloaded from the [catalogue](https://github.com/jknpj/SS14-Android/blob/updates/engines.json) (`updates` branch) and are not bundled in the APK. The catalogue contains 56 official repair redirects that point to these versions (for example 289.0.0 to 289.0.11 to 289.0.12 and 299.1.0 to 299.1.2 to 299.1.3). A redirect entry has no binary; the launcher follows it and installs the target, then checks the target against the official manifest. Versions that the official manifest marks `insecure` are not offered (the 11 revoked on 24 December were published before that and stay in their old releases), and the launcher refuses them even if a catalogue lists them ([revocation](updates.md#revocation)). Requests for a version that is not in the catalogue fail with "Android engine ... is not available".
 
