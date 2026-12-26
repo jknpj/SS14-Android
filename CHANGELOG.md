@@ -1,5 +1,14 @@
 # Changes
 
+## 2026-12-26: sandbox hardening engine update (engines only)
+
+No app version bump and no new APK. The engines are downloaded from the catalogue, so the app picks up the new ones on the next connection.
+
+- On 25 December Space Wizards released 299.2.4 and the matching point releases of every other line (sandbox and writable-directory hardening) and marked the previous point release of each line `insecure` again, redirecting it to the new one. All nine engines published on 24 December were affected, so every server was blocked on Android until the new versions were served.
+- Nine engines are served: 284.0.12, 289.0.13, 291.0.10, 293.0.9, 297.0.6, 298.0.5, 299.1.4, 299.2.4 and 299.3.2. Each is the exact upstream tag with the Android patch of the version it replaces; 299.2.4 carries the single-window shim. They were compiled in Release mode and tested with the engine tests. The WebView module was rebuilt for 299.2.4 (release `android-modules-20261226-1`) and is served in the `288.1.0` module slot, so OpenDream games work on 299.2.4.
+- The catalogue follows the official redirects exactly: 74 entries, nine of them packages and 65 redirects. A server that reports any earlier version of these lines is served by the current engine. The packages of the revoked versions stay in the older releases for reference, but the launcher refuses a version that the official manifest marks `insecure` ([revocation](docs/updates.md#revocation)).
+- [Compatibility](docs/compatibility.md), the README tables and the patch table now name these versions.
+
 ## 2026-12-24: security engine update (engines only)
 
 No app version bump and no new APK. The engines are downloaded from the catalogue, so the app picks up the fixed ones on the next connection.

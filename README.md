@@ -13,7 +13,7 @@ An unofficial Android port of Space Station 14 based on the **original SS14.Laun
 
 **Maintainer:** [jknpj](https://github.com/jknpj). **Original author:** [CibargStar](https://github.com/CibargStar), who wrote the port up to 0.12.0-dev; the initial mobile adaptation is by SolomonNumb1 and Ixee24 (see [patches/README.md](patches/README.md) and the [licences](#licences)). This fork updates the supported engines, replaces the signing keys with its own, and builds the APK in Release mode. It has no affiliation with Space Wizards.
 
-**Experimental alpha.** The goal is to connect to any server. Engine 299.2.4 is currently served (upstream revoked the other eight packages again on 25 December 2026, see [Compatibility](docs/compatibility.md)); support for all forks and a full game round have not been verified. Reports from testers are welcome (see [Try it](#try-it-testers-wanted)). [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
+**Experimental alpha.** The goal is to connect to any server. 9 engine versions are currently supported; support for all forks and a full game round have not been verified. Reports from testers are welcome (see [Try it](#try-it-testers-wanted)). [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
 
 **New in 0.14.0: OpenDream games.** You can now play BYOND games that run on [OpenDream](https://github.com/OpenDreamProject/OpenDream) servers (such as vgstation13). It needs an ARM64 phone, app 0.14.0 or later and engine 299.2.2 (the app serves it with the fixed 299.2.4), and it works best on servers that carry some OpenDream client changes that are not upstream yet. [Playing OpenDream games](docs/opendream.md). On any server that runs engine 299.2.2 (served with 299.2.4) or 299.2.4 (SS14 servers included) the joystick and the **UI** button can also be moved; other engines do not have this yet. The log sharing is clearer ([what is in the zip](docs/share-logs.md)). See the [ROADMAP](ROADMAP.md) for what is next.
 
@@ -42,23 +42,23 @@ Check the signature before installing: `apksigner verify --print-certs` must sho
 
 ## Supported engine versions
 
-Servers and players are from one hub snapshot (23 December 2026, 00:13 UTC), after resolving the official redirects; player counts change constantly. The engines listed are the fixed point releases of 24 December 2026, except 299.2.4 (26 December); upstream revoked all the others again on 25 December, so only the 299.2.4 row is served now. The counts are the figures of that snapshot for the versions that were published before (now served by these fixed releases); the catalogue also redirects further versions of each line to them (such as 284.0.0 to 284.0.9, 289.0.11, 291.0.8, 293.0.7, 298.0.0 to 298.0.2, 299.1.2 and 299.2.0), so the real coverage is somewhat higher.
+Servers and players are from one hub snapshot (23 December 2026, 00:13 UTC), after resolving the official redirects; player counts change constantly. The engines listed are the point releases of 25 December 2026. The counts are the figures of that snapshot for the versions that were published before (now served by these fixed releases); the catalogue also redirects further versions of each line to them (such as 284.0.0 to 284.0.9, 289.0.11, 291.0.8, 293.0.7, 298.0.0 to 298.0.2, 299.1.2 and 299.2.0), so the real coverage is somewhat higher.
 
 | Engine | Replaces | Servers | Players |
 | --- | --- | --- | --- |
-| 299.3.1 | 299.3.0 | 2 | 71 |
+| 299.3.2 | 299.3.0, 299.3.1 | 2 | 71 |
 | 299.2.4 | 299.2.0 to 299.2.3 | 13 | 513 |
-| 299.1.3 | 299.1.0 to 299.1.2 | 5 | 53 |
-| 298.0.4 | 298.0.0 to 298.0.3 | 1 | 219 |
-| 297.0.5 | 297.0.0 to 297.0.4 | 49 | 476 |
-| 293.0.8 | 293.0.0 to 293.0.7 | 9 | 59 |
-| 291.0.9 | 291.0.0 to 291.0.8 | 4 | 36 |
-| 289.0.12 | 289.0.0 to 289.0.11 | 14 | 66 |
-| 284.0.11 | 284.0.0 to 284.0.10 | 2 | 55 |
+| 299.1.4 | 299.1.0 to 299.1.3 | 5 | 53 |
+| 298.0.5 | 298.0.0 to 298.0.4 | 1 | 219 |
+| 297.0.6 | 297.0.0 to 297.0.5 | 49 | 476 |
+| 293.0.9 | 293.0.0 to 293.0.8 | 9 | 59 |
+| 291.0.10 | 291.0.0 to 291.0.9 | 4 | 36 |
+| 289.0.13 | 289.0.0 to 289.0.12 | 14 | 66 |
+| 284.0.12 | 284.0.0 to 284.0.11 | 2 | 55 |
 
 Together these resolve 99 of the 180 answering hub servers and 1,548 of 2,010 players (77%) in that snapshot. That is a count of requested engine versions, not a statement that those servers are playable. The biggest versions not ported yet are 270.1.12 and 270.1.11 (16 servers, 211 players) and 278.0.8 (2 servers, 69 players); their patches need manual conflict resolution. [Details](docs/compatibility.md).
 
-**Servers on revoked builds are served through the official redirect.** On 24 December 2026 Space Wizards marked the previous point release of each line `insecure` (a security fix) and redirected it to the fixed point release, so a server that reports a revoked version (for example 299.2.2, 299.3.0 or 297.0.4) gets the fixed engine (299.2.4, 299.3.1 or 297.0.5; the last two were revoked again on 25 December), as it does in the official launcher. The revoked binaries are no longer offered, and the launcher still checks the target against the official manifest ([revocation](docs/updates.md#revocation)). This assumes the server is compatible with the repaired build, which is the official behaviour. Whether a given server works depends on its engine version and its content; see [compatibility](docs/compatibility.md).
+**Servers on revoked builds are served through the official redirect.** On 24 December 2026 Space Wizards marked the previous point release of each line `insecure` (a security fix) and redirected it to the fixed point release, so a server that reports a revoked version (for example 299.2.2, 299.3.0 or 297.0.4) gets the fixed engine (299.2.4, 299.3.2 or 297.0.6), as it does in the official launcher. The revoked binaries are no longer offered, and the launcher still checks the target against the official manifest ([revocation](docs/updates.md#revocation)). This assumes the server is compatible with the repaired build, which is the official behaviour. Whether a given server works depends on its engine version and its content; see [compatibility](docs/compatibility.md).
 
 ## Trust model
 

@@ -71,9 +71,9 @@ Then run the static verification of everything that will be published:
 ```bash
 python3 scripts/verify-release.py --apk signed.apk --engines artifacts/release-engines \
   --catalog engines.json --official official-manifest.json \
-  --allow-version 284.0.11 --allow-version 289.0.12 --allow-version 291.0.9 \
-  --allow-version 293.0.8 --allow-version 297.0.5 --allow-version 298.0.4 \
-  --allow-version 299.1.3 --allow-version 299.2.3 --allow-version 299.3.1
+  --allow-version 284.0.12 --allow-version 289.0.13 --allow-version 291.0.10 \
+  --allow-version 293.0.9 --allow-version 297.0.6 --allow-version 298.0.5 \
+  --allow-version 299.1.4 --allow-version 299.2.4 --allow-version 299.3.2
 ```
 
 When a module is published, check the module catalogue as well. Fetch the official `modules.json` from `https://robust-builds.cdn.spacestation14.com/modules.json` and pass it with the live or staged `modules.json`, the module packages and `engines.json`:

@@ -15,7 +15,7 @@ Ein inoffizieller Android-Port von Space Station 14 auf Basis des **originalen S
 
 **Experimentelle Alpha.** Ziel ist die Verbindung zu beliebigen Servern. Derzeit werden 9 Engine-Versionen unterstützt; die Unterstützung aller Forks und eine vollständige Spielrunde sind nicht verifiziert. Berichte von Testern sind willkommen (siehe [Ausprobieren](#ausprobieren-tester-gesucht)). [Kompatibilität](docs/compatibility.md) · [Prüfergebnisse](docs/current-validation.md) (auf Englisch).
 
-**Neu in 0.14.0: OpenDream-Spiele.** Du kannst jetzt BYOND-Spiele spielen, die auf [OpenDream](https://github.com/OpenDreamProject/OpenDream)-Servern laufen (z. B. vgstation13). Erforderlich sind ein ARM64-Handy, App-Version 0.14.0 oder neuer und die Engine 299.2.2 (die App führt sie mit der korrigierten 299.2.3 aus); am besten funktioniert es auf Servern mit einigen OpenDream-Client-Änderungen, die es upstream noch nicht gibt. [OpenDream-Spiele](docs/de/opendream.md). Auf jedem Server mit Engine 299.2.2 (mit 299.2.3 ausgeführt) oder 299.2.3 (auch SS14-Servern) lassen sich außerdem der Stick und die **UI**-Taste verschieben; andere Engines haben das noch nicht. Das Teilen von Logs ist übersichtlicher geworden ([was das Archiv enthält](docs/de/share-logs.md)). Wie es weitergeht, steht in der [ROADMAP](ROADMAP.md) (auf Englisch).
+**Neu in 0.14.0: OpenDream-Spiele.** Du kannst jetzt BYOND-Spiele spielen, die auf [OpenDream](https://github.com/OpenDreamProject/OpenDream)-Servern laufen (z. B. vgstation13). Erforderlich sind ein ARM64-Handy, App-Version 0.14.0 oder neuer und die Engine 299.2.2 (die App führt sie mit der korrigierten 299.2.4 aus); am besten funktioniert es auf Servern mit einigen OpenDream-Client-Änderungen, die es upstream noch nicht gibt. [OpenDream-Spiele](docs/de/opendream.md). Auf jedem Server mit Engine 299.2.2 (mit 299.2.4 ausgeführt) oder 299.2.4 (auch SS14-Servern) lassen sich außerdem der Stick und die **UI**-Taste verschieben; andere Engines haben das noch nicht. Das Teilen von Logs ist übersichtlicher geworden ([was das Archiv enthält](docs/de/share-logs.md)). Wie es weitergeht, steht in der [ROADMAP](ROADMAP.md) (auf Englisch).
 
 ## Ausprobieren (Tester gesucht)
 
@@ -42,23 +42,23 @@ Prüfe die Signatur vor der Installation: `apksigner verify --print-certs` muss 
 
 ## Unterstützte Engine-Versionen
 
-Server und Spieler stammen aus einer einzigen Hub-Momentaufnahme (23. Dezember 2026, 00:13 UTC) nach Auflösung der offiziellen Weiterleitungen; die Spielerzahlen ändern sich ständig. Aufgeführt sind die korrigierten Punkt-Releases vom 24. Dezember 2026. Die Zahlen sind die Werte dieser Momentaufnahme für die zuvor veröffentlichten Versionen (die jetzt von diesen korrigierten Releases bedient werden); der Katalog leitet außerdem weitere Versionen jeder Linie auf sie um (zum Beispiel 284.0.0 bis 284.0.9, 289.0.11, 291.0.8, 293.0.7, 298.0.0 bis 298.0.2, 299.1.2 und 299.2.0), die tatsächliche Abdeckung ist also etwas höher.
+Server und Spieler stammen aus einer einzigen Hub-Momentaufnahme (23. Dezember 2026, 00:13 UTC) nach Auflösung der offiziellen Weiterleitungen; die Spielerzahlen ändern sich ständig. Aufgeführt sind die korrigierten Punkt-Releases vom 25. Dezember 2026. Die Zahlen sind die Werte dieser Momentaufnahme für die zuvor veröffentlichten Versionen (die jetzt von diesen korrigierten Releases bedient werden); der Katalog leitet außerdem weitere Versionen jeder Linie auf sie um (zum Beispiel 284.0.0 bis 284.0.9, 289.0.11, 291.0.8, 293.0.7, 298.0.0 bis 298.0.2, 299.1.2 und 299.2.0), die tatsächliche Abdeckung ist also etwas höher.
 
 | Engine | Ersetzt | Server | Spieler |
 | --- | --- | --- | --- |
-| 299.3.1 | 299.3.0 | 2 | 71 |
-| 299.2.3 | 299.2.0 bis 299.2.2 | 13 | 513 |
-| 299.1.3 | 299.1.0 bis 299.1.2 | 5 | 53 |
-| 298.0.4 | 298.0.0 bis 298.0.3 | 1 | 219 |
-| 297.0.5 | 297.0.0 bis 297.0.4 | 49 | 476 |
-| 293.0.8 | 293.0.0 bis 293.0.7 | 9 | 59 |
-| 291.0.9 | 291.0.0 bis 291.0.8 | 4 | 36 |
-| 289.0.12 | 289.0.0 bis 289.0.11 | 14 | 66 |
-| 284.0.11 | 284.0.0 bis 284.0.10 | 2 | 55 |
+| 299.3.2 | 299.3.0, 299.3.1 | 2 | 71 |
+| 299.2.4 | 299.2.0 bis 299.2.3 | 13 | 513 |
+| 299.1.4 | 299.1.0 bis 299.1.3 | 5 | 53 |
+| 298.0.5 | 298.0.0 bis 298.0.4 | 1 | 219 |
+| 297.0.6 | 297.0.0 bis 297.0.5 | 49 | 476 |
+| 293.0.9 | 293.0.0 bis 293.0.8 | 9 | 59 |
+| 291.0.10 | 291.0.0 bis 291.0.9 | 4 | 36 |
+| 289.0.13 | 289.0.0 bis 289.0.12 | 14 | 66 |
+| 284.0.12 | 284.0.0 bis 284.0.11 | 2 | 55 |
 
 Zusammen decken diese Versionen 99 der 180 antwortenden Hub-Server und 1 548 von 2 010 Spielern (77 %) in dieser Momentaufnahme ab. Das ist eine Zählung der angeforderten Engine-Versionen und keine Aussage, dass auf diesen Servern gespielt werden kann. Die größten noch nicht portierten Versionen sind 270.1.12 und 270.1.11 (16 Server, 211 Spieler) sowie 278.0.8 (2 Server, 69 Spieler); ihre Patches erfordern manuelle Konfliktlösung. [Details](docs/compatibility.md) (auf Englisch).
 
-**Server mit zurückgezogenen Builds werden über die offizielle Weiterleitung bedient.** Am 24. Dezember 2026 haben Space Wizards das vorherige Punkt-Release jeder Linie als `insecure` markiert (Sicherheitskorrektur) und auf das korrigierte Punkt-Release umgeleitet; ein Server, der eine zurückgezogene Version meldet (zum Beispiel 299.2.2, 299.3.0 oder 297.0.4), erhält daher die korrigierte Engine (299.2.3, 299.3.1 bzw. 297.0.5), genau wie im offiziellen Launcher. Die zurückgezogenen Binärdateien werden nicht mehr angeboten, und der Launcher prüft das Ziel weiterhin gegen das offizielle Manifest ([Widerruf](docs/updates.md#revocation), auf Englisch). Es wird angenommen, dass der Server mit dem korrigierten Build kompatibel ist; so verhält sich auch der offizielle Launcher. Ob ein bestimmter Server funktioniert, hängt von seiner Engine-Version und seinem Inhalt ab; siehe [Kompatibilität](docs/compatibility.md) (auf Englisch).
+**Server mit zurückgezogenen Builds werden über die offizielle Weiterleitung bedient.** Am 24. Dezember 2026 haben Space Wizards das vorherige Punkt-Release jeder Linie als `insecure` markiert (Sicherheitskorrektur) und auf das korrigierte Punkt-Release umgeleitet; ein Server, der eine zurückgezogene Version meldet (zum Beispiel 299.2.2, 299.3.0 oder 297.0.4), erhält daher die korrigierte Engine (299.2.4, 299.3.2 bzw. 297.0.6), genau wie im offiziellen Launcher. Die zurückgezogenen Binärdateien werden nicht mehr angeboten, und der Launcher prüft das Ziel weiterhin gegen das offizielle Manifest ([Widerruf](docs/updates.md#revocation), auf Englisch). Es wird angenommen, dass der Server mit dem korrigierten Build kompatibel ist; so verhält sich auch der offizielle Launcher. Ob ein bestimmter Server funktioniert, hängt von seiner Engine-Version und seinem Inhalt ab; siehe [Kompatibilität](docs/compatibility.md) (auf Englisch).
 
 ## Vertrauensmodell
 
@@ -79,7 +79,7 @@ Das unterscheidet sich vom offiziellen Launcher; lies es, bevor du dich mit dein
 - Stick, Gesten zum Zoomen per Pinch und zum Drehen der Kamera, Vollbildmodus.
 - Optionale [Anpassung von Chat, Menü, Lobby, Charaktereditor, Late Join und Handbuch](docs/mobile-ui.md) (auf Englisch).
 - Skalierung einstellen, Stick ausblenden und FPS/CPU/Speicher-Anzeige über die **UI**-Taste.
-- Verschiebbarer Stick (Finger etwa 0,6 s darauf halten, bis er golden wird, dann ziehen) und ziehbare **UI**-Taste mit Zurücksetzen in den Anzeigeeinstellungen — auf Servern mit Engine 299.2.2 (mit 299.2.3 ausgeführt) oder 299.2.3. Siehe [Installation und Steuerung](docs/de/install.md).
+- Verschiebbarer Stick (Finger etwa 0,6 s darauf halten, bis er golden wird, dann ziehen) und ziehbare **UI**-Taste mit Zurücksetzen in den Anzeigeeinstellungen — auf Servern mit Engine 299.2.2 (mit 299.2.4 ausgeführt) oder 299.2.4. Siehe [Installation und Steuerung](docs/de/install.md).
 - OpenDream-Spiele (BYOND): Ein-Fenster-Modus mit verschiebbaren, minimierbaren Panels, WebView-Host für HTML-/tgui-Seiten, Tastatur nur beim Antippen eines Textfelds und ein Stick, der Pfeiltasten drückt. [OpenDream-Spiele](docs/de/opendream.md).
 - Ein Dialog „Share logs“ (auf Englisch), der vor dem Erstellen des Archivs zeigt, was darin enthalten ist: [was das Archiv enthält](docs/de/share-logs.md).
 

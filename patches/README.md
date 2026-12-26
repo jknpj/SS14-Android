@@ -8,17 +8,18 @@ I keep the Android changes as patches against the official sources pinned by the
 | `robust-android-platform.patch` | RobustToolbox `160be31f57129c24c1715b873b92f14d028de8b8` | `bash scripts/prepare-engine.sh` |
 | `engine-versions/286.0.2.patch` | Exact Robust `v286.0.2`, atlas/serialization API of this branch | `python3 scripts/prepare-engine-version.py 286.0.2` |
 | `engine-versions/*.patch` | Families of exact upstream versions | `python3 scripts/prepare-engine-version.py VERSION` |
-| `engine-versions/{284.0.11,289.0.12,291.0.9,293.0.8,297.0.5,298.0.4,299.1.3,299.2.3,299.3.1}.patch` | The nine supported versions (security point releases of 24 December 2026). Each is a copy of the patch of the revoked version it replaces, which applied without conflicts | `python3 scripts/prepare-engine-version.py VERSION` |
+| `engine-versions/{284.0.12,289.0.13,291.0.10,293.0.9,297.0.6,298.0.5,299.1.4,299.2.4,299.3.2}.patch` | The nine supported versions (point releases of 25 December 2026). Each is a copy of the patch of the version it replaces, which applied to the new tag without conflicts (two offsets, no fuzz) | `python3 scripts/prepare-engine-version.py VERSION` |
+| `engine-versions/{284.0.11,289.0.12,291.0.9,293.0.8,297.0.5,298.0.4,299.1.3,299.2.3,299.3.1}.patch` | The nine point releases of 24 December 2026, revoked again on 25 December; kept as the source of the copies above and for reference | `python3 scripts/prepare-engine-version.py VERSION` |
 | `engine-versions/{284.0.10,289.0.10,291.0.7,293.0.6,297.0.3,297.0.4,298.0.3,299.1.1,299.2.1,299.2.2,299.3.0}.patch` | The patches of the 11 versions revoked on 24 December 2026, kept as the source of the copies above and for reference; the official revocation blocks using them on Android. 297.0.3, 297.0.4, 298.0.3, 299.2.2 and 299.3.0 are `robust-android-platform.patch` rebased onto each exact tag with `git apply --3way`; 289.0.10, 291.0.7 and 293.0.6 come from it directly, 299.1.1 and 299.2.1 from the 299.3.0 patch, 284.0.10 from the 283.1.5 family patch | `python3 scripts/prepare-engine-version.py VERSION` |
 
-Single-window shim (`engine-versions/299.2.2-single-window-shim.patch`, copied unchanged as `299.2.3-single-window-shim.patch` for the
-security point release 299.2.3, whose Android patch `299.2.3.patch` is a copy as well): applied on top of the Android patch by
-`prepare-engine-version.py` for 299.2.2 and 299.2.3 only (`--no-shim` opts out). Contracts other code relies on, so do not rename them:
+Single-window shim (`engine-versions/299.2.2-single-window-shim.patch`, copied unchanged as `299.2.3-single-window-shim.patch` and `299.2.4-single-window-shim.patch`
+for the security point releases 299.2.3 and 299.2.4, whose Android patches `299.2.3.patch` and `299.2.4.patch` are copies as well): applied on top of the Android patch by
+`prepare-engine-version.py` for these three versions only, that is, for the versions that have a `*-single-window-shim.patch` (`--no-shim` opts out); `verify-release.py` derives the expected shim from the same files. Contracts other code relies on, so do not rename them:
 
 - The cvar `mobile.ui_button_position` exists only in the shim engine; OpenDream's client detects a phone by that cvar.
 - The console command `oswindowpos <window id> <x> <y>` is registered only while the shim is active; OpenDream checks `AvailableCommands`.
 - The shim is active on Android only while an OpenDream game runs; `ROBUST_ANDROID_SINGLE_WINDOW=always|never` overrides that for development.
-- Rollback: pointing the catalogue back to a 299.2.3 package without the shim fails the shim check of `verify-release.py`; pass `--rollback`. Revoked packages such as 299.2.2 cannot be used for a rollback, because the launcher refuses a version that the official manifest marks `insecure`.
+- Rollback: pointing the catalogue back to a 299.2.4 package without the shim fails the shim check of `verify-release.py`; pass `--rollback`. Revoked packages such as 299.2.2 cannot be used for a rollback, because the launcher refuses a version that the official manifest marks `insecure`.
 
 Security patch (`engine-versions/security-uriopener.patch`): applied to every version by `prepare-engine-version.py`, on top of the
 Android patch and the shim, with a three-way fallback; a tree that already has the change (a newer upstream tag) is left alone. It is
