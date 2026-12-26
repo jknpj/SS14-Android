@@ -60,9 +60,9 @@ jobs:
           body = head + open('report.md').read() + f"\n[Run]({os.environ['RUN_URL']})\n\n<!-- engine-watch:builds={builds} -->\n"
           open('issue.md', 'w').write(body)
           open('builds.txt', 'w').write(builds)
-          print('findings=%d' % len(report['findings']))
-          open(os.environ['GITHUB_ENV'], 'a').write('FINDINGS=%d\n' % len(report['findings']))
+          open('findings.txt', 'w').write(str(len(report['findings'])))
           PY
+          FINDINGS=$(cat findings.txt)
           existing=$(gh issue list --label engine-watch --state all --limit 1 --json number,state,body)
           number=$(jq -r '.[0].number // empty' <<<"$existing")
           state=$(jq -r '.[0].state // empty' <<<"$existing")
