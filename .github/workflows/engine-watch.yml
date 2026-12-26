@@ -1,0 +1,106 @@
+name: Engine watch
+
+# Compares the live catalogues with upstream's every 3 hours: revoked engines, missed redirects, engines hub
+# servers need, and the WebView module match. It reads and reports only: nothing is signed or published here
+# (the signing key stays on the maintainer's PC). Findings go to ONE issue labelled engine-watch.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: github.repository == 'jknpj/SS14-Android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      builds: ${{ steps.issue.outputs.builds }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the comparison logic
+        run: python3 -m unittest tests.test_engine_watch tests.test_module_keys
+      - name: Compare the catalogues with upstream
+        id: watch
+        run: |
+          set +e
+          python3 scripts/engine_watch.py --json-out report.json --md-out report.md
+          code=$?
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          # 0 clean, 1 findings; anything else means a source could not be read: fail loudly, leave the issue as it is.
+          [ "$code" -le 1 ]
+      - name: Open, update or close the engine-watch issue
+        id: issue
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CODE: ${{ steps.watch.outputs.code }}
+        run: |
+          gh label create engine-watch --color B60205 \
+            --description 'Upstream engine revocation or new version needs a rebuild' 2>/dev/null || true
+          python3 - <<'PY'
+          import json, os
+          report = json.load(open('report.json'))
+          builds = ','.join(report['suggested_builds'])
+          head = ('Automated by `engine-watch.yml`; the newest result replaces this text. Nothing is signed or published by CI: '
+                  'the maintainer builds, signs and publishes (see docs/releasing.md).\n\n')
+          body = head + open('report.md').read() + f"\n[Run]({os.environ['RUN_URL']})\n\n<!-- engine-watch:builds={builds} -->\n"
+          open('issue.md', 'w').write(body)
+          open('builds.txt', 'w').write(builds)
+          print('findings=%d' % len(report['findings']))
+          open(os.environ['GITHUB_ENV'], 'a').write('FINDINGS=%d\n' % len(report['findings']))
+          PY
+          existing=$(gh issue list --label engine-watch --state all --limit 1 --json number,state,body)
+          number=$(jq -r '.[0].number // empty' <<<"$existing")
+          state=$(jq -r '.[0].state // empty' <<<"$existing")
+          # Versions recorded by the previous run; only a version list that differs triggers a pre-build.
+          previous=$(jq -r '.[0].body // ""' <<<"$existing" | sed -n 's/.*engine-watch:builds=\([0-9A-Za-z.,_-]*\).*/\1/p' | head -n 1)
+          builds=$(cat builds.txt)
+          title='Engine watch: upstream engine changes need a rebuild'
+          if [ "$FINDINGS" -gt 0 ]; then
+            if [ -z "$number" ]; then
+              gh issue create --title "$title" --label engine-watch --body-file issue.md
+            else
+              if [ "$state" = CLOSED ]; then
+                gh issue reopen "$number"
+                previous=''
+              fi
+              gh issue edit "$number" --title "$title" --body-file issue.md
+              if [ "$builds" != "$previous" ]; then
+                gh issue comment "$number" --body "New findings or a different build list ($(date -u +%F)); see the issue text. [Run]($RUN_URL)"
+              fi
+            fi
+            if [ "$builds" != "$previous" ]; then
+              echo "builds=$builds" >> "$GITHUB_OUTPUT"
+            fi
+          elif [ "$state" = OPEN ]; then
+            printf 'Clean as of %s: every check passes. [Run](%s)\n\n<!-- engine-watch:builds= -->\n' "$(date -u '+%F %H:%M UTC')" "$RUN_URL" > issue.md
+            gh issue edit "$number" --body-file issue.md
+            gh issue comment "$number" --body "Clean again ($(date -u +%F)). Closing. [Run]($RUN_URL)"
+            gh issue close "$number"
+          fi
+
+  # Pre-build only when the suggested list changed: unsigned artifacts (throwaway key) and the patch apply check
+  # are then ready for the maintainer. A reusable workflow call needs no extra token permission, unlike
+  # dispatching engine-versions.yml through the API (actions: write).
+  prebuild:
+    needs: watch
+    if: needs.watch.outputs.builds != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/engine-versions.yml
+    with:
+      versions: ${{ needs.watch.outputs.builds }}

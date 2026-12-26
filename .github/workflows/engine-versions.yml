@@ -6,6 +6,14 @@ on:
     paths:
       - 'patches/engine-versions/**'
       - '.github/workflows/engine-versions.yml'
+  workflow_call:
+    inputs:
+      scope:
+        type: string
+        default: recent
+      versions:
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       scope:
@@ -36,12 +44,18 @@ jobs:
           EXACT_VERSIONS: ${{ inputs.versions }}
         run: |
           python3 - <<'PY'
-          import json, os, re
-          recent = ['299.3.0', '299.2.2', '299.2.1', '299.1.1', '298.0.3', '297.0.4', '297.0.3',
-                    '293.0.6', '291.0.7', '289.0.10', '284.0.10']
-          versions = list(json.load(open('docs/engine-versions-observed.json'))['canonical_after_official_redirects']) if os.environ['SCOPE'] == 'observed-hub' else recent
+          import json, os, re, subprocess
+          def served():
+              # The builds of the live engines.json (redirect entries excluded), read and validated by the script.
+              out = subprocess.run(['python3', 'scripts/engine_watch.py', '--print-served'],
+                                   check=True, capture_output=True, text=True).stdout.strip()
+              return out.split(',')
           if os.environ.get('EXACT_VERSIONS', '').strip():
               versions = list(dict.fromkeys(v.strip() for v in os.environ['EXACT_VERSIONS'].split(',')))
+          elif os.environ.get('SCOPE') == 'observed-hub':
+              versions = list(json.load(open('docs/engine-versions-observed.json'))['canonical_after_official_redirects'])
+          else:
+              versions = served()
           if not 1 <= len(versions) <= 50 or any(not re.fullmatch(r'[0-9]+(?:\.[0-9]+){2,3}(?:-[A-Za-z0-9._-]+)?', v) for v in versions):
               raise SystemExit('Expected 1–50 exact upstream engine versions.')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:

@@ -48,6 +48,40 @@ def resolve(merged, engine_version):
     return key, merged[key]
 
 
+def built_for_engine(built, engine):
+    """True when a module's Robust.Client reference ('a.b.c.d') is the exact engine version."""
+    return built is not None and parse_version(built + '.0')[:4] == parse_version(engine + '.0')[:4]
+
+
+def engine_module_results(official_versions, catalog_versions, engines, built_for, rids=('android-arm64', 'android-x64')):
+    """(ok, message) for each engine: it must resolve to a module package built for that exact version.
+
+    built_for(platform) returns (available, built): whether the package could be inspected, and the
+    Robust.Client version it references (None when it has no such reference).
+    """
+    results = []
+    merged = merged_versions(official_versions, catalog_versions)
+    for engine in engines:
+        resolved = resolve(merged, engine)
+        if resolved is None:
+            results.append((False, f'engine {engine}: no {MODULE} key at or below it'))
+            continue
+        key, entry = resolved
+        for rid in rids:
+            platform = entry.get('platforms', {}).get(rid)
+            label = f'engine {engine}: {MODULE} {key}/{rid}'
+            if platform is None:
+                results.append((False, f'{label} has no package'))
+                continue
+            available, built = built_for(platform)
+            if not available:
+                results.append((False, f'{label} is not among the local module packages (pass --modules)'))
+            else:
+                results.append((built_for_engine(built, engine),
+                                f'{label} was built for engine {built}' + ('' if built else ' (no Robust.Client reference)')))
+    return results
+
+
 def assembly_refs(dll):
     """Name -> 'a.b.c.d' of every AssemblyRef of a managed assembly (ECMA-335 metadata, no runtime needed)."""
     sections = []

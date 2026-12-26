@@ -19,7 +19,7 @@ Update the version code/display version, the patches, the CHANGELOG and the chec
 
 Before choosing the engine list, fetch the official manifest and the hub: take the newest versions that are not `insecure`, and the versions the most populated servers need after the official redirects ([snapshot format](engine-versions-observed.json)). Keep the list small.
 
-Run `engine-versions.yml` (it also runs on a push that touches `patches/engine-versions/`; scope `recent` is the supported list), and `android-client.yml` for `android-arm64` and `android-x64`, `runtime=coreclr` and a new `version_code`. The host and the engines can be built in parallel. The APK contains no engines; their catalogue is published separately.
+Run `engine-versions.yml` (it also runs on a push that touches `patches/engine-versions/`; scope `recent` builds every concrete version in the live `engines.json`; for new versions pass `versions=`), and `android-client.yml` for `android-arm64` and `android-x64`, `runtime=coreclr` and a new `version_code`. The host and the engines can be built in parallel. The APK contains no engines; their catalogue is published separately.
 
 ## 2. Verify and sign the engines
 
@@ -98,3 +98,14 @@ Run the workflow with a new `android-host-*` tag (for example `android-host-0.13
 **Publish the `updates` catalogue in the same step as the releases.** An app without a matching catalogue cannot get any engine: the catalogue inherited from CibargStar/SS14-Android lists revoked engines signed with a key this fork does not trust, so a new APK fails closed on it (safe, but unusable). Re-run `create-update-catalog.py` against a fresh official manifest right before the push. The first fork APK has no installed base, so going live early is harmless; for later releases, publish the engines first, then the catalogue, so that a catalogue never points at an asset that does not exist yet.
 
 Delete the temporary staging/upload branches only after the workflow has finished and the release has been checked. Keep published binaries unchanged: a fix is released under a new tag.
+
+## Engine watch
+
+`engine-watch.yml` runs every 3 hours (and on demand) and compares the live `updates` catalogues with upstream's `manifest.json` and `modules.json` and the hub server list. It is read-only: it signs and publishes nothing. It reports, in one issue labelled `engine-watch`:
+
+- **a** a build the catalogue serves that upstream has marked `insecure`, with the version upstream points at instead;
+- **b** an official redirect inside a line we serve that the catalogue does not mirror exactly;
+- **c** an engine version that hub servers request (server and player counts) and the catalogue cannot resolve to a non-insecure build. Counts come from the hub's `api/servers/info` (the launcher's call) for at most 250 servers, 8 at a time. Versions below 10 players and 3 servers are listed but do not count;
+- **d** the checks of `verify-release.py --official-modules`: every module key is in the official `modules.json`, and the module each single-window-shim engine resolves to was built for that exact version. The module packages are downloaded and read, never run.
+
+The issue is updated in place, and closed with a comment when everything is clean. When the suggested build list changes, the workflow also calls `engine-versions.yml` with `versions=<list>` (at most 12), so unsigned artifacts (throwaway key) and the patch apply check wait for you. Then follow this document: import, sign on your PC, publish. Locally: `python3 scripts/engine_watch.py` (exit 1 means findings, 2 an unreadable source).

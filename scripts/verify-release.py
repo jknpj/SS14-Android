@@ -301,24 +301,13 @@ if args.official_modules:
         if args.modules:
             for archive_path in args.modules.glob('Robust.Client.WebView*.zip'):
                 packages[hashlib.sha256(archive_path.read_bytes()).hexdigest()] = archive_path
-        merged = module_keys.merged_versions(official_versions, catalog_versions)
-        for engine in webview_engines:
-            resolved = module_keys.resolve(merged, engine)
-            if resolved is None:
-                check(False, f'engine {engine}: no {module_keys.MODULE} key at or below it')
-                continue
-            key, entry = resolved
-            for rid in ('android-arm64', 'android-x64'):
-                platform = entry.get('platforms', {}).get(rid)
-                label = f'engine {engine}: {module_keys.MODULE} {key}/{rid}'
-                if platform is None:
-                    check(False, f'{label} has no package')
-                elif platform['sha256'] not in packages:
-                    check(False, f'{label} is not among the local module packages (pass --modules)')
-                else:
-                    with zipfile.ZipFile(packages[platform['sha256']]) as archive:
-                        built = module_keys.assembly_refs(archive.read('Robust.Client.WebView.dll')).get('Robust.Client')
-                    check(built is not None and module_keys.parse_version(built + '.0')[:4] == module_keys.parse_version(engine + '.0')[:4],
-                          f'{label} was built for engine {built}' + ('' if built else ' (no Robust.Client reference)'))
+        def built_for(platform):
+            if platform['sha256'] not in packages:
+                return False, None
+            with zipfile.ZipFile(packages[platform['sha256']]) as archive:
+                return True, module_keys.assembly_refs(archive.read('Robust.Client.WebView.dll')).get('Robust.Client')
+
+        for ok, message in module_keys.engine_module_results(official_versions, catalog_versions, webview_engines, built_for):
+            check(ok, message)
 print('\n' + ('ALL CHECKS PASSED' if not failures else f'{len(failures)} CHECK(S) FAILED'))
 sys.exit(1 if failures else 0)
