@@ -77,7 +77,11 @@ jobs:
         with:
           global-json-file: global.json
       - name: Apply Android platform changes to exact upstream sources
-        run: python3 scripts/prepare-engine-version.py '${{ matrix.version }}'
+        env:
+          # Pre-builds (workflow_call from engine-watch, workflow_dispatch) may use the patch of the closest lower
+          # point release on the same line, which must still apply without fuzz. A push (patches changed) never does.
+          FALLBACK: ${{ github.event_name != 'push' && '--fallback-previous' || '' }}
+        run: python3 scripts/prepare-engine-version.py '${{ matrix.version }}' $FALLBACK
       - name: Build original engine for Android
         run: >-
           dotnet build engine/versions/${{ matrix.version }}/Robust.Client/Robust.Client.csproj
@@ -88,6 +92,11 @@ jobs:
           mkdir -m 700 .keys
           openssl genpkey -algorithm ED25519 -out .keys/temporary.pem
           python3 scripts/package-android-engine.py --engine engine/versions/${{ matrix.version }} --key .keys/temporary.pem --version '${{ matrix.version }}'
+      - name: Add the generated patch copies (fallback builds), ready to commit
+        run: |
+          if [ -d artifacts/patch-copies ]; then
+            cp -r artifacts/patch-copies artifacts/engines/patch-copies
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ss14-android-engine-${{ matrix.version }}
