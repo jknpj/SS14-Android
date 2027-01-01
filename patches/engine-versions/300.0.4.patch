@@ -1098,7 +1098,7 @@ index ff275bc73..8c01fe926 100644
  // Maybe we should merge these CPU side.
  // idk yet.
 diff --git a/Robust.Client/Graphics/Clyde/Shaders/shadow-depth.vert b/Robust.Client/Graphics/Clyde/Shaders/shadow-depth.vert
-index 76ed65ea4..9d387741b 100644
+index 76ed65ea4..e6917b6b8 100644
 --- a/Robust.Client/Graphics/Clyde/Shaders/shadow-depth.vert
 +++ b/Robust.Client/Graphics/Clyde/Shaders/shadow-depth.vert
 @@ -12,7 +12,7 @@ attribute vec4 aPos;
@@ -1110,6 +1110,15 @@ index 76ed65ea4..9d387741b 100644
  varying highp vec2 segmentDepth;
  
  // Note: This is *not* the standard projectionMatrix!
+@@ -35,6 +35,8 @@ void main()
+     // aPos is clockwise, but we need anticlockwise so swap it here
+     vec2 pA = aPos.zw - shadowLightCentre;
+     vec2 pB = aPos.xy - shadowLightCentre;
++    if (dot(pA, pA) < 1e-8) pA = vec2(1e-4, 0.0);
++    if (dot(pB, pB) < 1e-8) pB = vec2(1e-4, 0.0);
+     float xA = atan(pA.y, -pA.x);
+     float xB = atan(pB.y, -pB.x);
+ 
 diff --git a/Robust.Client/Graphics/Clyde/Shaders/winblit.vert b/Robust.Client/Graphics/Clyde/Shaders/winblit.vert
 index 75211d3ba..a0f5bee5a 100644
 --- a/Robust.Client/Graphics/Clyde/Shaders/winblit.vert
