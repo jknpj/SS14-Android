@@ -1,4 +1,6 @@
 """Comparison logic of scripts/engine_watch.py: revoked builds, missed redirects, hub demand, module match."""
+import contextlib
+import io
 import pathlib
 import sys
 import unittest
@@ -144,6 +146,20 @@ class ModuleMatch(unittest.TestCase):
         found = self.run_check(['1.0.0'], {'1.0.2'}, {'1.0.0': (False, None)})
         self.assertEqual(len(found), 2)
         self.assertEqual(self.run_check(['1.0.0'], {'7.7.7'}, {'1.0.0': dll_for('0.0.1')}), [])
+
+
+    def test_only_the_newest_shim_build_needs_the_module_the_older_one_is_info(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            found = self.run_check(['2.0.0'], {'1.0.2', '2.0.0'}, {'2.0.0': dll_for('2.0.0')})
+        self.assertEqual(found, [])
+        self.assertIn('INFO engine 1.0.2: no Robust.Client.WebView module: the slot serves 2.0.0', err.getvalue())
+
+    def test_the_newest_shim_build_is_still_flagged_when_its_module_is_wrong(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            found = self.run_check(['2.0.0'], {'1.0.2', '2.0.0'}, {'2.0.0': dll_for('1.0.2')})
+        self.assertEqual(len(found), 2)
+        self.assertTrue(all(f['problem'].startswith('engine 2.0.0:') for f in found))
 
 
 class Suggestions(unittest.TestCase):

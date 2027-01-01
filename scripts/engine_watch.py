@@ -188,7 +188,9 @@ def check_modules(catalog, official_modules, module_catalog, shim_engines, built
     if built_for is None:
         return findings
     served = set(served_builds(catalog))
-    engines = [v for v in sorted(shim_engines, key=version_key) if v in served]
+    engines, older = module_keys.split_shim_engines([v for v in shim_engines if v in served])
+    for engine in older:
+        print('INFO ' + module_keys.no_module_note(engine, engines[0]), file=sys.stderr)
     for ok, message in module_keys.engine_module_results(official_versions, catalog_versions, engines, built_for):
         if not ok:
             findings.append(dict(check='d', problem=message))

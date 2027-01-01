@@ -53,6 +53,16 @@ def built_for_engine(built, engine):
     return built is not None and parse_version(built + '.0')[:4] == parse_version(engine + '.0')[:4]
 
 
+def split_shim_engines(engines):
+    """(required, older): the single module slot serves the newest shim build, so only it needs a module."""
+    ordered = sorted(engines, key=parse_version)
+    return ordered[-1:], ordered[:-1]
+
+
+def no_module_note(engine, newest):
+    return f'engine {engine}: no {MODULE} module: the slot serves {newest}'
+
+
 def engine_module_results(official_versions, catalog_versions, engines, built_for, rids=('android-arm64', 'android-x64')):
     """(ok, message) for each engine: it must resolve to a module package built for that exact version.
 

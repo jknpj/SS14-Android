@@ -307,6 +307,9 @@ if args.official_modules:
             with zipfile.ZipFile(packages[platform['sha256']]) as archive:
                 return True, module_keys.assembly_refs(archive.read('Robust.Client.WebView.dll')).get('Robust.Client')
 
+        webview_engines, older_engines = module_keys.split_shim_engines(webview_engines)
+        for engine in older_engines:
+            print('INFO  ' + module_keys.no_module_note(engine, webview_engines[0]))
         for ok, message in module_keys.engine_module_results(official_versions, catalog_versions, webview_engines, built_for):
             check(ok, message)
 print('\n' + ('ALL CHECKS PASSED' if not failures else f'{len(failures)} CHECK(S) FAILED'))

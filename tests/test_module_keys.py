@@ -46,6 +46,13 @@ class ModuleKeyChecks(unittest.TestCase):
     def test_versions_compare_numerically(self):
         self.assertLess(m.parse_version('299.2.3'), m.parse_version('299.10.0'))
 
+    def test_only_the_newest_shim_engine_is_required_to_have_the_module(self):
+        self.assertEqual(m.split_shim_engines(['299.2.7', '300.0.4', '299.10.0']), (['300.0.4'], ['299.2.7', '299.10.0']))
+        self.assertEqual(m.split_shim_engines(['299.2.7']), (['299.2.7'], []))
+        self.assertEqual(m.split_shim_engines([]), ([], []))
+        self.assertEqual(m.no_module_note('299.2.7', '300.0.4'),
+                         'engine 299.2.7: no Robust.Client.WebView module: the slot serves 300.0.4')
+
 
 if __name__ == '__main__':
     unittest.main()
