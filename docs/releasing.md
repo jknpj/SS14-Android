@@ -38,7 +38,7 @@ Optionally create a delta for a known official ZIP with `scripts/create-engine-p
 
 ## 3. Publish the engines
 
-Prepare a temporary `engine-staging` branch: the signed ZIPs and `.sig` files, `payloads.json` with the SHA-256 of each file, and `notes.md` with sources and checks. Run `publish-signed-engines.yml` with a **new** immutable tag (for example `android-engines-20261226-2`). The workflow checks the hashes and signatures with the pinned public key and uploads the files.
+Prepare a temporary `engine-staging` branch: the signed ZIPs and `.sig` files, `payloads.json` with the SHA-256 of each file, and `notes.md` with sources and checks. Run `publish-signed-engines.yml` with a **new** immutable tag (for example `android-engines-20270101-2`). The workflow checks the hashes and signatures with the pinned public key and uploads the files.
 
 After publishing, compare the sizes and SHA-256 of all release assets with the local files. Only then build the catalogue (the `--release-base` must name the tag you just published):
 
@@ -46,11 +46,13 @@ After publishing, compare the sizes and SHA-256 of all release assets with the l
 curl -fsSL https://robust-builds.cdn.spacestation14.com/manifest.json -o official-manifest.json
 python3 scripts/create-update-catalog.py --official official-manifest.json \
   --engines artifacts/release-engines \
-  --release-base https://github.com/jknpj/SS14-Android/releases/download/android-engines-20261226-2 \
+  --release-base https://github.com/jknpj/SS14-Android/releases/download/android-engines-20270101-2 \
   --output engines.json
 ```
 
 The generator rejects revoked binaries and keeps only the official redirects to a published, permitted target. Run it again right before publishing the catalogue: the official manifest changes.
+
+When upstream changes a file that the Android patch touches in the same place, `git apply --check` fails (no fuzz is accepted). Rebase that one hunk against the exact tag (apply the old patch without that file, edit the file, `git diff`), keep the patch-to-patch diff for review and check that nothing else changed (on 1 January this was the `ConsoleLogHandler.cs` hunk). `prepare-engine-version.py` applies `security-uriopener.patch` only to trees that lack the UriOpener fix; the upstream tags now carry it, and a tree with the refined upstream form is accepted as it is.
 
 ## 4. Prepare the APK
 
@@ -71,9 +73,9 @@ Then run the static verification of everything that will be published:
 ```bash
 python3 scripts/verify-release.py --apk signed.apk --engines artifacts/release-engines \
   --catalog engines.json --official official-manifest.json \
-  --allow-version 284.0.12 --allow-version 289.0.13 --allow-version 291.0.10 \
-  --allow-version 293.0.9 --allow-version 297.0.6 --allow-version 298.0.5 \
-  --allow-version 299.1.4 --allow-version 299.2.4 --allow-version 299.3.2
+  --allow-version 284.0.15 --allow-version 289.0.16 --allow-version 291.0.13 \
+  --allow-version 293.0.12 --allow-version 297.0.9 --allow-version 298.0.8 \
+  --allow-version 299.1.7 --allow-version 299.2.7 --allow-version 299.3.5
 ```
 
 When a module is published, check the module catalogue as well. Fetch the official `modules.json` from `https://robust-builds.cdn.spacestation14.com/modules.json` and pass it with the live or staged `modules.json`, the module packages and `engines.json`:

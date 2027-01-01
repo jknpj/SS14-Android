@@ -1,5 +1,16 @@
 # Changes
 
+## 2027-01-01: point-release engine update (engines only)
+
+No app version bump and no new APK. The engines are downloaded from the catalogue, so the app picks up the new ones on the next connection.
+
+- On 1 January 2027 Space Wizards released 299.2.7 and the matching point releases of every other line (further sandbox checks and fixes) and marked the previous point release of each line `insecure` again, redirecting it to the new one. All nine engines served since 26 December were affected, so every server was blocked on Android until the new versions were served.
+- Nine engines are served: 284.0.15, 289.0.16, 291.0.13, 293.0.12, 297.0.9, 298.0.8, 299.1.7, 299.2.7 and 299.3.5. Each is the exact upstream tag with the Android patch of the version it replaces; 299.2.7 carries the single-window shim ([android-engines-20270101-1](https://github.com/jknpj/SS14-Android/releases/tag/android-engines-20270101-1); the other eight are in [android-engines-20270101-2](https://github.com/jknpj/SS14-Android/releases/tag/android-engines-20270101-2)). They were compiled in Release mode and tested with the engine tests. The WebView module was rebuilt for 299.2.7 ([android-modules-20270101-1](https://github.com/jknpj/SS14-Android/releases/tag/android-modules-20270101-1)) and is served in the `288.1.0` module slot, so OpenDream games work on 299.2.7.
+- Upstream rewrote the UTF-8 fast path of the console log handler, which our Android log hunk sits in front of. That one hunk of the Android patch was adapted (the Android branch still comes first, the fast path calls upstream's `WriteUtf8`); every other hunk is unchanged.
+- The new upstream tags already contain the UriOpener fix in a refined form, so `prepare-engine-version.py` now accepts a tree that has it instead of applying `security-uriopener.patch`.
+- The catalogue follows the official redirects exactly: 101 entries, nine of them packages and 92 redirects. A server that reports any earlier version of these lines is served by the current engine. The packages of the revoked versions stay in the older releases for reference, but the launcher refuses a version that the official manifest marks `insecure` ([revocation](docs/updates.md#revocation)).
+- [Compatibility](docs/compatibility.md), the README tables and the patch table now name these versions.
+
 ## 2026-12-26: sandbox hardening engine update (engines only)
 
 No app version bump and no new APK. The engines are downloaded from the catalogue, so the app picks up the new ones on the next connection.
