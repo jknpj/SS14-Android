@@ -13,7 +13,7 @@
 
 **维护者：**[jknpj](https://github.com/jknpj)。**原作者：**[CibargStar](https://github.com/CibargStar)，他编写了截至 0.12.0-dev 的移植版；最初的移动端适配由 SolomonNumb1 和 Ixee24 完成（参见 [patches/README.md](patches/README.md) 和[许可证](#许可证)）。本分支更新了所支持的引擎，把签名密钥换成了自己的，并以 Release 模式构建 APK。它与 Space Wizards 没有任何关联。
 
-**实验性 Alpha。**目标是能够连接任何服务器。目前支持 9 个引擎版本；尚未验证对所有分支服务器的支持，也未验证完整的一局游戏。欢迎测试者反馈（参见[参与测试](#参与测试)）。[兼容性](docs/compatibility.md) · [验证结果](docs/current-validation.md)。
+**实验性 Alpha。**目标是能够连接任何服务器。目前支持 10 个引擎版本；尚未验证对所有分支服务器的支持，也未验证完整的一局游戏。欢迎测试者反馈（参见[参与测试](#参与测试)）。[兼容性](docs/compatibility.md) · [验证结果](docs/current-validation.md)。
 
 **0.14.0 新增：OpenDream 游戏。**现在你可以玩运行在 [OpenDream](https://github.com/OpenDreamProject/OpenDream) 服务器上的 BYOND 游戏（例如 vgstation13）。需要 ARM64 手机、0.14.0 或更新版本的应用以及 300.0.1（应用用修复后的 300.0.4 运行它）引擎；在带有一些尚未进入上游的 OpenDream 客户端改动的服务器上效果最好。[玩 OpenDream 游戏](docs/zh-CN/opendream.md)。在任何运行 299.2.2（实际使用 299.2.7）、299.2.7、300.0.1（实际使用 300.0.4）或 300.0.4 引擎的服务器上（包括 SS14 服务器），摇杆和 **UI** 按钮也可以移动；其他引擎暂时还没有此功能。日志分享也更清晰了（[压缩包里有什么](docs/zh-CN/share-logs.md)）。后续计划见 [ROADMAP](ROADMAP.md)。
 
@@ -26,7 +26,7 @@
 
 预期情况：第一次连接会下载该服务器所需的引擎，然后下载其内容，这可能需要一段时间（基于 Goob 内容的服务器体积较大）。之后的连接会复用这些下载内容。
 
-已知问题：在部分 Mali GPU 上，一些自定义着色器可能只显示为简单效果。无法编译的着色器不再导致游戏中断：引擎会重试一次，否则将其绘制为普通精灵。该修复已包含在全部 9 个引擎中。
+已知问题：在部分 Mali GPU 上，一些自定义着色器可能只显示为简单效果。无法编译的着色器不再导致游戏中断：引擎会重试一次，否则将其绘制为普通精灵。该修复已包含在全部 10 个引擎中。
 
 要反馈使用情况，请提交[设备报告](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml)（欢迎使用葡萄牙语）。要附上日志，请在应用中打开 设置 并使用 "打开日志文件夹"：它会打开一个 "Share logs"（分享日志）对话框，列出可选的附加内容，生成一个 zip 压缩包并打开分享面板（[压缩包里有什么](docs/zh-CN/share-logs.md)）。**压缩包始终包含你的 SS14 账号名和服务器地址（不含密码），而 issue 是公开的**，所以只有在你能接受这一点时才附上它。引擎覆盖范围和限制：[兼容性](docs/compatibility.md)。
 

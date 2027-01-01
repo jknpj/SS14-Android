@@ -46,4 +46,4 @@ Si una ventana se comporta de forma extraña en tu servidor, pregunta a su perso
 
 - Solo el motor 299.2.7 o 300.0.4 y solo ARM64 (véase arriba). Los servidores con otros motores muestran el mensaje habitual de "no disponible" o funcionan sin páginas web. Los servidores que siguen en la 299.2.x se unen sin paneles web hasta que se actualicen: el módulo de vista web ahora está compilado para la 300.0.4.
 - Todo en un juego OpenDream depende del código del servidor. Informa de los problemas con un [informe de dispositivo](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) o un [informe de errores](https://github.com/jknpj/SS14-Android/issues/new/choose), y lee [Compartir registros](share-logs.md) antes de adjuntar un registro.
-- El joystick y el botón UI movibles de la 0.14.0 están en el motor 299.2.7 o 300.0.4, así que funcionan en todos los servidores que lo usan, SS14 incluido; véase [Instalación y controles](install.md).
+- El joystick y el botón UI movibles de la 0.14.0 están en el motor 299.2.7 o 300.0.4, así que funcionan en todos los servidores que usan alguno de los dos, SS14 incluido; véase [Instalación y controles](install.md).

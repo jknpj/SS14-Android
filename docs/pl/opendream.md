@@ -46,4 +46,4 @@ Jeśli okno na Twoim serwerze zachowuje się dziwnie, zapytaj obsługę, czy ser
 
 - Tylko silnik 299.2.7 lub 300.0.4 i tylko ARM64 (zob. wyżej). Serwery na innych silnikach pokazują zwykły komunikat „niedostępne” albo działają bez stron internetowych. Serwery, które nadal działają na 299.2.x, łączą się bez paneli internetowych, dopóki się nie zaktualizują: moduł widoku internetowego jest teraz zbudowany dla 300.0.4.
 - Wszystko w grze na OpenDream zależy od kodu serwera. Zgłaszaj problemy przez [raport o urządzeniu](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) lub [raport o błędzie](https://github.com/jknpj/SS14-Android/issues/new/choose) i przeczytaj [Udostępnianie logów](share-logs.md), zanim dołączysz log.
-- Przesuwany drążek i przycisk UI z 0.14.0 są w silniku 299.2.7 lub 300.0.4, więc działają na każdym serwerze, który go używa, także na serwerach SS14; zob. [Instalacja i sterowanie](install.md).
+- Przesuwany drążek i przycisk UI z 0.14.0 są w silniku 299.2.7 lub 300.0.4, więc działają na każdym serwerze, który używa jednego z nich, także na serwerach SS14; zob. [Instalacja i sterowanie](install.md).

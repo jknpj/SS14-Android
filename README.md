@@ -13,7 +13,7 @@ An unofficial Android port of Space Station 14 based on the **original SS14.Laun
 
 **Maintainer:** [jknpj](https://github.com/jknpj). **Original author:** [CibargStar](https://github.com/CibargStar), who wrote the port up to 0.12.0-dev; the initial mobile adaptation is by SolomonNumb1 and Ixee24 (see [patches/README.md](patches/README.md) and the [licences](#licences)). This fork updates the supported engines, replaces the signing keys with its own, and builds the APK in Release mode. It has no affiliation with Space Wizards.
 
-**Experimental alpha.** The goal is to connect to any server. 9 engine versions are currently supported; support for all forks and a full game round have not been verified. Reports from testers are welcome (see [Try it](#try-it-testers-wanted)). [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
+**Experimental alpha.** The goal is to connect to any server. 10 engine versions are currently supported; support for all forks and a full game round have not been verified. Reports from testers are welcome (see [Try it](#try-it-testers-wanted)). [Compatibility](docs/compatibility.md) · [Validation results](docs/current-validation.md).
 
 **New in 0.14.0: OpenDream games.** You can now play BYOND games that run on [OpenDream](https://github.com/OpenDreamProject/OpenDream) servers (such as vgstation13). It needs an ARM64 phone, app 0.14.0 or later and engine 300.0.1 (the app serves it with the fixed 300.0.4), and it works best on servers that carry some OpenDream client changes that are not upstream yet. [Playing OpenDream games](docs/opendream.md). On any server that runs engine 299.2.2 (served with 299.2.7), 299.2.7, 300.0.1 (served with 300.0.4) or 300.0.4 (SS14 servers included) the joystick and the **UI** button can also be moved; other engines do not have this yet. The log sharing is clearer ([what is in the zip](docs/share-logs.md)). See the [ROADMAP](ROADMAP.md) for what is next.
 
@@ -26,7 +26,7 @@ This is a **pre-release** and it needs testers.
 
 What to expect: the first connection downloads the engine for that server and then its content, which can take a while (servers based on Goob content are large). Later connections reuse them.
 
-Known issue: on some Mali GPUs, some custom shaders may render plainly. A shader that does not compile no longer stops the game: the engine retries it once and otherwise draws it as a plain sprite. This fix is in all 9 engines.
+Known issue: on some Mali GPUs, some custom shaders may render plainly. A shader that does not compile no longer stops the game: the engine retries it once and otherwise draws it as a plain sprite. This fix is in all 10 engines.
 
 To report how it went, open a [device report](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) (Portuguese is welcome). To attach a log, open Options in the app and use "Open log directory": it opens a "Share logs" dialog that lists the optional extras, builds a zip and opens the share sheet ([what is in the zip](docs/share-logs.md)). **The zip always contains your SS14 account name and the server addresses (no password), and issues are public**, so attach it only if you are fine with that. Engine coverage and limits: [Compatibility](docs/compatibility.md).
 

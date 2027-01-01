@@ -46,4 +46,4 @@ If a window behaves oddly on your server, ask its staff whether the server has t
 
 - Only engine 299.2.7 or 300.0.4 and only ARM64 (see above). Servers on other engines show the usual "not available" message or work without web pages. Servers still on 299.2.x join without web panels until they update: the web view module is now built for 300.0.4.
 - Everything in an OpenDream game depends on the server's code. Report problems with a [device report](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) or a [bug report](https://github.com/jknpj/SS14-Android/issues/new/choose), and read [Share logs](share-logs.md) before attaching a log.
-- The movable joystick and UI button of 0.14.0 are in engine 299.2.7 or 300.0.4, so they work on every server that uses it, SS14 servers included; see [Installation and controls](install.md).
+- The movable joystick and UI button of 0.14.0 are in engine 299.2.7 or 300.0.4, so they work on every server that uses one of them, SS14 servers included; see [Installation and controls](install.md).
