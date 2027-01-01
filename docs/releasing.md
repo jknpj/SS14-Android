@@ -75,7 +75,8 @@ python3 scripts/verify-release.py --apk signed.apk --engines artifacts/release-e
   --catalog engines.json --official official-manifest.json \
   --allow-version 284.0.15 --allow-version 289.0.16 --allow-version 291.0.13 \
   --allow-version 293.0.12 --allow-version 297.0.9 --allow-version 298.0.8 \
-  --allow-version 299.1.7 --allow-version 299.2.7 --allow-version 299.3.5
+  --allow-version 299.1.7 --allow-version 299.2.7 --allow-version 299.3.5 \
+  --allow-version 300.0.4
 ```
 
 When a module is published, check the module catalogue as well. Fetch the official `modules.json` from `https://robust-builds.cdn.spacestation14.com/modules.json` and pass it with the live or staged `modules.json`, the module packages and `engines.json`:
@@ -85,7 +86,7 @@ python3 scripts/verify-release.py --modules artifacts/release-modules --module-c
   --official-modules official-modules.json --catalog engines.json
 ```
 
-It fails when the catalogue has a `Robust.Client.WebView` key that the official file does not list (the launcher merge ignores such a key, so the module is never installed), and when the module that an engine with the single-window shim resolves to was not built for that exact engine version (the module then disables itself and web pages stay blank).
+It fails when the catalogue has a `Robust.Client.WebView` key that the official file does not list (the launcher merge ignores such a key, so the module is never installed), and when the module that the newest engine with the single-window shim resolves to was not built for that exact engine version (the module then disables itself and web pages stay blank). The single `288.1.0` slot serves one engine's module at a time, so older shim engines (299.2.7 after 300.0.4) are reported as INFO ("no Robust.Client.WebView module: the slot serves <newest>"), not FAIL; `engine_watch.py` check (d) follows the same rule.
 
 The SHA-256 of the DER certificate must match `updates/apk-certificate-sha256.txt`. The script also checks `debuggable` is absent, the package ID, the pinned engine key and update URLs, that no engine is bundled and that no old-maintainer string or key appears in any file or assembly. `zipalign -P 16` does not fix the ELF alignment of dependencies.
 

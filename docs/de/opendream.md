@@ -8,8 +8,8 @@ Ab Version 0.14.0 kann die App BYOND-Spielen beitreten, die auf [OpenDream](http
 
 - **App-Version 0.14.0 oder neuer.** Ältere Versionen brechen mit der englischen Meldung „This server requires additional functionality that is not yet supported on your current platform“ ab (sinngemäß: Der Server benötigt zusätzliche Funktionen, die auf deiner Plattform noch nicht unterstützt werden).
 - **Ein ARM64-Handy.** Das Webseiten-Modul wird nur für ARM64 gebaut, daher können x86-64-Builds (Emulatoren) OpenDream-Spielen nicht beitreten.
-- **Einen Server mit Engine 299.2.2 (die Version, auf die OpenDream festgelegt ist).** Seit dem 1. Januar führt die App sie mit der korrigierten 299.2.7 aus, die denselben Ein-Fenster-Modus und ein neu gebautes Web-Ansicht-Modul hat. Die App lädt sie automatisch herunter. [Unterstützte Engines](../compatibility.md) (auf Englisch).
-- Internetzugang. Beim ersten Verbinden werden die Engine 299.2.7, dann das Web-Ansicht-Modul und dann der Spielinhalt heruntergeladen. Das kann dauern.
+- **Einen Server mit Engine 300.0.1 (die Version, auf die OpenDream festgelegt ist).** Seit dem 1. Januar führt die App sie mit der korrigierten 300.0.4 aus, die denselben Ein-Fenster-Modus und ein neu gebautes Web-Ansicht-Modul hat. Die App lädt sie automatisch herunter. [Unterstützte Engines](../compatibility.md) (auf Englisch).
+- Internetzugang. Beim ersten Verbinden werden die Engine 300.0.4, dann das Web-Ansicht-Modul und dann der Spielinhalt heruntergeladen. Das kann dauern.
 
 ## So spielst du
 
@@ -44,6 +44,6 @@ Verhält sich ein Fenster auf deinem Server seltsam, frage die Administration, o
 
 ## Bekannte Einschränkungen
 
-- Nur Engine 299.2.2 oder 299.2.7 und nur ARM64 (siehe oben). Server mit anderen Engines zeigen die übliche Meldung „nicht verfügbar“ oder laufen ohne Webseiten.
+- Nur Engine 299.2.7 oder 300.0.4 und nur ARM64 (siehe oben). Server mit anderen Engines zeigen die übliche Meldung „nicht verfügbar“ oder laufen ohne Webseiten. Server, die noch auf 299.2.x laufen, verbinden sich ohne Web-Fenster, bis sie aktualisiert sind: Das Web-Ansicht-Modul ist jetzt für 300.0.4 gebaut.
 - Alles in einem OpenDream-Spiel hängt vom Servercode ab. Melde Probleme über einen [Geräte-Bericht](https://github.com/jknpj/SS14-Android/issues/new?template=device-report.yml) oder einen [Fehlerbericht](https://github.com/jknpj/SS14-Android/issues/new/choose) und lies [Logs teilen](share-logs.md), bevor du ein Log anhängst.
-- Der verschiebbare Stick und die UI-Taste aus 0.14.0 stecken in der Engine 299.2.2 oder 299.2.7 und funktionieren daher auf jedem Server, der sie verwendet, auch auf SS14-Servern; siehe [Installation und Steuerung](install.md).
+- Der verschiebbare Stick und die UI-Taste aus 0.14.0 stecken in der Engine 299.2.7 oder 300.0.4 und funktionieren daher auf jedem Server, der sie verwendet, auch auf SS14-Servern; siehe [Installation und Steuerung](install.md).

@@ -15,7 +15,7 @@ Nieoficjalny port Space Station 14 na Androida, oparty na **oryginalnych SS14.La
 
 **Eksperymentalna alfa.** Celem jest łączenie się z dowolnym serwerem. Obecnie obsługiwanych jest 9 wersji silnika; obsługa wszystkich forków i pełna runda gry nie zostały zweryfikowane. Raporty od testerów są mile widziane (zob. [Wypróbuj](#wypróbuj-potrzebni-testerzy)). [Zgodność](docs/compatibility.md) · [Wyniki weryfikacji](docs/current-validation.md) (po angielsku).
 
-**Nowość w 0.14.0: gry na OpenDream.** Można teraz grać w gry BYOND działające na serwerach [OpenDream](https://github.com/OpenDreamProject/OpenDream) (np. vgstation13). Potrzebny jest telefon z ARM64, aplikacja w wersji 0.14.0 lub nowszej i silnik 299.2.2 (aplikacja uruchamia go na poprawionym 299.2.7); działa to najlepiej na serwerach, które mają pewne zmiany klienta OpenDream, których nie ma jeszcze w upstreamie. [Gry na OpenDream](docs/pl/opendream.md). Na każdym serwerze z silnikiem 299.2.2 (uruchamiany na 299.2.7) lub 299.2.7 (także na serwerach SS14) drążek i przycisk **UI** można też przesuwać; inne silniki jeszcze tego nie mają. Udostępnianie logów jest jaśniejsze ([co zawiera archiwum](docs/pl/share-logs.md)). Co dalej, opisuje [ROADMAP](ROADMAP.md) (po angielsku).
+**Nowość w 0.14.0: gry na OpenDream.** Można teraz grać w gry BYOND działające na serwerach [OpenDream](https://github.com/OpenDreamProject/OpenDream) (np. vgstation13). Potrzebny jest telefon z ARM64, aplikacja w wersji 0.14.0 lub nowszej i silnik 300.0.1 (aplikacja uruchamia go na poprawionym 300.0.4); działa to najlepiej na serwerach, które mają pewne zmiany klienta OpenDream, których nie ma jeszcze w upstreamie. [Gry na OpenDream](docs/pl/opendream.md). Na każdym serwerze z silnikiem 299.2.2 (uruchamiany na 299.2.7), 299.2.7, 300.0.1 (uruchamiany na 300.0.4) lub 300.0.4 (także na serwerach SS14) drążek i przycisk **UI** można też przesuwać; inne silniki jeszcze tego nie mają. Udostępnianie logów jest jaśniejsze ([co zawiera archiwum](docs/pl/share-logs.md)). Co dalej, opisuje [ROADMAP](ROADMAP.md) (po angielsku).
 
 ## Wypróbuj (potrzebni testerzy)
 
@@ -46,6 +46,7 @@ Serwery i gracze pochodzą z jednej migawki huba (23 grudnia 2026, 00:13 UTC), p
 
 | Silnik | Zastępuje | Serwerów | Graczy |
 | --- | --- | --- | --- |
+| 300.0.4 | od 300.0.0 do 300.0.3 | - | - |
 | 299.3.5 | od 299.3.0 do 299.3.4 | 2 | 71 |
 | 299.2.7 | od 299.2.0 do 299.2.6 | 13 | 513 |
 | 299.1.7 | od 299.1.0 do 299.1.6 | 5 | 53 |
@@ -79,7 +80,7 @@ Różni się to od oficjalnego launchera; przeczytaj to, zanim zalogujesz się g
 - Drążek, gesty powiększania szczypnięciem i obracania kamery, tryb pełnoekranowy.
 - Opcjonalna [adaptacja czatu, menu, lobby, edytora postaci, Late Join i poradnika](docs/mobile-ui.md) (po angielsku).
 - Ustawienie skali, ukrywanie drążka i panel FPS/CPU/pamięci pod przyciskiem **UI**.
-- Drążek, który można przesuwać (przytrzymaj na nim palec ok. 0,6 s, aż zmieni kolor na złoty, potem przeciągnij), i przeciągany przycisk **UI** z przyciskiem resetu w ustawieniach ekranu — na serwerach z silnikiem 299.2.2 (uruchamiany na 299.2.7) lub 299.2.7. Zob. [Instalacja i sterowanie](docs/pl/install.md).
+- Drążek, który można przesuwać (przytrzymaj na nim palec ok. 0,6 s, aż zmieni kolor na złoty, potem przeciągnij), i przeciągany przycisk **UI** z przyciskiem resetu w ustawieniach ekranu — na serwerach z silnikiem 299.2.2 (uruchamiany na 299.2.7), 299.2.7, 300.0.1 (uruchamiany na 300.0.4) lub 300.0.4. Zob. [Instalacja i sterowanie](docs/pl/install.md).
 - Gry OpenDream (BYOND): tryb jednego okna z przesuwanymi, minimalizowanymi panelami, host WebView dla stron HTML/tgui, klawiatura tylko po dotknięciu pola tekstowego i drążek naciskający strzałki. [Gry na OpenDream](docs/pl/opendream.md).
 - Okno "Share logs" (po angielsku), które przed zbudowaniem archiwum pokazuje, co do niego trafi: [co zawiera archiwum](docs/pl/share-logs.md).
 

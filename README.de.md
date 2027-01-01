@@ -15,7 +15,7 @@ Ein inoffizieller Android-Port von Space Station 14 auf Basis des **originalen S
 
 **Experimentelle Alpha.** Ziel ist die Verbindung zu beliebigen Servern. Derzeit werden 9 Engine-Versionen unterstützt; die Unterstützung aller Forks und eine vollständige Spielrunde sind nicht verifiziert. Berichte von Testern sind willkommen (siehe [Ausprobieren](#ausprobieren-tester-gesucht)). [Kompatibilität](docs/compatibility.md) · [Prüfergebnisse](docs/current-validation.md) (auf Englisch).
 
-**Neu in 0.14.0: OpenDream-Spiele.** Du kannst jetzt BYOND-Spiele spielen, die auf [OpenDream](https://github.com/OpenDreamProject/OpenDream)-Servern laufen (z. B. vgstation13). Erforderlich sind ein ARM64-Handy, App-Version 0.14.0 oder neuer und die Engine 299.2.2 (die App führt sie mit der korrigierten 299.2.7 aus); am besten funktioniert es auf Servern mit einigen OpenDream-Client-Änderungen, die es upstream noch nicht gibt. [OpenDream-Spiele](docs/de/opendream.md). Auf jedem Server mit Engine 299.2.2 (mit 299.2.7 ausgeführt) oder 299.2.7 (auch SS14-Servern) lassen sich außerdem der Stick und die **UI**-Taste verschieben; andere Engines haben das noch nicht. Das Teilen von Logs ist übersichtlicher geworden ([was das Archiv enthält](docs/de/share-logs.md)). Wie es weitergeht, steht in der [ROADMAP](ROADMAP.md) (auf Englisch).
+**Neu in 0.14.0: OpenDream-Spiele.** Du kannst jetzt BYOND-Spiele spielen, die auf [OpenDream](https://github.com/OpenDreamProject/OpenDream)-Servern laufen (z. B. vgstation13). Erforderlich sind ein ARM64-Handy, App-Version 0.14.0 oder neuer und die Engine 300.0.1 (die App führt sie mit der korrigierten 300.0.4 aus); am besten funktioniert es auf Servern mit einigen OpenDream-Client-Änderungen, die es upstream noch nicht gibt. [OpenDream-Spiele](docs/de/opendream.md). Auf jedem Server mit Engine 299.2.2 (mit 299.2.7 ausgeführt), 299.2.7, 300.0.1 (mit 300.0.4 ausgeführt) oder 300.0.4 (auch SS14-Servern) lassen sich außerdem der Stick und die **UI**-Taste verschieben; andere Engines haben das noch nicht. Das Teilen von Logs ist übersichtlicher geworden ([was das Archiv enthält](docs/de/share-logs.md)). Wie es weitergeht, steht in der [ROADMAP](ROADMAP.md) (auf Englisch).
 
 ## Ausprobieren (Tester gesucht)
 
@@ -46,6 +46,7 @@ Server und Spieler stammen aus einer einzigen Hub-Momentaufnahme (23. Dezember 2
 
 | Engine | Ersetzt | Server | Spieler |
 | --- | --- | --- | --- |
+| 300.0.4 | 300.0.0 bis 300.0.3 | - | - |
 | 299.3.5 | 299.3.0 bis 299.3.4 | 2 | 71 |
 | 299.2.7 | 299.2.0 bis 299.2.6 | 13 | 513 |
 | 299.1.7 | 299.1.0 bis 299.1.6 | 5 | 53 |
@@ -79,7 +80,7 @@ Das unterscheidet sich vom offiziellen Launcher; lies es, bevor du dich mit dein
 - Stick, Gesten zum Zoomen per Pinch und zum Drehen der Kamera, Vollbildmodus.
 - Optionale [Anpassung von Chat, Menü, Lobby, Charaktereditor, Late Join und Handbuch](docs/mobile-ui.md) (auf Englisch).
 - Skalierung einstellen, Stick ausblenden und FPS/CPU/Speicher-Anzeige über die **UI**-Taste.
-- Verschiebbarer Stick (Finger etwa 0,6 s darauf halten, bis er golden wird, dann ziehen) und ziehbare **UI**-Taste mit Zurücksetzen in den Anzeigeeinstellungen — auf Servern mit Engine 299.2.2 (mit 299.2.7 ausgeführt) oder 299.2.7. Siehe [Installation und Steuerung](docs/de/install.md).
+- Verschiebbarer Stick (Finger etwa 0,6 s darauf halten, bis er golden wird, dann ziehen) und ziehbare **UI**-Taste mit Zurücksetzen in den Anzeigeeinstellungen — auf Servern mit Engine 299.2.2 (mit 299.2.7 ausgeführt), 299.2.7, 300.0.1 (mit 300.0.4 ausgeführt) oder 300.0.4. Siehe [Installation und Steuerung](docs/de/install.md).
 - OpenDream-Spiele (BYOND): Ein-Fenster-Modus mit verschiebbaren, minimierbaren Panels, WebView-Host für HTML-/tgui-Seiten, Tastatur nur beim Antippen eines Textfelds und ein Stick, der Pfeiltasten drückt. [OpenDream-Spiele](docs/de/opendream.md).
 - Ein Dialog „Share logs“ (auf Englisch), der vor dem Erstellen des Archivs zeigt, was darin enthalten ist: [was das Archiv enthält](docs/de/share-logs.md).
 

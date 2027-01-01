@@ -22,7 +22,7 @@ flowchart LR
 | Delivery | `scripts/`, `updates/`, `.github/workflows/` | Build, signing and publishing |
 | Diagnostics | `tests/`, `probes/`, `src/RuntimeProbe.*` | Code and runtime checks |
 
-The launcher is pinned at `18fa9830576023595bffb417b0eaeb929fee5934` (0.40.4), RobustToolbox at `160be31f57129c24c1715b873b92f14d028de8b8`. The published engines are built from their own exact tags: 294.0.1 is `cdf8d1258e8f9117b6a74fa80132143350250f16`. The base submodule includes a later Windows packaging fix. The currently supported engines (284.0.15  289.0.16  291.0.13  293.0.12  297.0.9  298.0.8  299.1.7  299.2.7  299.3.5) are built from their own exact tags with a per-version rebase of the base patch (`patches/engine-versions/`).
+The launcher is pinned at `18fa9830576023595bffb417b0eaeb929fee5934` (0.40.4), RobustToolbox at `160be31f57129c24c1715b873b92f14d028de8b8`. The published engines are built from their own exact tags: 294.0.1 is `cdf8d1258e8f9117b6a74fa80132143350250f16`. The base submodule includes a later Windows packaging fix. The currently supported engines (284.0.15  289.0.16  291.0.13  293.0.12  297.0.9  298.0.8  299.1.7  299.2.7  299.3.5  300.0.4) are built from their own exact tags with a per-version rebase of the base patch (`patches/engine-versions/`).
 
 Server content is downloaded by the launcher's standard mechanism and is not part of the APK. The game runs separately from the launcher so that the game runtime is released on exit.
 

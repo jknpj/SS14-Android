@@ -15,7 +15,7 @@ Un portage Android **non officiel** de Space Station 14 reposant sur le **SS14.L
 
 **Alpha expérimentale.** L'objectif est de se connecter à n'importe quel serveur. 9 versions de moteur sont actuellement prises en charge ; la prise en charge de tous les forks et une partie complète n'ont pas été vérifiées. Les retours des testeurs sont les bienvenus (voir [Essayer, testeurs recherchés](#essayer-testeurs-recherchés)). [Compatibilité](docs/compatibility.md) · [Résultats de validation](docs/current-validation.md).
 
-**Nouveau dans la 0.14.0 : les jeux OpenDream.** Vous pouvez désormais jouer à des jeux BYOND qui tournent sur des serveurs [OpenDream](https://github.com/OpenDreamProject/OpenDream) (comme vgstation13). Il faut un téléphone ARM64, l'application 0.14.0 ou plus récente et le moteur 299.2.2 (l'application l'exécute sur la 299.2.7 corrigée) ; cela fonctionne mieux sur les serveurs qui embarquent certaines modifications du client OpenDream qui ne sont pas encore dans upstream. [Jouer aux jeux OpenDream](docs/fr/opendream.md). Sur tout serveur qui utilise le moteur 299.2.2 (exécuté sur la 299.2.7) ou 299.2.7 (serveurs SS14 compris), le joystick et le bouton **UI** peuvent aussi être déplacés ; les autres moteurs n'ont pas encore cette fonction. Le partage des journaux est plus clair ([contenu du zip](docs/fr/share-logs.md)). Voir la [ROADMAP](ROADMAP.md) pour la suite.
+**Nouveau dans la 0.14.0 : les jeux OpenDream.** Vous pouvez désormais jouer à des jeux BYOND qui tournent sur des serveurs [OpenDream](https://github.com/OpenDreamProject/OpenDream) (comme vgstation13). Il faut un téléphone ARM64, l'application 0.14.0 ou plus récente et le moteur 300.0.1 (l'application l'exécute sur la 300.0.4 corrigée) ; cela fonctionne mieux sur les serveurs qui embarquent certaines modifications du client OpenDream qui ne sont pas encore dans upstream. [Jouer aux jeux OpenDream](docs/fr/opendream.md). Sur tout serveur qui utilise le moteur 299.2.2 (exécuté sur la 299.2.7), 299.2.7, 300.0.1 (exécuté sur la 300.0.4) ou 300.0.4 (serveurs SS14 compris), le joystick et le bouton **UI** peuvent aussi être déplacés ; les autres moteurs n'ont pas encore cette fonction. Le partage des journaux est plus clair ([contenu du zip](docs/fr/share-logs.md)). Voir la [ROADMAP](ROADMAP.md) pour la suite.
 
 ## Essayer, testeurs recherchés
 
@@ -46,6 +46,7 @@ Les serveurs et les joueurs proviennent d'un instantané du hub (23 décembre 20
 
 | Moteur | Remplace | Serveurs | Joueurs |
 | --- | --- | --- | --- |
+| 300.0.4 | de la 300.0.0 à la 300.0.3 | - | - |
 | 299.3.5 | de la 299.3.0 à la 299.3.4 | 2 | 71 |
 | 299.2.7 | de la 299.2.0 à la 299.2.6 | 13 | 513 |
 | 299.1.7 | de la 299.1.0 à la 299.1.6 | 5 | 53 |
@@ -79,7 +80,7 @@ Ceci diffère du launcher officiel ; lisez-le avant de vous connecter avec un co
 - Joystick, zoom par pincement et gestes de rotation de la caméra, mode plein écran.
 - [Adaptation facultative du chat, des menus, du lobby, de l'éditeur de personnage, de Late Join et du guide](docs/mobile-ui.md).
 - Réglage de l'échelle, masquage du joystick et panneau FPS/CPU/mémoire via le bouton **UI**.
-- Un joystick déplaçable (posez un doigt dessus environ 0,6 s jusqu'à ce qu'il devienne doré, puis faites-le glisser) et un bouton **UI** déplaçable, avec un bouton de réinitialisation dans les réglages d'affichage, sur les serveurs qui utilisent le moteur 299.2.2 (exécuté sur la 299.2.7) ou 299.2.7. Voir [Installation et commandes](docs/fr/install.md).
+- Un joystick déplaçable (posez un doigt dessus environ 0,6 s jusqu'à ce qu'il devienne doré, puis faites-le glisser) et un bouton **UI** déplaçable, avec un bouton de réinitialisation dans les réglages d'affichage, sur les serveurs qui utilisent le moteur 299.2.2 (exécuté sur la 299.2.7), 299.2.7, 300.0.1 (exécuté sur la 300.0.4) ou 300.0.4. Voir [Installation et commandes](docs/fr/install.md).
 - Jeux OpenDream (BYOND) : mode fenêtre unique avec des panneaux déplaçables et réductibles, un hôte WebView pour les pages HTML/tgui, le clavier uniquement quand vous touchez un champ de texte, et un joystick qui appuie sur les touches fléchées. [Jouer aux jeux OpenDream](docs/fr/opendream.md).
 - Une boîte de dialogue « Share logs » (Partager les journaux) qui liste ce qui est inclus avant la construction du zip : [contenu du zip](docs/fr/share-logs.md).
 

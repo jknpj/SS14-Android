@@ -15,7 +15,7 @@ Un port **no oficial** de Space Station 14 para Android basado en el **SS14.Laun
 
 **Alfa experimental.** El objetivo es conectarse a cualquier servidor. Actualmente se admiten 9 versiones de motor; no se ha verificado la compatibilidad con todos los forks ni una ronda completa de juego. Se agradecen los informes de los testers (véase [Pruébalo](#pruébalo-se-buscan-testers)). [Compatibilidad](docs/compatibility.md) · [Resultados de validación](docs/current-validation.md).
 
-**Novedad de la 0.14.0: juegos OpenDream.** Ahora puedes jugar a juegos de BYOND que se ejecutan en servidores [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como vgstation13). Hace falta un teléfono ARM64, la app 0.14.0 o posterior y el motor 299.2.2 (la app lo ejecuta con la 299.2.7 corregida), y funciona mejor en servidores que incluyen algunos cambios del cliente de OpenDream que todavía no están en upstream. [Jugar a juegos OpenDream](docs/es/opendream.md). En cualquier servidor que use el motor 299.2.2 (ejecutado con la 299.2.7) o 299.2.7 (incluidos los servidores de SS14) también se pueden mover el joystick y el botón **UI**; los demás motores aún no lo tienen. El envío de registros es más claro ([qué contiene el zip](docs/es/share-logs.md)). Consulta el [ROADMAP](ROADMAP.md) para ver lo que viene después.
+**Novedad de la 0.14.0: juegos OpenDream.** Ahora puedes jugar a juegos de BYOND que se ejecutan en servidores [OpenDream](https://github.com/OpenDreamProject/OpenDream) (como vgstation13). Hace falta un teléfono ARM64, la app 0.14.0 o posterior y el motor 300.0.1 (la app lo ejecuta con la 300.0.4 corregida), y funciona mejor en servidores que incluyen algunos cambios del cliente de OpenDream que todavía no están en upstream. [Jugar a juegos OpenDream](docs/es/opendream.md). En cualquier servidor que use el motor 299.2.2 (ejecutado con la 299.2.7), 299.2.7, 300.0.1 (ejecutado con la 300.0.4) o 300.0.4 (incluidos los servidores de SS14) también se pueden mover el joystick y el botón **UI**; los demás motores aún no lo tienen. El envío de registros es más claro ([qué contiene el zip](docs/es/share-logs.md)). Consulta el [ROADMAP](ROADMAP.md) para ver lo que viene después.
 
 ## Pruébalo: se buscan testers
 
@@ -46,6 +46,7 @@ Los servidores y jugadores proceden de una instantánea del hub (23 de diciembre
 
 | Motor | Sustituye a | Servidores | Jugadores |
 | --- | --- | --- | --- |
+| 300.0.4 | de la 300.0.0 a la 300.0.3 | - | - |
 | 299.3.5 | de la 299.3.0 a la 299.3.4 | 2 | 71 |
 | 299.2.7 | de la 299.2.0 a la 299.2.6 | 13 | 513 |
 | 299.1.7 | de la 299.1.0 a la 299.1.6 | 5 | 53 |
@@ -79,7 +80,7 @@ Esto difiere del launcher oficial; léelo antes de iniciar sesión con una cuent
 - Joystick, zoom con pellizco y gestos de rotación de la cámara, modo de pantalla completa.
 - [Adaptación opcional del chat, los menús, el lobby, el editor de personajes, Late Join y la guía](docs/mobile-ui.md).
 - Ajuste de escala, ocultación del joystick y un panel de FPS/CPU/memoria mediante el botón **UI**.
-- Un joystick que se puede mover (mantén un dedo sobre él unos 0,6 s hasta que se vuelva dorado y luego arrástralo) y un botón **UI** arrastrable, con un botón de restablecimiento en los ajustes de pantalla, en los servidores con el motor 299.2.2 (ejecutado con la 299.2.7) o 299.2.7. Véase [Instalación y controles](docs/es/install.md).
+- Un joystick que se puede mover (mantén un dedo sobre él unos 0,6 s hasta que se vuelva dorado y luego arrástralo) y un botón **UI** arrastrable, con un botón de restablecimiento en los ajustes de pantalla, en los servidores con el motor 299.2.2 (ejecutado con la 299.2.7), 299.2.7, 300.0.1 (ejecutado con la 300.0.4) o 300.0.4. Véase [Instalación y controles](docs/es/install.md).
 - Juegos OpenDream (BYOND): modo de ventana única con paneles movibles y minimizables, un host WebView para páginas HTML/tgui, el teclado solo al tocar un campo de texto y un joystick que pulsa las teclas de flecha. [Jugar a juegos OpenDream](docs/es/opendream.md).
 - Un diálogo "Share logs" (Compartir registros) que lista lo que se incluye antes de crear el zip: [qué contiene el zip](docs/es/share-logs.md).
 

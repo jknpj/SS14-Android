@@ -1,5 +1,16 @@
 # Changes
 
+## 2027-01-01 (second update): engine 300.0.4 (engines only)
+
+No app version bump and no new APK. The engines are downloaded from the catalogue, so the app picks up the new one on the next connection.
+
+- Space Wizards released the new 300 line and marked 300.0.0 to 300.0.3 `insecure`, redirecting them to 300.0.4. OpenDream now pins 300.0.1, so OpenDream servers get 300.0.4 through the official redirect. 300.0.4 is served for the first time ([android-engines-20270101-3](https://github.com/jknpj/SS14-Android/releases/tag/android-engines-20270101-3)): the exact upstream tag with the Android patch and the single-window shim. It was compiled in Release mode and tested with the engine tests.
+- The Android patch is the 299.2.7 patch with the two `shadow-depth` shaders ported: `shadow-depth.frag` is now upstream's, and `shadow-depth.vert` keeps our `highp` on the `fragControl` varying and the zero-length guards for the shadow edge ends (a light centre on a vertex, where `atan(0, 0)` is undefined on GLES). The shim applies unchanged.
+- The WebView module was rebuilt for 300.0.4 ([android-modules-20270101-2](https://github.com/jknpj/SS14-Android/releases/tag/android-modules-20270101-2)) and is served in the `288.1.0` module slot, which serves one engine at a time. OpenDream servers still on 299.2.x keep working but join without web panels until they update; 299.2.7 stays served.
+- The catalogue follows the official redirects exactly: 106 entries, ten of them packages and 96 redirects.
+- `verify-release.py` and `engine_watch.py` now require the WebView module only for the newest engine with the single-window shim; older shim engines are reported as INFO.
+- Not tested on a device: the shader port, the new 300 sandbox rules against OpenDream's client and the GL teardown change.
+
 ## 2027-01-01: point-release engine update (engines only)
 
 No app version bump and no new APK. The engines are downloaded from the catalogue, so the app picks up the new ones on the next connection.
