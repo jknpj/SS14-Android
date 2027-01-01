@@ -142,6 +142,13 @@ def apply_security():
     if subprocess.run(['git', '-C', str(destination), 'apply', '--reverse', '--check', str(security_patch)],
                       capture_output=True).returncode == 0:
         return
+    # Newer upstream tags carry the same fix in a refined form (the copied AbsoluteUri string), so the patch no
+    # longer reverses; accept a tree that has both halves of the fix.
+    opener = (destination / 'Robust.Client/UserInterface/UriOpener.cs').read_text(encoding='utf-8-sig')
+    sandbox = (destination / 'Robust.Shared/ContentPack/Sandbox.yml').read_text(encoding='utf-8-sig')
+    if (re.search(r'var safeUri = new Uri\(.*uri\.AbsoluteUri', opener) and 'protected abstract void DoOpen(string url);' in opener
+            and re.search(r'^\s*Uri: \{ All: True, Inherit: Block \}', sandbox, re.MULTILINE)):
+        return
     if subprocess.run(['git', '-C', str(destination), 'apply', '--check', str(security_patch)],
                       capture_output=True).returncode == 0:
         git(destination, 'apply', str(security_patch))
